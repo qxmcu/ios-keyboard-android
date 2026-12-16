@@ -12,22 +12,36 @@ import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.RectF
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.util.DisplayMetrics
+import android.util.Size
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InlineSuggestionsRequest
+import android.view.inputmethod.InlineSuggestionsResponse
 import android.view.inputmethod.InputMethodSubtype
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.inline.InlinePresentationSpec
+import androidx.annotation.RequiresApi
+import androidx.autofill.inline.UiVersions
+import androidx.autofill.inline.common.ImageViewStyle
+import androidx.autofill.inline.common.TextViewStyle
+import androidx.autofill.inline.common.ViewStyle
+import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,9 +64,11 @@ import org.iosclone.keyboard.settings.SettingsActivity
 import org.iosclone.keyboard.theme.KeyboardTheme
 import org.iosclone.keyboard.theme.ThemeColors
 import org.iosclone.keyboard.view.ClipboardDrawerView
+import org.iosclone.keyboard.view.DismissibleKeyboardFrame
 import org.iosclone.keyboard.view.EmojiPickerView
 import org.iosclone.keyboard.view.IOSContextMenu
 import org.iosclone.keyboard.view.IOSKeyboardView
+import org.iosclone.keyboard.view.InlineAutofillBar
 import org.iosclone.keyboard.view.SuggestionStripView
 import org.iosclone.keyboard.writingtools.WritingToolsPanelView
 
@@ -81,6 +97,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private var panelDrawable: LiquidGlassPanelDrawable? = null
     private var keyPopupOverlayView: org.iosclone.keyboard.view.KeyPopupOverlayView? = null
     private var suggestionStripView: SuggestionStripView? = null
+    /** Password-manager chips laid over the prediction bar (Android 11+). */
+    private var autofillBar: InlineAutofillBar? = null
+    private var autofillSyncPending = false
+    private val autofillStripLoc = IntArray(2)
+    private val autofillFrameLoc = IntArray(2)
     private var contentContainer: LinearLayout? = null
     private var keyboardView: IOSKeyboardView? = null
     private var emojiPickerView: EmojiPickerView? = null
@@ -128,6 +149,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             expandSoftInputWindow(rootFrame)
             applyCurrentTheme()
             updateKeyboardLayout()
+            refreshQuickPaste()
             rootFrame?.post { updateBottomGap() }
             // Prediction / autocorrect toggles show straight away in the bar.
             if (!preferences.predictiveTextEnabled) suggestionStripView?.clearSuggestions()
@@ -198,18 +220,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         getSharedPreferences("ios_keyboard_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
 
         org.iosclone.keyboard.settings.UpdateJobService.sync(this)
-        clipboardHelper.historyEnabled = { preferences.clipboardHistoryEnabled }
-        clipboardHelper.startListening()
-        clipboardHelper.onNewClipAvailable = { clip ->
-            mainHandler.post {
-                if (preferences.clipboardAutoSuggest && clip != pastedClip) {
-                    clipOfferedAt = android.os.SystemClock.uptimeMillis()
-                    suggestionStripView?.showQuickPaste(clip)
-                    mainHandler.removeCallbacks(expireQuickPaste)
-                    mainHandler.postDelayed(expireQuickPaste, org.iosclone.keyboard.clipboard.ClipboardManagerHelper.OFFER_FOR_MS)
-                }
-            }
-        }
+        clipboardHelper.historyEnabled = { preferences.clipboardHistoryEnabled && !dictionaryEngine.incognito }
+        clipboardHelper.onClipChanged = ::refreshQuickPaste
 
         // Dictation
         voiceDictationEngine.textBeforeProvider = {
@@ -513,7 +525,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         currentTheme = themeResolver.resolveTheme(preferences.themeMode)
         val density = resources.displayMetrics.density
 
-        val frame = FrameLayout(this).apply {
+        val frame = DismissibleKeyboardFrame(this) { requestHideSelf(0) }.apply {
             clipChildren = false
             clipToPadding = false
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -535,6 +547,14 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // The backdrop follows the panel through every layout (coalesced per frame).
         rootLayout?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBlurBackdrop() }
         frame.addView(rootLayout)
+
+        // Autofill chips sit over the prediction bar, above the panel but under key popups.
+        autofillBar = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) InlineAutofillBar(this).apply {
+            layoutParams = FrameLayout.LayoutParams(0, 0, Gravity.TOP or Gravity.START)
+            onContentChanged = { requestAutofillSync() }
+            frame.addView(this)
+        } else null
+        rootLayout?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> requestAutofillSync() }
 
         keyPopupOverlayView = org.iosclone.keyboard.view.KeyPopupOverlayView(this).apply {
             layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
@@ -566,10 +586,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         suggestionStripView = SuggestionStripView(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (46 * density).toInt())
             onCandidateSelected = { candidate -> commitCandidate(candidate) }
-            onQuickPasteSelected = { pasteText ->
-                currentInputConnection?.commitText(pasteText, 1)
-                clipPasted(pasteText)
-            }
+            onQuickPasteSelected = ::pasteRecent
             onClipboardRequested = { showClipboardDrawer() }
             onToolsRequested = { showToolsBar(null) }
             onStatusTapped = {
@@ -578,6 +595,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             }
             onWritingToolsRequested = { openWritingTools() }
             onSwipe = if (preferences.swipeUndoRedo) { dir -> undoRedo(redo = dir > 0) } else null
+            onTransientContentChanged = { requestAutofillSync() }
         }
         rootLayout?.addView(suggestionStripView)
 
@@ -596,6 +614,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         contentContainer?.addView(keyboardView)
         rootLayout?.addView(contentContainer)
+        frame.strip = checkNotNull(suggestionStripView)
+        frame.keys = checkNotNull(keyboardView)
 
         val container = rootFrame ?: rootLayout!!
         ViewCompat.setOnApplyWindowInsetsListener(container) { _, insets ->
@@ -733,7 +753,86 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
     }
 
+    // ---------------------------------------------------------------- inline autofill
+
+    private fun autofillChipHeight(): Int {
+        val d = resources.displayMetrics.density
+        val strip = suggestionStripView?.height?.takeIf { it > 0 } ?: (46 * d).toInt()
+        return strip - (10 * d).toInt()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest {
+        val d = resources.displayMetrics.density
+        val chipHeight = autofillChipHeight()
+        val gap = (6 * d).toInt()
+        val chip = Icon.createWithResource(this, org.iosclone.keyboard.R.drawable.autofill_chip_background)
+            .setTint(currentTheme.suggestionAutocorrectBackground)
+        val chipStyle = ViewStyle.Builder().setBackground(chip).setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0).build()
+        val style = InlineSuggestionUi.newStyleBuilder()
+            .setSingleIconChipStyle(chipStyle)
+            .setChipStyle(chipStyle)
+            .setStartIconStyle(ImageViewStyle.Builder().setLayoutMargin(0, 0, gap, 0).build())
+            .setTitleStyle(TextViewStyle.Builder().setTextColor(currentTheme.suggestionStripText).setTextSize(15f).build())
+            .setSubtitleStyle(TextViewStyle.Builder().setLayoutMargin(gap, 0, 0, 0)
+                .setTextColor(currentTheme.textSecondary).setTextSize(13f).build())
+            .setEndIconStyle(ImageViewStyle.Builder().setLayoutMargin(gap, 0, 0, 0).build())
+            .build()
+        val spec = InlinePresentationSpec.Builder(
+            Size((48 * d).toInt(), chipHeight),
+            Size((resources.displayMetrics.widthPixels * 0.7f).toInt(), chipHeight)
+        ).setStyle(UiVersions.newStylesBuilder().addStyle(style).build()).build()
+        return InlineSuggestionsRequest.Builder(listOf(spec))
+            .setMaxSuggestionCount(InlineSuggestionsRequest.SUGGESTION_COUNT_UNLIMITED)
+            .setSupportedLocales(LocaleList.getDefault())
+            .build()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean {
+        val bar = autofillBar ?: return false
+        bar.show(response.inlineSuggestions, autofillChipHeight())
+        return true
+    }
+
+    /** Coalesced: layout listeners fire mid-layout, where resizing a sibling isn't allowed. */
+    private fun requestAutofillSync() {
+        if (autofillSyncPending) return
+        autofillSyncPending = true
+        mainHandler.post {
+            autofillSyncPending = false
+            syncAutofillBar()
+        }
+    }
+
+    private fun syncAutofillBar() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val bar = autofillBar ?: return
+        val strip = suggestionStripView ?: return
+        val frame = rootFrame ?: return
+        val show = bar.hasSuggestions && strip.isShown && strip.width > 0 && strip.height > 0 &&
+            !strip.showsTransientContent
+        strip.autofillActive = show
+        if (!show) {
+            bar.visibility = View.GONE
+            return
+        }
+        strip.getLocationInWindow(autofillStripLoc)
+        frame.getLocationInWindow(autofillFrameLoc)
+        val lp = bar.layoutParams as FrameLayout.LayoutParams
+        if (lp.width != strip.width || lp.height != strip.height) {
+            lp.width = strip.width
+            lp.height = strip.height
+            bar.layoutParams = lp
+        }
+        bar.translationX = (autofillStripLoc[0] - autofillFrameLoc[0]).toFloat()
+        bar.translationY = (autofillStripLoc[1] - autofillFrameLoc[1]).toFloat()
+        bar.visibility = View.VISIBLE
+    }
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        stopOutsideDismiss()
+        clearQuickPaste()
         punctSpaceRemoved = null
         super.onStartInput(attribute, restarting)
         wordBuffer.clear()
@@ -790,6 +889,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
         // Number / phone fields open on the 123 page like iOS.
         val numericField = inputClass == EditorInfo.TYPE_CLASS_NUMBER || inputClass == EditorInfo.TYPE_CLASS_PHONE
+        val noSuggestions = (inputType and EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+        maskClipboard = numericField || noSuggestions || (!autoCapEligibleField && fieldKind == KeyboardLayoutFactory.FIELD_TEXT)
         currentMode = when {
             numericField -> KeyboardMode.NUMERIC
             // Auto-Capitalization off wins over the app's own caps hints (issue #5).
@@ -810,6 +911,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         updateKeyboardLayout()
         showMainKeyboard()
         updateNextWordPredictions()
+        inputViewActive = true
+        clipboardHelper.startListening()
+        refreshQuickPaste()
         // Coming back from the microphone permission screen: start what the user asked for.
         if (dictationAfterPermission && voiceDictationEngine.hasAudioPermission()) {
             dictationAfterPermission = false
@@ -821,6 +925,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        if (oldSelStart != newSelStart || oldSelEnd != newSelEnd) mainHandler.removeCallbacks(hideAfterOutside)
         if (preferences.swipeUndoRedo) recordHistory()
         // "word ." → "word." leaves the cursor where it was; any other move ends the backspace undo.
         if (punctSpaceRemoved != null && (newSelStart != oldSelStart || newSelEnd != newSelStart)) punctSpaceRemoved = null
@@ -858,28 +963,110 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     // ---------------------------------------------------------------- paste offer
 
-    /** The last clip pasted (from the bar, the clipboard panel or the app's own Paste). */
-    private var pastedClip: String? = null
-    private var clipOfferedAt = 0L
-    private val expireQuickPaste = Runnable { suggestionStripView?.showQuickPaste(null) }
+    private var inputViewActive = false
+    private var maskClipboard = true
+    private var pasteOffer: ClipboardManagerHelper.Offer? = null
+    private var pastedAt = 0L
+    private val expireQuickPaste = Runnable { clearQuickPaste() }
+
+    private fun clearQuickPaste() {
+        mainHandler.removeCallbacks(expireQuickPaste)
+        pasteOffer = null
+        suggestionStripView?.showQuickPaste(null)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) autofillBar?.setPasteAction(null, currentTheme, ::pasteRecent)
+    }
+
+    private fun currentClip() = clipboardHelper.currentOffer(maskClipboard || fieldNoLearning || isIncognito())
+
+    private fun refreshQuickPaste() {
+        if (!inputViewActive) return
+        if (!preferences.clipboardAutoSuggest && !preferences.clipboardHistoryEnabled) return clearQuickPaste()
+        val offer = currentClip()
+        if (!preferences.clipboardAutoSuggest || offer == null || offer.copiedAt == pastedAt) return clearQuickPaste()
+        val remaining = offer.remaining()
+        if (remaining <= 0) return clearQuickPaste()
+        pasteOffer = offer
+        val label = tr(if (offer.numeric) "Paste code" else "Paste")
+        val preview = offer.preview?.take(160)?.replace('\n', ' ')?.replace('\r', ' ')
+        suggestionStripView?.showQuickPaste(if (preview == null) label else "$label  “$preview”")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) autofillBar?.setPasteAction(label, currentTheme, ::pasteRecent)
+        mainHandler.removeCallbacks(expireQuickPaste)
+        mainHandler.postDelayed(expireQuickPaste, remaining)
+    }
+
+    private fun pasteRecent() {
+        val offer = pasteOffer ?: return
+        val ic = currentInputConnection ?: return
+        if (!inputViewActive || !preferences.clipboardAutoSuggest || offer != currentClip()) {
+            clearQuickPaste()
+            return
+        }
+        // Protected clipboard content stays with Android and the destination app.
+        val pasted = offer.preview?.let { ic.commitText(it, 1) } ?: ic.performContextMenuAction(android.R.id.paste)
+        if (!pasted) return
+        wordBuffer.clear()
+        currentWordTouches.clear()
+        editingFrom = null
+        dictionaryEngine.undoManager.reset()
+        clipPasted(offer.preview.orEmpty())
+        suggestionStripView?.clearSuggestions()
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        if (inputViewActive) {
+            clipboardHelper.startListening()
+            refreshQuickPaste()
+        }
+    }
+
+    // Android can notify us of an outside down, but can't identify the tapped widget.
+    // Limit this to link pastes. Give the host time to move the cursor or switch fields.
+    private val hideAfterOutside = Runnable { if (isInputViewShown) requestHideSelf(0) }
+    private var outsideWindow: Window? = null
+
+    private fun watchOutsideAfterLink() {
+        val win = window?.window ?: return
+        if (outsideWindow === win) return
+        outsideWindow = win
+        win.addFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)
+        win.decorView.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                mainHandler.removeCallbacks(hideAfterOutside)
+                mainHandler.postDelayed(hideAfterOutside, 180)
+            }
+            false
+        }
+    }
+
+    private fun stopOutsideDismiss() {
+        mainHandler.removeCallbacks(hideAfterOutside)
+        outsideWindow?.let {
+            it.clearFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)
+            it.decorView.setOnTouchListener(null)
+        }
+        outsideWindow = null
+    }
 
     /** A clip was pasted: stop offering it (it isn't offered again after page switches). */
     private fun clipPasted(text: String) {
-        pastedClip = text
-        mainHandler.removeCallbacks(expireQuickPaste)
-        suggestionStripView?.showQuickPaste(null)
+        if (text.startsWith("https://", true) || text.startsWith("http://", true)) {
+            watchOutsideAfterLink()
+        } else stopOutsideDismiss()
+        pasteOffer?.let { pastedAt = it.copiedAt }
+        clearQuickPaste()
     }
 
     /** The app pasted the offered clip itself (its own Paste menu): it shows up before the cursor. */
     private fun noticeAppPaste() {
-        val offered = suggestionStripView?.quickPasteText ?: return
+        val offered = pasteOffer?.preview ?: return
         val probe = offered.takeLast(64)
         val before = try { currentInputConnection?.getTextBeforeCursor(probe.length, 0)?.toString() } catch (_: Exception) { null } ?: return
         if (before == probe) clipPasted(offered)
     }
 
     /** Tests: the clip the bar is offering. */
-    fun quickPasteForTest(): String? = suggestionStripView?.quickPasteText
+    fun quickPasteForTest(): String? = pasteOffer?.preview
 
     /** Word around the cursor whose fixes are showing in the prediction bar. */
     private var cursorWordFix: Pair<Int, Int>? = null // (chars before cursor, chars after)
@@ -2925,7 +3112,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        inputViewActive = false
+        clipboardHelper.stopListening()
+        clearQuickPaste()
+        stopOutsideDismiss()
         super.onFinishInputView(finishingInput)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) autofillBar?.clear()
         org.iosclone.keyboard.view.IOSContextMenu.dismissAll()
         org.iosclone.keyboard.view.ToolsBar.dismissAll()
         // Battery: never keep the mic / dictation restart loop alive once hidden.
@@ -2945,6 +3137,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     override fun onWindowHidden() {
+        clipboardHelper.stopListening()
+        clearQuickPaste()
+        stopOutsideDismiss()
         super.onWindowHidden()
         org.iosclone.keyboard.view.IOSContextMenu.dismissAll()
         org.iosclone.keyboard.view.ToolsBar.dismissAll()

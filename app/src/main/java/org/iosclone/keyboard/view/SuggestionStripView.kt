@@ -33,7 +33,7 @@ class SuggestionStripView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     var onCandidateSelected: ((String) -> Unit)? = null
-    var onQuickPasteSelected: ((String) -> Unit)? = null
+    var onQuickPasteSelected: (() -> Unit)? = null
     var onWritingToolsRequested: (() -> Unit)? = null
     var onClipboardRequested: (() -> Unit)? = null
     var onStatusTapped: (() -> Unit)? = null
@@ -54,6 +54,12 @@ class SuggestionStripView @JvmOverloads constructor(
     /** Incognito: a small eye-slash at the left of the bar says nothing is learned. */
     var incognito = false
         set(v) { if (field != v) { field = v; invalidate() } }
+    /** Password-manager suggestions are shown on top of the bar: draw and catch nothing. */
+    var autofillActive = false
+        set(v) { if (field != v) { field = v; pressed = NONE; invalidate() } }
+    /** Accent bar, loupe or dictation status started or ended: they must stay visible over autofill. */
+    var onTransientContentChanged: (() -> Unit)? = null
+    val showsTransientContent: Boolean get() = accentItems != null || loupeBefore != null || status != null
 
     private var theme: ThemeColors = ThemeColors.Light
     private val slots = arrayOf("", "", "")
@@ -119,24 +125,28 @@ class SuggestionStripView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** The clip the bar offers to paste right now, if any. */
-    val quickPasteText: String? get() = quickPaste
+    val pasteLabel: String? get() = quickPaste
 
-    fun showQuickPaste(text: String?) {
-        quickPaste = text?.takeIf { it.isNotBlank() }
+    fun showQuickPaste(label: String?) {
+        if (pressed == PASTE) pressed = NONE
+        quickPaste = label?.takeIf { it.isNotBlank() }
         invalidate()
     }
 
     fun setDictationStatus(text: String?) {
+        val was = showsTransientContent
         status = text
         invalidate()
+        if (was != showsTransientContent) onTransientContentChanged?.invoke()
     }
 
     /** Long-press accent bar; pass null to hide it. */
     fun showAccentBar(items: List<String>?, selected: Int) {
+        val was = showsTransientContent
         accentItems = items
         accentSelected = selected
         invalidate()
+        if (was != showsTransientContent) onTransientContentChanged?.invoke()
     }
 
     /**
@@ -144,9 +154,11 @@ class SuggestionStripView @JvmOverloads constructor(
      * insertion point in it — like the iOS magnifier. Pass null to hide.
      */
     fun showLoupe(before: String?, after: String = "") {
+        val was = showsTransientContent
         loupeBefore = before
         loupeAfter = after
         invalidate()
+        if (was != showsTransientContent) onTransientContentChanged?.invoke()
     }
 
     fun hasSuggestions() = slots.any { it.isNotBlank() }
@@ -185,6 +197,7 @@ class SuggestionStripView @JvmOverloads constructor(
         computeRects()
         accentItems?.let { drawAccentBar(canvas, it); return }
         loupeBefore?.let { drawLoupe(canvas, it, loupeAfter); return }
+        if (autofillActive) return
 
         if (showOrb) {
             val r = 12f * d
@@ -228,7 +241,7 @@ class SuggestionStripView @JvmOverloads constructor(
             fillPaint.color = if (pressed == PASTE) theme.selectionFill else theme.suggestionAutocorrectBackground
             val r = pasteRect.height() / 2f
             canvas.drawRoundRect(pasteRect, r, r, fillPaint)
-            drawText(canvas, "Paste  “${qp.take(160).replace('\n', ' ')}”", pasteRect, theme.suggestionStripText, 15f)
+            drawText(canvas, qp, pasteRect, theme.suggestionStripText, 15f)
             return
         }
 
@@ -364,7 +377,7 @@ class SuggestionStripView @JvmOverloads constructor(
     // ---------------------------------------------------------------- touch
 
     private fun hit(x: Float, y: Float): Int {
-        if (accentItems != null) return NONE
+        if (accentItems != null || autofillActive) return NONE
         if (status != null) return STATUS
         if (!orbRect.isEmpty && orbRect.contains(x, y)) return ORB
         if (!clipRect.isEmpty && clipRect.contains(x, y)) return CLIP
@@ -409,7 +422,7 @@ class SuggestionStripView @JvmOverloads constructor(
                         ORB -> onWritingToolsRequested?.invoke()
                         CLIP -> onClipboardRequested?.invoke()
                         TOOLS -> onToolsRequested?.invoke()
-                        PASTE -> quickPaste?.let { onQuickPasteSelected?.invoke(it) }
+                        PASTE -> if (quickPaste != null) onQuickPasteSelected?.invoke()
                         STATUS -> onStatusTapped?.invoke()
                         else -> slots[p].takeIf { it.isNotBlank() }?.let { onCandidateSelected?.invoke(it) }
                     }

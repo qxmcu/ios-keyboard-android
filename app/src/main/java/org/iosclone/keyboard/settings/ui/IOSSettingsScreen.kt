@@ -1376,6 +1376,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Suggest Recent Clipboard in Strip",
+                    subtitle = "Show Paste for two minutes after copying, including beside autofill.",
                     checked = clipboardAutoSuggest,
                     onCheckedChange = {
                         clipboardAutoSuggest = it

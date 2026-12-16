@@ -182,6 +182,7 @@ dependencies {
 
     // Preferences & Storage
     implementation("androidx.preference:preference-ktx:1.2.1")
+    implementation("androidx.autofill:autofill:1.1.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
