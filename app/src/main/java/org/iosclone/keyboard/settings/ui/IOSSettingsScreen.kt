@@ -102,6 +102,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var hapticCustomMs by remember { mutableIntStateOf(prefs.hapticCustomMs) }
 
     var autocorrect by remember { mutableStateOf(prefs.autocorrectEnabled) }
+    var conservativePortuguese by remember { mutableStateOf(prefs.conservativePortuguese) }
     var autoCapitalization by remember { mutableStateOf(prefs.autoCapitalizationEnabled) }
     var predictiveText by remember { mutableStateOf(prefs.predictiveTextEnabled) }
     var gestureTyping by remember { mutableStateOf(prefs.gestureTypingEnabled) }
@@ -148,6 +149,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var showMicKey by remember { mutableStateOf(prefs.showMicKey) }
     var multilingual by remember { mutableStateOf(prefs.multilingualTyping) }
     var keysBelow by remember { mutableStateOf(prefs.keysBelowKeyboard) }
+    var globeInRow by remember { mutableStateOf(prefs.showGlobeInRow) }
     var toolsKey by remember { mutableStateOf(prefs.toolsKey) }
     var swipeDelete by remember { mutableStateOf(prefs.swipeToDeleteWords) }
     var spaceSwipe by remember { mutableStateOf(prefs.spaceSwipeCursor) }
@@ -836,6 +838,15 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     }
                 )
                 IOSSettingsToggleRow(
+                    title = "Gentle correction (PT-BR)",
+                    subtitle = "Keep slang and abbreviations. Suggest uncertain changes without replacing your words.",
+                    checked = conservativePortuguese,
+                    onCheckedChange = {
+                        conservativePortuguese = it
+                        prefs.conservativePortuguese = it
+                    }
+                )
+                IOSSettingsToggleRow(
                     title = "Auto-Capitalization",
                     subtitle = "Capitalize the first word of each sentence",
                     checked = autoCapitalization,
@@ -1305,10 +1316,18 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Keys Below the Keyboard",
-                    subtitle = "Globe, emoji and mic under the keys like iOS. Off: they move into the bottom row and the space below goes away",
+                    subtitle = "Show an extra row of shortcuts below the space bar",
                     checked = keysBelow,
                     onCheckedChange = { keysBelow = it; prefs.keysBelowKeyboard = it }
                 )
+                if (!keysBelow && !toolsKey && prefs.enabledLanguages.size > 1) {
+                    IOSSettingsToggleRow(
+                        title = "Language switch key",
+                        subtitle = "You can also hold the emoji key to choose a language",
+                        checked = globeInRow,
+                        onCheckedChange = { globeInRow = it; prefs.showGlobeInRow = it }
+                    )
+                }
                 IOSSettingsToggleRow(
                     title = "Tools Key (⋮)",
                     subtitle = if (!keysBelow) "One ⋮ key instead of the globe, emoji and mic in the bottom row. Tap it for a small bar with every tool"
@@ -1337,7 +1356,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Microphone Key",
-                    subtitle = "Show the dictation key below the keys",
+                    subtitle = "Show a shortcut for dictation",
                     checked = showMicKey,
                     onCheckedChange = {
                         showMicKey = it

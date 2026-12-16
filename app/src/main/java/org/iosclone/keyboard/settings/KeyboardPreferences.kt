@@ -73,6 +73,10 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("autocorrect_enabled", true)
         set(value) = prefs.edit().putBoolean("autocorrect_enabled", value).apply()
 
+    var conservativePortuguese: Boolean
+        get() = prefs.getBoolean("conservative_pt_br", true)
+        set(value) = prefs.edit().putBoolean("conservative_pt_br", value).apply()
+
     /** Capitalize the first word of each sentence while typing (like iOS/Gboard). */
     var autoCapitalizationEnabled: Boolean
         get() = prefs.getBoolean("auto_capitalization_enabled", true)
@@ -151,6 +155,13 @@ class KeyboardPreferences(context: Context) {
     var keysBelowKeyboard: Boolean
         get() = prefs.getBoolean("keys_below_keyboard", true)
         set(value) = prefs.edit().putBoolean("keys_below_keyboard", value).apply()
+
+    var showGlobeInRow: Boolean
+        get() = prefs.getBoolean("show_globe_in_row", true)
+        set(value) = prefs.edit().putBoolean("show_globe_in_row", value).apply()
+
+    fun spaceLabel(language: LanguageLayout): String? = spaceBarText.takeIf { it.isNotBlank() }
+        ?: if (!keysBelowKeyboard && !showGlobeInRow && language == LanguageLayout.PORTUGUESE) "Português (BR)" else null
 
     /**
      * Tools Key (1.6.0, off by default): with Keys Below the Keyboard off, one ⋮ key replaces the

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Teclado iOS</string>
+    <string name="ime_name">Teclado iOS</string>
+    <string name="settings_title">Configurações do Teclado iOS</string>
+    <string name="subtype_en_us">Inglês (EUA)</string>
+    <string name="subtype_es_es">Espanhol (Espanha)</string>
+    <string name="subtype_fr_fr">Francês (França)</string>
+    <string name="subtype_de_de">Alemão (Alemanha)</string>
+    <string name="subtype_ru_ru">Russo</string>
+    <string name="subtype_ar">Árabe</string>
+    <string name="subtype_pt_br">Português (Brasil)</string>
+</resources>

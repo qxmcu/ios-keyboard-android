@@ -148,6 +148,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun applyNonVisualSettings() {
+        dictionaryEngine.conservativePortuguese = preferences.conservativePortuguese
         suggestionStripView?.onSwipe = if (preferences.swipeUndoRedo) { dir -> undoRedo(redo = dir > 0) } else null
         // Keep the language inside the user's keyboard list.
         val langs = preferences.enabledLanguages
@@ -736,6 +737,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         punctSpaceRemoved = null
         super.onStartInput(attribute, restarting)
+        dictionaryEngine.undoManager.reset()
+        cursorWordFix = null
+        editingFrom = null
         wordBuffer.clear()
         currentWordTouches.clear()
         suggestionStripView?.clearSuggestions()
@@ -778,6 +782,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             inputVariation == EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
             inputVariation == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         autoCapEligibleField = inputClass == EditorInfo.TYPE_CLASS_TEXT && !noCapVariation
+        privateInput = !autoCapEligibleField || (inputType and EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
         fieldNoLearning = ((info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         if (!restarting) fieldIncognitoOff = false
         fieldKind = if (inputClass != EditorInfo.TYPE_CLASS_TEXT) KeyboardLayoutFactory.FIELD_TEXT else when (inputVariation) {
@@ -890,6 +895,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      */
     private fun checkCursorWordForSuggestions() {
         cursorWordFix = null
+        if (privateInput || !preferences.predictiveTextEnabled) return
         try {
             val ic = currentInputConnection ?: return
             val textBefore = ic.getTextBeforeCursor(40, 0)?.toString() ?: ""
@@ -900,10 +906,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (currentWord.length < 2 || wordAfter.isEmpty() && wordBefore.isEmpty()) return
             // Only inside a word (not right after it while typing on).
             if (wordAfter.isEmpty()) return
-            val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore)
-            if (dictionaryEngine.isKnownWord(currentWord) && undoRecord == null) return
+            val original = dictionaryEngine.undoManager.originalFor(currentWord)
+            if (dictionaryEngine.isKnownWord(currentWord) && original == null) return
             val fixes = dictionaryEngine.getFuzzySuggestions(currentWord, limit = 3).toMutableList()
-            undoRecord?.originalTyped?.let { if (it !in fixes) fixes.add(0, it) }
+            original?.let { if (it !in fixes) fixes.add(0, it) }
             if (fixes.isEmpty()) return
             cursorWordFix = wordBefore.length to wordAfter.length
             suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
@@ -1200,8 +1206,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             // Tools Key: one ⋮ key (in the mic's place) instead of globe, emoji and mic in the row.
             emojiInRow = !tools && (shortLand || emojiInRowPref || !preferences.keysBelowKeyboard),
             dictationInRow = tools || (shortLand || !preferences.keysBelowKeyboard) && micSlotShown(),
-            // 2+ keyboards with the emoji key under the keys: the globe moves next to 123.
-            globeInRow = !tools && multi && !shortLand && (!preferences.keysBelowKeyboard || !emojiInRowPref),
+            // Holding Emoji opens the language menu even without a dedicated globe.
+            globeInRow = !tools && multi && !shortLand &&
+                (if (preferences.keysBelowKeyboard) !emojiInRowPref else preferences.showGlobeInRow),
             numberHints = preferences.longPressNumbers,
             split = split,
             remap = preferences.keyRemap,
@@ -1235,8 +1242,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             keysBottomPaddingDp = 2f + 4f * preferences.spaceBelowPercent / 100f
             widthFraction = preferences.keyboardWidthPercent / 100f
             horizontalBias = preferences.keyboardHorizontalBias / 100f
-            spaceTag = if (multi) languageTag(currentLanguage) else null
-            spaceText = preferences.spaceBarText.takeIf { it.isNotBlank() }
+            spaceText = preferences.spaceLabel(currentLanguage)
+            spaceTag = if (multi && spaceText == null) languageTag(currentLanguage) else null
             val land = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
             extraSideDp = (if (land && preferences.landscapeSidePaddingDp >= 0) preferences.landscapeSidePaddingDp else preferences.sidePaddingDp).toFloat()
         }
@@ -1412,7 +1419,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun showEmojiPicker() {
         val picker = ensureEmojiPicker()
         picker.setRecents(preferences.recentEmojis.take(32))
-        picker.showGlobe = preferences.enabledLanguages.size > 1
+        picker.showGlobe = preferences.enabledLanguages.size > 1 &&
+            (preferences.keysBelowKeyboard || preferences.showGlobeInRow)
         picker.showFromStart()
         showPanel(picker)
     }
@@ -1512,11 +1520,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
                 val previousWords = extractPreviousWords(textBefore)
 
-                if (wordBuffer.isNotEmpty()) {
-                    val typed = wordBuffer.toString()
-                    dictionaryEngine.onWordCommitted(typed, previousWords = previousWords)
-                    learnFromEdit(typed)
-                } else editingFrom = null
+                learnTypedWord(textBefore, previousWords)
                 ic.commitText(" ", 1)
                 applyContextFix()
                 wordBuffer.clear()
@@ -1527,7 +1531,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
             KeyType.RETURN -> {
                 lastKeyWasSpace = false
-                autocorrectPendingWord("")
+                if (!autocorrectPendingWord("")) learnTypedWord(ic.getTextBeforeCursor(100, 0)?.toString().orEmpty())
                 if (returnActionId != EditorInfo.IME_ACTION_NONE && returnActionId != EditorInfo.IME_ACTION_UNSPECIFIED) {
                     ic.performEditorAction(returnActionId)
                 } else {
@@ -1595,9 +1599,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             }
         }
         // Punctuation ends the word: autocorrect it first ("helo," → "hello,").
-        if (text.length == 1 && text[0] in ".,!?;:" && autocorrectPendingWord(text)) {
-            if (text[0] in ".!?" && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) { currentMode = KeyboardMode.UPPERCASE; updateKeyboardLayout() }
-            return
+        if (text.length == 1 && text[0] in ".,!?;:") {
+            if (autocorrectPendingWord(text)) {
+                if (text[0] in ".!?" && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) { currentMode = KeyboardMode.UPPERCASE; updateKeyboardLayout() }
+                return
+            }
+            learnTypedWord(ic.getTextBeforeCursor(100, 0)?.toString().orEmpty())
         }
         ic.commitText(text, 1)
         if (text.length == 1 && text[0] in ".,!?") applyContextFix()
@@ -1658,10 +1665,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
 
         // iOS: backspace right after an autocorrection restores what was typed
-        val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore)
+        val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore, remember = !dictionaryEngine.incognito)
         if (undoRecord != null) {
-            val replacedWithSpace = undoRecord.autocorrectedTo + " "
-            val len = if (textBefore.endsWith(replacedWithSpace)) replacedWithSpace.length else undoRecord.autocorrectedTo.length
+            val len = undoRecord.autocorrectedTo.length + undoRecord.separator.length
             ic.deleteSurroundingText(len, 0)
             ic.commitText(undoRecord.originalTyped, 1)
             dictionaryEngine.learnWordNow(undoRecord.originalTyped)
@@ -1795,19 +1801,27 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onLanguageSelected(language: LanguageLayout) {
         if (isComposing()) resetComposition(commit = true)
-        if (language != currentLanguage) languageBeforeDownload = currentLanguage
+        if (language != currentLanguage) {
+            languageBeforeDownload = currentLanguage
+            wordBuffer.clear()
+            currentWordTouches.clear()
+            editingFrom = null
+            dictionaryEngine.undoManager.reset()
+            suggestionStripView?.clearSuggestions()
+        }
         currentLanguage = language
         ensureLanguagePacks(language)
         preferences.activeLanguage = currentLanguage
         dictionaryEngine.setLanguage(currentLanguage)
         updateSecondaryLanguages()
         updateKeyboardLayout()
+        if (dictionaryEngine.isReady && wordBuffer.isEmpty()) updateNextWordPredictions()
     }
 
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype?) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         // Follow the subtype selected in the system input settings (e.g. German).
-        val locale = newSubtype?.locale?.takeIf { it.isNotBlank() } ?: return
+        val locale = newSubtype?.let { it.languageTag.ifBlank { it.locale } }?.takeIf { it.isNotBlank() } ?: return
         val layout = LanguageLayout.fromLocale(locale)
         if (layout != currentLanguage) {
             val langs = preferences.enabledLanguages
@@ -1948,7 +1962,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         return EditHistory.State(t, ex.selectionStart, ex.selectionEnd)
     }
 
-    private fun recordHistory() { fieldState()?.let { editHistory.observe(it) } }
+    private fun recordHistory() {
+        if (!privateInput && !fieldNoLearning && !isIncognito()) fieldState()?.let { editHistory.observe(it) }
+    }
 
     /**
      * Swipe Gestures: undo / redo one word, delete run or paste. Uses the keyboard's own
@@ -2162,7 +2178,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     /** iOS-style wrong-word fixes from context once a word ends ("your welcome" → "you're welcome"). */
     private fun applyContextFix() {
-        if (!preferences.autocorrectEnabled || currentLanguage != LanguageLayout.QWERTY) return
+        if (privateInput || !preferences.autocorrectEnabled || currentLanguage != LanguageLayout.QWERTY) return
         val ic = currentInputConnection ?: return
         val before = ic.getTextBeforeCursor(60, 0)?.toString() ?: return
         val (n, repl) = org.iosclone.keyboard.dictionary.ContextFixes.fix(before) ?: return
@@ -2235,13 +2251,29 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     /** The last space typed came straight after a word (so a second one makes a period). */
     private var spaceFollowedWord = false
 
+    private fun isStandaloneWord(textBefore: String, typed: String): Boolean {
+        if (typed.isEmpty() || !textBefore.endsWith(typed)) return false
+        val prefix = textBefore.dropLast(typed.length).takeLastWhile { !it.isWhitespace() }
+        return prefix.none { it.isLetterOrDigit() || it in "@#/_=:" }
+    }
+
+    private fun learnTypedWord(textBefore: String, previousWords: List<String> = extractPreviousWords(textBefore)) {
+        val typed = wordBuffer.toString()
+        if (dictionaryEngine.incognito || !isStandaloneWord(textBefore, typed)) {
+            editingFrom = null
+            return
+        }
+        learnFromEdit(typed)
+        dictionaryEngine.onWordCommitted(typed, previousWords = previousWords)
+    }
+
     private fun autocorrectPendingWord(separator: String): Boolean {
         val ic = currentInputConnection ?: return false
-        if (!preferences.autocorrectEnabled || wordBuffer.isEmpty()) return false
+        if (privateInput || !preferences.autocorrectEnabled || wordBuffer.isEmpty()) return false
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val previousWords = extractPreviousWords(textBefore)
         val typed = wordBuffer.toString()
-        if (!textBefore.endsWith(typed)) return false
+        if (!isStandaloneWord(textBefore, typed)) return false
         val result = dictionaryEngine.getSuggestions(
             rawInput = typed,
             previousWords = previousWords,
@@ -2269,9 +2301,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         ic.endBatchEdit()
         applyContextFix()
-        dictionaryEngine.undoManager.recordReplacement(typed, replacement)
-        dictionaryEngine.onWordCommitted(replacement, previousWords = previousWords)
-        learnFromEdit(replacement)
+        dictionaryEngine.undoManager.recordReplacement(typed, replacement, separator)
+        // A guess is not a correction taught by the user.
+        if (currentLanguage != LanguageLayout.PORTUGUESE) dictionaryEngine.onWordCommitted(replacement, previousWords = previousWords)
+        editingFrom = null
         wordBuffer.clear()
         currentWordTouches.clear()
         updateNextWordPredictions()
@@ -2311,7 +2344,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // Tapping exactly what you typed (the quoted word in the bar) means "it's a word".
         if (wordBuffer.isNotEmpty() && candidate == wordBuffer.toString()) dictionaryEngine.learnWordNow(candidate)
         // Picking a fix for a non-word: remember it, so that typo is fixed by itself next time.
-        else if (wordBuffer.isNotEmpty() && !dictionaryEngine.isKnownWord(wordBuffer.toString()) && candidate.all { it.isLetter() || it == '\'' })
+        else if (editingFrom == null && wordBuffer.isNotEmpty() && !dictionaryEngine.isKnownWord(wordBuffer.toString()) && candidate.all { it.isLetter() || it == '\'' })
             dictionaryEngine.learnFix(wordBuffer.toString(), candidate)
         learnFromEdit(candidate)
         if (wordBuffer.isNotEmpty()) {
@@ -2327,7 +2360,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun updateSuggestions() {
-        if (!preferences.predictiveTextEnabled || wordBuffer.isEmpty()) {
+        if (privateInput || !preferences.predictiveTextEnabled || wordBuffer.isEmpty()) {
             updateNextWordPredictions()
             return
         }
@@ -2346,7 +2379,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun updateNextWordPredictions() {
-        if (!preferences.predictiveTextEnabled) {
+        if (privateInput || !preferences.predictiveTextEnabled) {
             suggestionStripView?.clearSuggestions()
             return
         }
@@ -2375,6 +2408,13 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         var t = text
         val typing = wordBuffer.toString()
         if (typing.isNotEmpty() && t.endsWith(typing)) t = t.dropLast(typing.length)
+        // Don't reuse fragments of links, handles or addresses as learned context.
+        val boundary = t.indexOfLast { it in "@/=:#" }
+        if (boundary >= 0) {
+            val after = t.indexOf(' ', boundary)
+            if (after < 0) return emptyList()
+            t = t.substring(after + 1)
+        }
         val sentenceStart = t.indexOfLast { it == '.' || it == '!' || it == '?' || it == '\n' }
         if (sentenceStart >= 0) t = t.substring(sentenceStart + 1)
         return t.split(WORD_SPLIT).filter { it.isNotBlank() }.takeLast(4)
@@ -2603,10 +2643,25 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      * can't be typed on or closed with Back; a failed download offers Try Again or the
      * previous language.
      */
+    private var supplementRequested = false
+
     fun ensureLanguagePacks(language: LanguageLayout) {
+        val packs = org.iosclone.keyboard.settings.Packs
+        val supplement = "dictionaries/pt_br_extra.txt"
         val missing = org.iosclone.keyboard.dictionary.DictionaryEngine.packsFor(language)
             .filter { org.iosclone.keyboard.settings.Packs.isPack(this, it) && !org.iosclone.keyboard.settings.Packs.isAvailable(this, it) }
+            .filterNot { it == supplement }
         val o = languageOverlay ?: return
+        // Upgrades with the original pack keep typing offline. Never put a
+        // blocking overlay over a working keyboard for optional vocabulary.
+        if (language == LanguageLayout.PORTUGUESE && !supplementRequested && !packs.isAvailable(this, supplement)) {
+            supplementRequested = true
+            packs.download(this, supplement) { done ->
+                if (done && language == currentLanguage && packs.isAvailable(this, "dictionaries/pt_words.txt")) {
+                    dictionaryEngine.reloadLanguage(language)
+                }
+            }
+        }
         if (missing.isEmpty()) { if (o.isShowing) o.hide(); return }
         rootLayout?.let { sizeLanguageOverlay(it) }
         o.applyTheme(currentTheme)
@@ -2725,11 +2780,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     /** The field asked not to learn (private tabs), or Incognito is on. */
     private var fieldNoLearning = false
+    private var privateInput = false
     /** Incognito turned off from the tools bar in a field that asked for it. */
     private var fieldIncognitoOff = false
     fun isIncognito() = preferences.incognitoMode || (preferences.autoIncognito && fieldNoLearning && !fieldIncognitoOff)
     private fun applyIncognito() {
-        dictionaryEngine.incognito = isIncognito()
+        dictionaryEngine.incognito = privateInput || fieldNoLearning || isIncognito()
         suggestionStripView?.incognito = isIncognito()
     }
 

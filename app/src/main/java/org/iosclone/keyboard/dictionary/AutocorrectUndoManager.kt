@@ -11,7 +11,8 @@ class AutocorrectUndoManager(private val userDb: UserDictionaryDb? = null) {
     data class ReplacementRecord(
         val originalTyped: String,
         val autocorrectedTo: String,
-        val timestamp: Long
+        val timestamp: Long,
+        val separator: String = " "
     )
 
     private var lastReplacement: ReplacementRecord? = null
@@ -31,18 +32,19 @@ class AutocorrectUndoManager(private val userDb: UserDictionaryDb? = null) {
         } catch (_: Exception) {}
     }
 
-    fun recordReplacement(original: String, replaced: String) {
+    fun recordReplacement(original: String, replaced: String, separator: String = " ") {
         lastReplacement = ReplacementRecord(
             originalTyped = original,
             autocorrectedTo = replaced,
-            timestamp = System.currentTimeMillis()
+            timestamp = System.currentTimeMillis(),
+            separator = separator
         )
     }
 
     /**
      * Checks if a backspace press should trigger an undo of the last autocorrection.
      */
-    fun shouldUndoOnDelete(textBeforeCursor: String): ReplacementRecord? {
+    fun shouldUndoOnDelete(textBeforeCursor: String, remember: Boolean = true): ReplacementRecord? {
         val last = lastReplacement ?: return null
         val now = System.currentTimeMillis()
         if (now - last.timestamp > 3500) {
@@ -50,19 +52,19 @@ class AutocorrectUndoManager(private val userDb: UserDictionaryDb? = null) {
             return null
         }
 
-        // Check if cursor is right after the replaced word + space (e.g. "the ")
-        val expectedSuffix = last.autocorrectedTo + " "
-        val expectedWithoutSpace = last.autocorrectedTo
-        if (textBeforeCursor.endsWith(expectedSuffix) || textBeforeCursor.endsWith(expectedWithoutSpace)) {
+        val expectedSuffix = last.autocorrectedTo + last.separator
+        if (textBeforeCursor.endsWith(expectedSuffix) || textBeforeCursor.endsWith(last.autocorrectedTo)) {
             // Learn permanently: the user explicitly reverted this autocorrect!
-            ignoreWordPermanently(last.originalTyped)
-            val record = last
+            if (remember) ignoreWordPermanently(last.originalTyped)
             lastReplacement = null
-            return record
+            return if (textBeforeCursor.endsWith(expectedSuffix)) last else last.copy(separator = "")
         }
 
         return null
     }
+
+    fun originalFor(corrected: String): String? =
+        lastReplacement?.takeIf { it.autocorrectedTo == corrected }?.originalTyped
 
     fun ignoreWordPermanently(word: String) {
         val lower = word.trim().lowercase()

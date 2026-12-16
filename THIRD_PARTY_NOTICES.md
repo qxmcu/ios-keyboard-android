@@ -53,6 +53,12 @@ Speech models are downloaded by the user from https://alphacephei.com/vosk/model
   OpenSubtitles 2018). Code MIT; the word lists are licensed
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and these trimmed copies are shared
   under the same licence.
+- `pt_br_extra.txt`: [palavras-ptbr](https://github.com/gelocci/palavras-ptbr/tree/2e47282acf77fce64da939a401e51698a32f4a22)
+  by Gerson Locci; [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/en/download/Portuguese),
+  Universität Leipzig (`por-br_newscrawl_2011_1M`, `por_news_2024_1M`), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  D. Goldhahn, T. Eckart, U. Quasthoff, *Building Large Monolingual Dictionaries at the
+  Leipzig Corpora Collection: From 100 to 200 Languages*, LREC 2012. `tools/build_pt_br.py`
+  filters reviewed entries, lowercases, deduplicates and rescales their weights.
 
 Rebuild with `python3 tools/build_dictionaries.py <SymSpell files dir> <main_en_US.combined> <eng_sentences.tsv> app/src/test/resources/messages_en.txt`
 (Tatoeba's `eng_sentences.tsv` from https://downloads.tatoeba.org/exports/per_language/eng/; the last file is the prediction test set, kept out of the counts).

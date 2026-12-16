@@ -27,4 +27,10 @@
         android:label="@string/subtype_ar"
         android:imeSubtypeLocale="ar"
         android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/subtype_pt_br"
+        android:imeSubtypeLocale="pt_BR"
+        android:languageTag="pt-BR"
+        android:isAsciiCapable="true"
+        android:imeSubtypeMode="keyboard" />
 </input-method>

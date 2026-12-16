@@ -21,8 +21,8 @@ class SettingsActivity : ComponentActivity() {
         org.iosclone.keyboard.view.Motion.fontDir = CustomFonts.dir(this)
         // Before anything writes settings: new install or update (tiny APK, 1.6.0).
         FirstRun.decide(this, preferences)
-        org.iosclone.keyboard.i18n.I18n.init(this)
         preferences.setUpKeyboardLanguageOnce()
+        org.iosclone.keyboard.i18n.I18n.init(this)
         FirstRun.restoreAfterUpdate(this, preferences)
         if (intent?.getBooleanExtra("apply_ios_emoji", false) == true) org.iosclone.keyboard.settings.ui.IosEmojiStart.pending = true
         sharedSetupFrom(intent)?.let { org.iosclone.keyboard.settings.ui.SharedSetupStart.pendingCode = it }

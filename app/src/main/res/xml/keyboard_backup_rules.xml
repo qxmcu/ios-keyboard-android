@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="database" path="ios_user_dict.db" />
+    <exclude domain="database" path="ios_clipboard.db" />
+    <exclude domain="sharedpref" path="ios_keyboard_learning.xml" />
+    <exclude domain="file" path="iOSKeyboard/" />
+</full-backup-content>

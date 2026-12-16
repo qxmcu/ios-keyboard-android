@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import org.iosclone.keyboard.layout.LanguageLayout
 import java.io.File
 
 /**
@@ -32,15 +33,15 @@ object UserDictionaryBackupHelper {
         return File(appDir, BACKUP_FILE_NAME)
     }
 
-    fun backup(context: Context, userDb: UserDictionaryDb): Int {
+    fun backup(context: Context, userDb: UserDictionaryDb, publicExport: Boolean = true): Int {
         try {
             val root = JSONObject()
-            root.put("version", 1)
+            root.put("version", 2)
             root.put("timestamp", System.currentTimeMillis())
 
             // 1. Export Words
             val wordsArray = JSONArray()
-            val languages = listOf("QWERTY", "SPANISH", "AZERTY", "QWERTZ")
+            val languages = LanguageLayout.values().map { it.name }
             var totalItems = 0
 
             for (lang in languages) {
@@ -59,10 +60,10 @@ object UserDictionaryBackupHelper {
 
             // 2. Export Bigrams
             val bigramsArray = JSONArray()
-            val allBigrams = userDb.getAllBigrams()
-            for ((prev, nextList) in allBigrams) {
+            for (lang in languages) for ((prev, nextList) in userDb.getAllBigrams(lang)) {
                 for ((next, freq) in nextList) {
                     val obj = JSONObject().apply {
+                        put("lang", lang)
                         put("prev", prev)
                         put("next", next)
                         put("freq", freq)
@@ -84,8 +85,8 @@ object UserDictionaryBackupHelper {
 
             val jsonContent = root.toString(2)
 
-            // Save to Public Documents directory (survives app uninstall)
-            try {
+            // Only a deliberate export may write the public Documents directory.
+            if (publicExport) try {
                 val publicFile = getBackupFile(context)
                 publicFile.writeText(jsonContent)
                 Log.d(TAG, "Backed up $totalItems items to public storage: ${publicFile.absolutePath}")
@@ -125,7 +126,7 @@ object UserDictionaryBackupHelper {
 
     /** Learned words / habits as JSON text (same format as the backup file). */
     fun exportJson(context: Context, userDb: UserDictionaryDb): String? {
-        backup(context, userDb)
+        backup(context, userDb, publicExport = false)
         val f = getInternalBackupFile(context)
         return if (f.exists()) f.readText() else null
     }
@@ -146,7 +147,9 @@ object UserDictionaryBackupHelper {
                     val word = obj.optString("word", "")
                     val lang = obj.optString("lang", "QWERTY")
                     if (word.isNotEmpty()) {
-                        userDb.insertOrIncrementWord(word, lang)
+                        val freq = obj.optInt("freq", 1)
+                        val count = if (root.optInt("version", 1) == 1 && freq >= 100) freq - 99 else freq
+                        userDb.insertOrIncrementWord(word, lang, count.coerceIn(1, 100000))
                         restoredCount++
                     }
                 }
@@ -160,7 +163,7 @@ object UserDictionaryBackupHelper {
                     val prev = obj.optString("prev", "")
                     val next = obj.optString("next", "")
                     if (prev.isNotEmpty() && next.isNotEmpty()) {
-                        userDb.learnBigram(prev, next)
+                        userDb.learnBigram(prev, next, obj.optString("lang", "QWERTY"), obj.optInt("freq", 1).coerceIn(1, 100000))
                         restoredCount++
                     }
                 }

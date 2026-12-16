@@ -125,17 +125,20 @@ fun KeyboardPreview(
             org.iosclone.keyboard.view.Motion.fontDir = org.iosclone.keyboard.settings.CustomFonts.dir(frame.context)
             org.iosclone.keyboard.view.Motion.apply(prefs.animationSpeed, prefs.keyFont)
             kv.invalidate()
-            // Your own arrangement from the Layout Editor (English keyboard), as the keyboard shows it.
-            val rows = prefs.customLetterRows(LanguageLayout.QWERTY)?.takeIf { KeyboardLayoutFactory.isValidArrangement(LanguageLayout.QWERTY, it) }
+            val language = prefs.activeLanguage
+            val rows = prefs.customLetterRows(language)?.takeIf { KeyboardLayoutFactory.isValidArrangement(language, it) }
             // The bottom row as the keyboard builds it: keys below or in the row, or the ⋮ Tools key.
             val below = prefs.keysBelowKeyboard
             val tools = prefs.toolsKey && !below
-            val spec = listOf(rows, below, tools, prefs.emojiKeyInRow)
+            val mic = prefs.dictationEnabled && prefs.showMicKey
+            val globe = prefs.enabledLanguages.size > 1 && (if (below) !prefs.emojiKeyInRow else prefs.showGlobeInRow)
+            val spec = listOf(language, rows, below, tools, prefs.emojiKeyInRow, mic, globe, prefs.showCommaKey, prefs.showPeriodKey)
             if (frame.getTag(R_ROWS) != spec) {
                 frame.setTag(R_ROWS, spec)
-                kv.layout = KeyboardLayoutFactory.createLayout(LanguageLayout.QWERTY, KeyboardMode.LOWERCASE, customRows = rows,
-                    emojiInRow = !tools && (prefs.emojiKeyInRow || !below), dictationInRow = tools || (!below && prefs.dictationEnabled)).apply {
-                    barLeftKey = if (!below) null else if (prefs.emojiKeyInRow) null else KeyType.EMOJI
+                kv.layout = KeyboardLayoutFactory.createLayout(language, KeyboardMode.LOWERCASE, customRows = rows,
+                    showCommaKey = prefs.showCommaKey, showPeriodKey = prefs.showPeriodKey, globeInRow = !tools && globe,
+                    emojiInRow = !tools && (prefs.emojiKeyInRow || !below), dictationInRow = tools || (!below && mic)).apply {
+                    barLeftKey = if (!below) null else if (prefs.emojiKeyInRow) KeyType.GLOBE else KeyType.EMOJI
                     micIsTools = tools
                     if (!below) barHeightDp = 0f
                     originalKeySize = prefs.originalKeySize
@@ -145,8 +148,8 @@ fun KeyboardPreview(
                 l.widthFraction = prefs.keyboardWidthPercent / 100f
                 l.horizontalBias = prefs.keyboardHorizontalBias / 100f
                 l.oneHandedMode = prefs.oneHandedMode
-                l.barShowsMic = prefs.dictationEnabled && prefs.keysBelowKeyboard
-                l.spaceText = prefs.spaceBarText.takeIf { it.isNotBlank() }
+                l.barShowsMic = mic && below
+                l.spaceText = prefs.spaceLabel(language)
                 l.extraSideDp = prefs.sidePaddingDp.toFloat()
                 kv.layout = l
             }

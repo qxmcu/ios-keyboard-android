@@ -30,9 +30,23 @@ val copyRobolectricJars = tasks.register<Sync>("copyRobolectricJars") {
     into(robolectricJarsDir)
 }
 
+// Keep default builds small. Offline distributions can opt into -PbundlePortuguese=true.
+val portugueseDir = layout.buildDirectory.dir("generated/portugueseAssets")
+val portugueseAssets = tasks.register<Sync>("bundlePortuguese") {
+    if (providers.gradleProperty("bundlePortuguese").orNull == "true") {
+        from(rootProject.file("packs")) {
+            include("dictionaries/pt_words.txt", "dictionaries/pt_ngrams.txt", "dictionaries/pt_br_extra.txt")
+        }
+    }
+    from(rootProject.file("THIRD_PARTY_NOTICES.md"))
+    into(portugueseDir)
+}
+tasks.named("preBuild").configure { dependsOn(portugueseAssets) }
+
 android {
     namespace = "org.iosclone.keyboard"
     compileSdk = 35
+    sourceSets.getByName("main").assets.srcDir(portugueseDir)
 
     defaultConfig {
         applicationId = "org.iosclone.keyboard"

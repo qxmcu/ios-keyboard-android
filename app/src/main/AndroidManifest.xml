@@ -38,6 +38,8 @@
 
     <application
         android:allowBackup="true"
+        android:fullBackupContent="@xml/keyboard_backup_rules"
+        android:dataExtractionRules="@xml/keyboard_data_extraction"
         android:usesCleartextTraffic="true"
         android:largeHeap="true"
         android:hasFragileUserData="true"

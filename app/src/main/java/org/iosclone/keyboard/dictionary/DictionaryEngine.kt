@@ -84,6 +84,9 @@ class DictionaryEngine(private val context: Context) {
      * undone its correction, so a typo that slips through once ("helo") isn't learned.
      */
     private val pending = HashMap<String, Int>()
+    @Volatile var conservativePortuguese = true
+    private val writes = Dispatchers.IO.limitedParallelism(1)
+    private val learningEpoch = java.util.concurrent.atomic.AtomicLong()
 
     @Volatile
     var currentLanguage: LanguageLayout = LanguageLayout.QWERTY
@@ -93,13 +96,15 @@ class DictionaryEngine(private val context: Context) {
     val isReady: Boolean get() = data != null && dataLanguage == currentLanguage
 
     fun setLanguage(language: LanguageLayout) {
-        currentLanguage = language
         synchronized(lock) {
-            if (dataLanguage == language || !loading.add(language)) return
+            currentLanguage = language
+            if (dataLanguage == language) return
             data = null
             dataLanguage = null
             learned.clear()
             pending.clear()
+            synchronized(personal) { personal.clear(); personalTotal.clear() }
+            if (!loading.add(language)) return
         }
         scope.launch { load(language) }
     }
@@ -110,7 +115,12 @@ class DictionaryEngine(private val context: Context) {
      */
     private fun openDict(file: String, reloadFor: LanguageLayout? = null): java.io.InputStream? {
         val path = "dictionaries/$file"
-        org.iosclone.keyboard.settings.Packs.open(context, path)?.let { return it }
+        org.iosclone.keyboard.settings.Packs.open(context, path)?.let { base ->
+            if (file != "pt_words.txt") return base
+            val extra = org.iosclone.keyboard.settings.Packs.open(context, "dictionaries/pt_br_extra.txt")
+                ?: return base
+            return java.io.SequenceInputStream(base, java.io.SequenceInputStream(byteArrayOf(10).inputStream(), extra))
+        }
         // Only the language being typed downloads (the keyboard shows "Downloading…"
         // meanwhile); other languages wait until the user switches to them.
         if (reloadFor != null && reloadFor == currentLanguage && org.iosclone.keyboard.settings.Packs.isPack(context, path)) {
@@ -150,7 +160,7 @@ class DictionaryEngine(private val context: Context) {
         for (lang in want) if (!secondary.containsKey(lang)) scope.launch {
             try {
                 val input = openDict(fileFor(lang)!!, reloadFor = lang) ?: return@launch
-                val lex = input.use { SymSpellLexicon.load(it, maxWords = 60_000, indexedWords = 0) }
+                val lex = input.use { SymSpellLexicon.load(it, maxWords = if (lang == LanguageLayout.PORTUGUESE) 120_000 else 60_000, indexedWords = 0) }
                 secondary[lang] = lex
             } catch (e: Exception) { android.util.Log.w("DictionaryEngine", "No secondary dictionary for $lang", e) }
         }
@@ -215,14 +225,16 @@ class DictionaryEngine(private val context: Context) {
     fun sentenceDataReadyForTest(lang: LanguageLayout) = sentenceData.containsKey(lang)
 
     private fun load(language: LanguageLayout) {
+        val epoch = learningEpoch.get()
         try {
             val user = HashMap<String, Long>()
+            val savedPending = HashMap<String, Int>()
             try {
                 for ((w, f) in userDb.getAllWordsForLanguage(language.name)) {
                     // Words typed only once or twice stay "pending": earlier versions learned
                     // every typo at once, and those must not block autocorrect forever.
-                    if (f >= LEARN_AFTER_TYPO || undoManager.isIgnored(w)) user[w.lowercase()] = USER_WORD_COUNT * f.coerceAtLeast(1)
-                    else synchronized(lock) { pending[w.lowercase()] = f.coerceAtLeast(1) }
+                    if (f >= LEARN_AFTER_TYPO || undoManager.isIgnored(w)) user[w.lowercase()] = USER_WORD_COUNT * f.coerceIn(1, 10)
+                    else savedPending[w.lowercase()] = f.coerceAtLeast(1)
                 }
             } catch (_: Exception) {}
             val file = fileFor(language)
@@ -262,10 +274,21 @@ class DictionaryEngine(private val context: Context) {
             val trie = Trie()
             val top = minOf(30_000, lexicon.size)
             for (i in 0 until top) trie.insert(lexicon.words[i], frequencyScore(lexicon.counts[i]))
-            if (language == LanguageLayout.QWERTY) synchronized(personal) { personal.clear(); personalTotal.clear() }.also { loadPersonal() }
+            val savedPairs = userDb.getAllBigrams(language.name)
             synchronized(lock) {
+                if (epoch != learningEpoch.get()) return
                 loading.remove(language)
                 if (language == currentLanguage) {
+                    for ((word, count) in savedPending) {
+                        if (!lexicon.contains(word) && word !in learned)
+                            pending[word] = maxOf(pending[word] ?: 0, count)
+                    }
+                    synchronized(personal) {
+                        for ((ctx, pairs) in savedPairs) for ((w, count) in pairs) {
+                            val delta = count - (personal[ctx]?.get(w) ?: 0)
+                            if (delta > 0) addPersonal(ctx, w, delta)
+                        }
+                    }
                     data = LangData(lexicon, nextWords, trie, glideList, user)
                     dataLanguage = language
                     // Words typed a few times that don't look like typos stay learned
@@ -286,7 +309,8 @@ class DictionaryEngine(private val context: Context) {
     fun isKnownWord(word: String): Boolean {
         val w = word.lowercase()
         val d = data ?: return true // unknown until loaded: never flag anything
-        return d.lexicon.contains(w) || synchronized(lock) { learned.containsKey(w) } || knownInOtherLanguage(w)
+        return d.lexicon.contains(w) || synchronized(lock) { learned.containsKey(w) } || knownInOtherLanguage(w) ||
+            (currentLanguage == LanguageLayout.PORTUGUESE && BrazilianPortuguese.conversational(w))
     }
 
     /** For benchmarks: words of the active lexicon, most frequent first. */
@@ -338,17 +362,20 @@ class DictionaryEngine(private val context: Context) {
         }
 
         val lower = rawInput.lowercase()
-        // A fix the user taught us comes first.
-        if (autocorrectEnabled) personalFixes[lower]?.takeIf { !undoManager.isIgnored(rawInput) }?.let { fix ->
-            val cased = applyCasing(fix, rawInput)
-            return AutocorrectResult(cased, rawInput, "", false, rawInput, isAutocorrectCandidate = true)
-        }
         // Multilingual typing: a sentence in another of the user's languages is spelled in that language.
         val primary = data
         val otherLanguage = if (primary != null && autocorrectEnabled) sentenceLanguage(previousWords, primary) else null
         val otherData = otherLanguage?.let { sentenceData[it] }
         val english = currentLanguage == LanguageLayout.QWERTY && otherData == null
-        val ignored = undoManager.isIgnored(rawInput)
+        val pt = conservativePortuguese && (currentLanguage == LanguageLayout.PORTUGUESE ||
+            otherLanguage == LanguageLayout.PORTUGUESE ||
+            (LanguageLayout.PORTUGUESE in secondary.keys && BrazilianPortuguese.conversational(lower)))
+        val ignored = undoManager.isIgnored(rawInput) || (pt && BrazilianPortuguese.protect(rawInput, lower))
+        if (autocorrectEnabled && !ignored) {
+            val taught = learnedFixFor(lower)
+            val fix = taught ?: if (pt) BrazilianPortuguese.clearFix(lower) else null
+            if (fix != null) return AutocorrectResult(applyCasing(fix, rawInput), rawInput, "", false, rawInput, isAutocorrectCandidate = true)
+        }
 
         // Deterministic English fixes: contractions ("dont" → "don't"), "i" → "I", common typos ("teh").
         if (english && autocorrectEnabled && !ignored) {
@@ -377,7 +404,8 @@ class DictionaryEngine(private val context: Context) {
         val learnedCount = synchronized(lock) { learned[lower] }
         // "Known" = a real word (or one the user has typed). Junk-only entries are not.
         val knownInPrimary = otherData != null && primary != null && primary.lexicon.rankOf(lower).let { it >= 0 && primary.cleanCount[it] > 0 }
-        val known = (rank >= 0 && d.cleanCount[rank] > 0) || learnedCount != null || knownInOtherLanguage(lower) || knownInPrimary
+        val known = (rank >= 0 && d.cleanCount[rank] > 0) || learnedCount != null || knownInOtherLanguage(lower) || knownInPrimary ||
+            (pt && BrazilianPortuguese.conversational(lower))
         val tu = autocorrectTuning
 
         // Candidates: completions of what is typed + corrections within two edits.
@@ -418,7 +446,7 @@ class DictionaryEngine(private val context: Context) {
         // bare spelling too, so it looks "known". Fix it when the accented word is far more common.
         // Also short words ("fur" → "für", "nao" → "não": a much bigger margin) and words only
         // known from the user's other keyboards ("estes" → "estés" in a Spanish sentence).
-        if (known && !english && autocorrectEnabled && !ignored && learnedCount == null && lower.length >= 3) {
+        if (known && !english && !pt && autocorrectEnabled && !ignored && learnedCount == null && lower.length >= 3) {
             val folded = foldAccents(lower)
             if (folded == lower) {
                 val need = if (rank >= 0) lex.counts[rank] * (if (lower.length <= 3) 100 else 20) else 1000L
@@ -441,7 +469,7 @@ class DictionaryEngine(private val context: Context) {
         val bestSingle = ranked.firstOrNull()
         val useSplit = split != null && (bestSingle == null || split.second > bestSingle.second)
         val bestScore = if (useSplit) split!!.second else bestSingle?.second
-        val runnerUp = if (useSplit) bestSingle?.second else ranked.getOrNull(1)?.second
+        val runnerUp = if (useSplit) bestSingle?.second else listOfNotNull(ranked.getOrNull(1)?.second, split?.second).maxOrNull()
 
         val emojiFor: (String) -> String? = { PredictiveEmojiEngine.getSuggestedEmojis(it)?.firstOrNull() }
         if (debugScores) lastDebug = "keep=%.2f split=%s ranked=%s".format(keepScore, split, ranked.take(5).map { "${it.first.term}:%.2f".format(it.second) })
@@ -450,7 +478,9 @@ class DictionaryEngine(private val context: Context) {
         val willCorrect = autocorrectEnabled && !known && !ignored && bestScore != null &&
             rawInput.length >= 2 && !(rawInput.length > 1 && rawInput.all { it.isUpperCase() }) &&
             bestScore - keepScore > tu.margin &&
-            (runnerUp == null || bestScore - runnerUp > tu.runnerUpMargin)
+            (runnerUp == null || bestScore - runnerUp > tu.runnerUpMargin) &&
+            (!pt || (!useSplit && BrazilianPortuguese.confident(rawInput, bestSingle?.first,
+                bestScore - keepScore, bestScore - (runnerUp ?: Double.NEGATIVE_INFINITY))))
 
         val completionWords = completions.map { properNouns[it.term]?.takeIf { _ -> english && !knownInOtherLanguage(it.term) } ?: applyCasing(it.term, rawInput) }
 
@@ -647,8 +677,6 @@ class DictionaryEngine(private val context: Context) {
 
     // ------------------------------------------------------------------ learning
 
-    private var wordsSinceLastBackup = 0
-
     /**
      * What this user types after a given context ("<s>", "see", "see you" → next word →
      * times). Learned as they type, kept on the device (user dictionary database), and
@@ -674,15 +702,18 @@ class DictionaryEngine(private val context: Context) {
      * correction, on disk and in memory, then reloads the built-in dictionary.
      */
     fun forgetEverythingLearned() {
-        userDb.clearAll()
-        personalFixes.clear(); fixPrefs.edit().clear().apply()
+        synchronized(learningEpoch) {
+            learningEpoch.incrementAndGet()
+            userDb.clearAll()
+        }
+        personalFixes.clear(); tentativeFixes.clear(); fixPrefs.edit().clear().apply()
         undoManager.clearAllIgnored()
         synchronized(personal) { personal.clear(); personalTotal.clear() }
         val lang = currentLanguage
         synchronized(lock) {
             learned.clear(); pending.clear()
             data = null; dataLanguage = null
-            loading.remove(lang)
+            loading.clear()
         }
         setLanguage(lang)
     }
@@ -690,10 +721,13 @@ class DictionaryEngine(private val context: Context) {
     /** Tests: forget the user's phrases (memory only). */
     fun resetPersonalForTest() = synchronized(personal) { personal.clear(); personalTotal.clear() }
 
-    private fun loadPersonal() {
-        try {
-            for ((ctx, list) in userDb.getAllBigrams()) for ((w, f) in list) addPersonal(ctx, w, f)
-        } catch (_: Exception) {}
+    private fun remember(write: () -> Unit) {
+        val epoch = learningEpoch.get()
+        scope.launch(writes) {
+            synchronized(learningEpoch) {
+                if (learningEpoch.get() == epoch) write()
+            }
+        }
     }
 
     // ------------------------------------------------------------------ your own fixes
@@ -712,6 +746,12 @@ class DictionaryEngine(private val context: Context) {
         } catch (_: Exception) {}
     }
 
+    private val tentativeFixes = object : LinkedHashMap<String, String>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 256
+    }
+
+    private fun fixKey(lower: String) = if (currentLanguage == LanguageLayout.QWERTY) lower else "${currentLanguage.name}:$lower"
+
     private fun saveFixes() {
         val o = org.json.JSONObject()
         for ((k, v) in personalFixes.entries.take(2000)) o.put(k, v)
@@ -723,12 +763,21 @@ class DictionaryEngine(private val context: Context) {
         if (incognito) return
         val t = typed.trim().lowercase(); val i = intended.trim()
         if (t.length < 2 || i.isEmpty() || t == i.lowercase() || !t.all { it.isLetter() || it == '\'' } || !i.all { it.isLetter() || it == '\'' }) return
-        personalFixes[t] = i.lowercase()
+        val key = fixKey(t)
+        val replacement = i.lowercase()
+        // Choosing a completion is not a request to make the prefix a permanent shortcut.
+        if (replacement.startsWith(t) || undoManager.isIgnored(t) || t.length > 32 || i.length > 32) return
+        if (currentLanguage == LanguageLayout.PORTUGUESE && conservativePortuguese) {
+            if (t.length < 4 || BrazilianPortuguese.protect(typed, t) || isKnownWord(t)) return
+            if (tentativeFixes.put(key, replacement) != replacement) return
+            tentativeFixes.remove(key)
+        }
+        personalFixes[key] = replacement
         saveFixes()
     }
 
     /** Tests / Settings: the fix learned for [typed], if any. */
-    fun learnedFixFor(typed: String): String? = personalFixes[typed.lowercase()]
+    fun learnedFixFor(typed: String): String? = personalFixes[fixKey(typed.lowercase())]
 
     /** Close to a common real word (so more likely a misspelling than a new word). */
     private fun looksLikeTypo(w: String): Boolean {
@@ -760,14 +809,15 @@ class DictionaryEngine(private val context: Context) {
     fun learnWordNow(word: String) {
         if (incognito) return
         val lower = word.trim().lowercase()
-        if (lower.length < 2 || !lower.all { it.isLetter() || it == '\'' }) return
+        if (lower.length !in 2..32 || !lower.all { it.isLetter() || it == '\'' }) return
         // The user kept this word on purpose: a fix they taught us for it no longer applies.
-        if (personalFixes.remove(lower) != null) saveFixes()
+        val key = fixKey(lower)
+        tentativeFixes.remove(key)
+        if (personalFixes.remove(key) != null) saveFixes()
+        if (!undoManager.isIgnored(lower)) undoManager.ignoreWordPermanently(lower)
         synchronized(lock) { if (data?.lexicon?.contains(lower) != true) learnLocked(lower) }
-        scope.launch(Dispatchers.IO) {
-            // Stored with enough uses to count as learned after a restart too.
-            try { repeat(LEARN_AFTER) { userDb.insertOrIncrementWord(word.trim(), currentLanguage.name) } } catch (_: Exception) {}
-        }
+        val language = currentLanguage.name
+        remember { userDb.insertOrIncrementWord(lower, language, LEARN_AFTER) }
     }
 
     /** Tests: how many more times [word] must be typed before it is learned (0 = known). */
@@ -781,7 +831,10 @@ class DictionaryEngine(private val context: Context) {
         val trimmed = word.trim()
         if (trimmed.isEmpty() || trimmed.length > 32 || !trimmed.all { it.isLetter() || it == '\'' }) return
         val lower = trimmed.lowercase()
-        val prevs = previousWords ?: listOfNotNull(previousWord)
+        val language = currentLanguage.name
+        val prevs = (previousWords ?: listOfNotNull(previousWord)).takeLastWhile { token ->
+            token.length in 1..32 && token.all { it.isLetter() || it == '\'' }
+        }
         val ctxs = contexts(prevs).take(2) // one and two words of context (plus "<s>" at a sentence start)
         for (c in ctxs) addPersonal(c, lower, 1)
         if (trimmed.length >= 2) synchronized(lock) {
@@ -793,13 +846,9 @@ class DictionaryEngine(private val context: Context) {
                 if (learned.containsKey(lower) || times >= need) learnLocked(lower) else pending[lower] = times
             }
         }
-        scope.launch(Dispatchers.IO) {
-            if (trimmed.length >= 2) userDb.insertOrIncrementWord(trimmed, currentLanguage.name)
-            for (c in ctxs) try { userDb.learnBigram(c, lower) } catch (_: Exception) {}
-            if (++wordsSinceLastBackup >= 20) {
-                wordsSinceLastBackup = 0
-                UserDictionaryBackupHelper.backup(context, userDb)
-            }
+        remember {
+            if (trimmed.length >= 2) userDb.insertOrIncrementWord(trimmed, language)
+            for (c in ctxs) userDb.learnBigram(c, lower, language)
         }
     }
 
@@ -851,6 +900,8 @@ class DictionaryEngine(private val context: Context) {
 
         /** Downloads a keyboard language needs (tiny APK): its word list or CJK converter. */
         fun packsFor(language: LanguageLayout): List<String> = when (language) {
+            LanguageLayout.PORTUGUESE -> listOf("dictionaries/pt_words.txt", "dictionaries/pt_ngrams.txt",
+                "dictionaries/pt_br_extra.txt")
             LanguageLayout.JAPANESE -> listOf("dictionaries/ja_kana.txt")
             LanguageLayout.CHINESE_PINYIN -> listOf("dictionaries/zh_pinyin.txt")
             else -> wordListFor(language)?.takeIf { !it.startsWith("en_") }

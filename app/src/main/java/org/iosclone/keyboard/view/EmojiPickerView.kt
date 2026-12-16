@@ -86,11 +86,23 @@ class EmojiPickerView @JvmOverloads constructor(
 
     /** Bottom bar (globe / mic) visibility and the space reserved under it for the nav bar. */
     var showMic = true
-        set(v) { field = v; micIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE }
+        set(v) {
+            field = v
+            micIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE
+            updateBottomBar()
+        }
 
     /** iOS: with one keyboard the globe would just repeat ABC, so only ABC is shown. */
     var showGlobe: Boolean = true
-        set(v) { field = v; globeIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE }
+        set(v) {
+            field = v
+            globeIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE
+            updateBottomBar()
+        }
+
+    private fun updateBottomBar() {
+        bottomBar.visibility = if (!isSearching && (showGlobe || showMic)) View.VISIBLE else View.GONE
+    }
 
     init {
         EmojiData.init(context)
@@ -358,7 +370,7 @@ class EmojiPickerView @JvmOverloads constructor(
         recyclerView.layoutManager = gridManager
         sectionTitle.visibility = View.VISIBLE
         categoryBar.visibility = View.VISIBLE
-        bottomBar.visibility = View.VISIBLE
+        updateBottomBar()
         searchClose.visibility = View.GONE
         updateSearchField()
         rebuildBrowseList()
