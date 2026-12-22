@@ -138,7 +138,7 @@ class KeyMagnifierPopup {
         textPaint.typeface = face
         val fm = textPaint.fontMetrics
         val cy = (top + shoulder) / 2f + 1f * d
-        canvas.drawText(key.label, (left + right) / 2f, cy - (fm.ascent + fm.descent) / 2f, textPaint)
+        canvas.drawText(org.iosclone.keyboard.layout.KeyboardLayoutFactory.shown(key.label), (left + right) / 2f, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
     companion object {

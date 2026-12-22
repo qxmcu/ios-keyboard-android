@@ -21,6 +21,7 @@ object LayoutPresets {
             presets += Preset("Dvorak", listOf("pyfgcrl", "aoeuidhtns", "qjkxbmwvz"))
             presets += Preset("Workman", listOf("qdrwbjfup", "ashtgyneoi", "zxmcvkl"))
         }
+        if (language == LanguageLayout.KAZAKH) presets += Preset("Compact", KeyboardLayoutFactory.KAZAKH_COMPACT)
         // Drop presets equal to the standard rows (QWERTY on an English keyboard).
         return presets.filter { it.rows == null || it.rows != base }
     }

@@ -195,6 +195,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var learnedCount by remember { mutableStateOf(org.iosclone.keyboard.dictionary.UserDictionaryDb.getInstance(context).learnedWordCount()) }
     var sheetSpec by remember { mutableStateOf<IOSActionSheetSpec?>(null) }
     var alertSpec by remember { mutableStateOf<IOSAlertSpec?>(null) }
+    var showShortcuts by remember { mutableStateOf(false) }
     var showFontSheet by remember { mutableStateOf(false) }
     var fontListTick by remember { mutableStateOf(0) }
     fun fontOptions(): List<FontOption> =
@@ -226,7 +227,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     val modelScope = androidx.compose.runtime.rememberCoroutineScope()
     var loadingModels by remember { mutableStateOf<String?>(null) }
     /** Loads the models this key can use and shows them; typing a name stays possible. */
-    fun pickModel(provider: String, key: String, url: String, current: String, onPick: (String) -> Unit) {
+    fun pickModel(provider: String, key: String, url: String, current: String, options: org.iosclone.keyboard.writingtools.AiRequestOptions = org.iosclone.keyboard.writingtools.AiRequestOptions(), onPick: (String) -> Unit) {
         fun typeIt(reason: String?) {
             alertSpec = IOSAlertSpec(
                 title = "Model",
@@ -239,7 +240,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
         if (loadingModels != null) return
         loadingModels = provider
         modelScope.launch {
-            val r = org.iosclone.keyboard.writingtools.GeminiWritingToolsClient(context).listModels(provider, key, url)
+            val r = org.iosclone.keyboard.writingtools.GeminiWritingToolsClient(context).listModels(provider, key, url, options)
             loadingModels = null
             r.onSuccess { models ->
                 val list = models.take(300)
@@ -683,6 +684,15 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 13.dp)
                 )
                 GlassDivider()
+                if (org.iosclone.keyboard.service.IOSInputMethodService.usesGestureNavigation(context)) {
+                    var hideButtons by remember { mutableStateOf(prefs.hideSystemButtons) }
+                    IOSSettingsToggleRow(
+                        title = "Hide System Buttons",
+                        subtitle = "Removes the ⌄ and ⌨ buttons Android adds under the keyboard. Swipe back to close it.",
+                        checked = hideButtons,
+                        onCheckedChange = { hideButtons = it; prefs.hideSystemButtons = it }
+                    )
+                }
                 IOSSettingsActionRow(
                     title = "One-Handed Keyboard",
                     trailingText = when (oneHanded) {
@@ -861,6 +871,13 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         prefs.predictiveTextEnabled = it
                     }
                 )
+                var keyTaps by remember { mutableStateOf(prefs.predictiveKeyTaps) }
+                IOSSettingsToggleRow(
+                    title = "Predictive Key Taps",
+                    subtitle = "A tap between two letters goes to the one your word needs",
+                    checked = keyTaps,
+                    onCheckedChange = { keyTaps = it; prefs.predictiveKeyTaps = it }
+                )
                 IOSSettingsToggleRow(
                     title = "Glide / Gesture Typing",
                     checked = gestureTyping,
@@ -984,44 +1001,8 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
             IOSGroupedCard {
                 IOSSettingsActionRow(
                     title = "Text Replacement",
-                    trailingText = "${replacements.getAllShortcuts().size}",
-                    onClick = {
-                        val all = replacements.getAllShortcuts().toList()
-                        sheetSpec = IOSActionSheetSpec(
-                            title = "Text Replacement",
-                            options = listOf("Add Shortcut…") + all.map { (k, v) -> "$k  →  $v" }
-                        ) { which ->
-                            if (which == 0) {
-                                alertSpec = IOSAlertSpec(
-                                    title = "New Shortcut",
-                                    message = "Type it as  shortcut = phrase  (e.g. omw = On my way!)",
-                                    inputHint = "omw = On my way!",
-                                    inputInitial = "",
-                                    confirmText = "Save",
-                                    dismissText = "Cancel",
-                                    onConfirm = { raw ->
-                                        val parts = raw.split("=", limit = 2).map { it.trim() }
-                                        if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) {
-                                            replacements.addOrUpdateShortcut(parts[0], parts[1])
-                                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Shortcut saved"), Toast.LENGTH_SHORT).show()
-                                        } else {
-                                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Use: shortcut = phrase"), Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                )
-                            } else {
-                                val (k, v) = all[which - 1]
-                                alertSpec = IOSAlertSpec(
-                                    title = "Delete “$k”?",
-                                    message = v,
-                                    confirmText = "Delete",
-                                    dismissText = "Cancel",
-                                    destructive = true,
-                                    onConfirm = { replacements.deleteShortcut(k) }
-                                )
-                            }
-                        }
-                    }
+                    trailingText = "${remember(showShortcuts) { replacements.getAllShortcuts().size }}",
+                    onClick = { showShortcuts = true }
                 )
                 MyEmailAddressesRow(onSheet = { sheetSpec = it }, onAlert = { alertSpec = it })
             }
@@ -1154,8 +1135,8 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                                     val keepUrl = p.localPort != null && customUrl.contains(":${p.localPort}")
                                     if (!keepUrl) prefs.customAiBaseUrl = p.baseUrl
                                     if (p.model.isNotBlank() || p.id == "other" || p.id == "lmstudio") prefs.customAiModel = p.model
-                                    // A key belongs to one service: don't send it to another.
-                                    prefs.customAiKey = ""
+                                    // A key, headers and provider fields belong to one service: don't send them to another.
+                                    prefs.clearCustomAiCredentials()
                                     prefs.aiPreset = p.id
                                 }
                                 aiPreset = p
@@ -1194,7 +1175,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         title = "Model",
                         trailingText = if (loadingModels == "custom") "Loading models…" else customModel.ifBlank { "Not Set" },
                         onClick = {
-                            pickModel("custom", prefs.customAiKey, prefs.customAiBaseUrl, customModel) { v ->
+                            pickModel("custom", prefs.customAiKey, prefs.customAiBaseUrl, customModel, prefs.customAiRequestOptions()) { v ->
                                 prefs.customAiModel = v; customModel = prefs.customAiModel
                             }
                         }
@@ -1260,6 +1241,10 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         )
                     }
                 )
+            }
+            if (aiProvider == "custom") {
+                // Fresh after switching services: the old service's key and headers were cleared.
+                androidx.compose.runtime.key(aiPreset.id) { CustomAiAdvancedSection(prefs, dialogs) }
             }
             }
             if (t == SettingsPage.DICTATION) {
@@ -1828,6 +1813,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 }
             )
         }
+        if (showShortcuts) TextReplacementSheet(replacements, dialogs) { showShortcuts = false }
         if (showFontSheet) {
             val opts = remember(fontListTick) { fontOptions() }
             KeyFontSheet(

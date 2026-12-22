@@ -17,6 +17,48 @@
     <string name="subtype_fa">Persian (فارسی)</string>
     <string name="subtype_pt_br">Português (Brasil)</string>
 
+    <!-- Spell checker languages (Android's Spell checker page) -->
+    <string name="spell_ru" translatable="false">Russian (Русский)</string>
+    <string name="spell_ar" translatable="false">Arabic (العربية)</string>
+    <string name="spell_pl" translatable="false">Polish (Polski)</string>
+    <string name="spell_sv" translatable="false">Swedish (Svenska)</string>
+    <string name="spell_nb" translatable="false">Norwegian (Norsk)</string>
+    <string name="spell_da" translatable="false">Danish (Dansk)</string>
+    <string name="spell_tr" translatable="false">Turkish (Türkçe)</string>
+    <string name="spell_id" translatable="false">Indonesian (Bahasa Indonesia)</string>
+    <string name="spell_uk" translatable="false">Ukrainian (Українська)</string>
+    <string name="spell_vi" translatable="false">Vietnamese (Tiếng Việt)</string>
+    <string name="spell_fa" translatable="false">Persian (فارسی)</string>
+    <string name="spell_bg" translatable="false">Bulgarian (Български)</string>
+    <string name="spell_ca" translatable="false">Catalan (Català)</string>
+    <string name="spell_cs" translatable="false">Czech (Čeština)</string>
+    <string name="spell_el" translatable="false">Greek (Ελληνικά)</string>
+    <string name="spell_et" translatable="false">Estonian (Eesti)</string>
+    <string name="spell_eu" translatable="false">Basque (Euskara)</string>
+    <string name="spell_fi" translatable="false">Finnish (Suomi)</string>
+    <string name="spell_gl" translatable="false">Galician (Galego)</string>
+    <string name="spell_he" translatable="false">Hebrew (עברית)</string>
+    <string name="spell_hr" translatable="false">Croatian (Hrvatski)</string>
+    <string name="spell_hu" translatable="false">Hungarian (Magyar)</string>
+    <string name="spell_is" translatable="false">Icelandic (Íslenska)</string>
+    <string name="spell_kk" translatable="false">Kazakh (Қазақ)</string>
+    <string name="spell_lt" translatable="false">Lithuanian (Lietuvių)</string>
+    <string name="spell_lv" translatable="false">Latvian (Latviešu)</string>
+    <string name="spell_mk" translatable="false">Macedonian (Македонски)</string>
+    <string name="spell_ms" translatable="false">Malay (Bahasa Melayu)</string>
+    <string name="spell_ro" translatable="false">Romanian (Română)</string>
+    <string name="spell_sk" translatable="false">Slovak (Slovenčina)</string>
+    <string name="spell_sl" translatable="false">Slovenian (Slovenščina)</string>
+    <string name="spell_sr" translatable="false">Serbian (Srpski)</string>
+    <string name="spell_en_us" translatable="false">English (US)</string>
+    <string name="spell_en_gb" translatable="false">English (UK)</string>
+    <string name="spell_es" translatable="false">Spanish (Español)</string>
+    <string name="spell_fr" translatable="false">French (Français)</string>
+    <string name="spell_de" translatable="false">German (Deutsch)</string>
+    <string name="spell_it" translatable="false">Italian (Italiano)</string>
+    <string name="spell_pt" translatable="false">Portuguese (Português)</string>
+    <string name="spell_nl" translatable="false">Dutch (Nederlands)</string>
+
     <!-- Settings Sections -->
     <string name="section_activation">Activation</string>
     <string name="section_appearance">Appearance</string>

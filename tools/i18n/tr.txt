@@ -893,3 +893,76 @@ Bildirimde giriş kodu geldiğinde çubuk yapıştırmayı önerir
 Bildirim Erişimi
 İzin verildi
 İzin verilmedi
+Sistem Düğmelerini Gizle
+Android’in klavyenin altına eklediği ⌄ ve ⌨ düğmelerini kaldırır. Kapatmak için geri kaydırın.
+Tahminli Tuş Dokunuşları
+İki harf arasına dokununca kelimenizin gerektirdiği harf yazılır
+Kazakça
+Kazak Harfleri Sırası
+ә і ң ғ ү ұ қ ө һ kendi sırasında. Kapalı: а, ы, н, г, у, к, о veya х tuşunu basılı tutun.
+Kısayollar kaydedildi
+Kısayollar kaydedilemedi
+{0} kısayol eklendi
+Kısayol Bulunamadı
+Buradan kaydedilmiş bir dosya, Gboard sözlük dışa aktarımı veya her satırında bir kısayol,ifade olan bir metin dosyası seçin.
+İfadeyi almak için kısayolu ve boşluğu yazın. Kısayollarda #ad veya ;home gibi simgeler olabilir.
+Kısayol Ekle
+Bu kısayol için zaten bir ifade var
+Kısayolu Düzenle
+İfade
+On my way!
+Kısayol
+Bağlantıyı test et
+Adres, anahtar, model ve başlıkları denetlemek için kısa bir test mesajı gönderir, asla sizin metninizi değil
+Test ediliyor…
+Önce sunucu adresini ve modeli ayarlayın.
+Sunucu yanıt verdi (HTTP {0}). Adres, kimlik doğrulama (gerekirse), model ve yanıt ayrıştırma çalışıyor.
+Gelişmiş Yapay Zekâ Hizmeti
+Özel başlıklar
+Sağlayıcı oturum kimliği gibi ek istek başlıkları. Değerler gizlenir; hatalara ve yedeklere eklenmez
+Sıcaklık
+Hariç tutmak için boş bırakın. Varsayılan: 0.3
+0 ile 2 arasında bir sayı veya hariç tutmak için boş bırakın. Varsayılan: 0.3.
+0 ile 2 arasında bir sayı kullanın veya boş bırakın.
+Maks. çıktı belirteci
+Hariç tutmak için boş bırakın
+0'dan büyük bir tam sayı veya hariç tutmak için boş bırakın.
+0'dan büyük bir tam sayı kullanın veya boş bırakın.
+Akıl yürütme çabası
+Düşük
+Yüksek
+Sağlayıcı JSON alanları
+Sağlayıcınızın gerektirdiği alanları JSON nesnesi olarak ekleyin
+Bağlantı zaman aşımı
+Sunucunun yeni bağlantıya yanıt vermesi için beklenecek saniye (1–300).
+1 ile 300 saniye arasında bir sayı kullanın.
+Okuma zaman aşımı
+Yavaş yerel modeller veya uzun akıl yürütme için yararlı
+Bağlandıktan sonra yanıt için beklenecek saniye (1–300).
+Başlık değerleri gizlenir ve hatalara veya yedeklere asla dahil edilmez.
+Üstbilgi Ekle
+Özel başlık yok.
+Başlık adı
+Kayıtlı değeri korumak için boş bırakın
+Başlık değeri
+Başlık adları harf, rakam ve tire içerebilir.
+Bir başlık değeri girin.
+Başlık değerleri tek satır olmalıdır.
+JSON nesnesi kullanın, örn. {"seed": 7}. Kaldırmak için boş bırakın.
+Bu bir JSON nesnesi değil.
+Bağlantı çalışıyor
+Bağlantı başarısız
+Ayrıntıları gizle
+Ayrıntıları göster
+Ayrıntıları kopyala
+AI bağlantı ayrıntıları
+HTTP durumu: {0}
+Uç nokta: {0}
+Model: {0}
+Hata türü: {0}
+Sağlayıcı mesajı: {0}
+İstek kimliği: {0}
+Yapay zekâ hizmeti başka bir adrese yönlendirdi. Son adresi Klavye Ayarları › Yazma Araçları › Yapay Zekâ Hizmeti bölümüne girin.
+Bir kısayol yazın
+Kısayolda boşluk olamaz
+Bu kısayol çok uzun

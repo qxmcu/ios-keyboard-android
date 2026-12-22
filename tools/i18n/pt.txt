@@ -893,3 +893,76 @@ Quando chega um código de acesso em uma notificação, a barra oferece colá-lo
 Acesso às notificações
 Permitido
 Não permitido
+Ocultar botões do sistema
+Remove os botões ⌄ e ⌨ que o Android coloca abaixo do teclado. Deslize para voltar para fechá-lo.
+Toques preditivos
+Um toque entre duas letras vai para a que a palavra precisa
+Cazaque
+Linha de letras cazaques
+ә і ң ғ ү ұ қ ө һ em uma linha própria. Desativado: segure а, ы, н, г, у, к, о ou х.
+Atalhos salvos
+Não foi possível salvar os atalhos
+{0} atalhos adicionados
+Nenhum atalho encontrado
+Escolha um arquivo salvo aqui, um dicionário exportado do Gboard ou um arquivo de texto com um atalho,frase por linha.
+Digite um atalho e um espaço para obter a frase. Atalhos podem ter símbolos, como #ad ou ;home.
+Adicionar atalho
+Já existe uma frase para este atalho
+Editar atalho
+Frase
+On my way!
+Atalho
+Testar ligação
+Envia uma mensagem de teste curta, nunca o seu texto, para verificar o endereço, a chave, o modelo e os cabeçalhos
+A testar…
+Defina primeiro o endereço do servidor e o modelo.
+O servidor respondeu (HTTP {0}). O endereço, a autenticação (se necessária), o modelo e a leitura da resposta funcionam.
+Serviço de IA avançado
+Cabeçalhos personalizados
+Cabeçalhos de pedido extras, p. ex. um ID de sessão do fornecedor. Os valores ficam ocultos e fora de erros e cópias de segurança
+Temperatura
+Deixe vazio para omitir. Predefinição: 0.3
+Um número de 0 a 2, ou deixe vazio para omitir. Predefinição: 0.3.
+Use um número de 0 a 2, ou deixe vazio.
+Tokens de saída máx.
+Deixe vazio para omitir
+Um número inteiro acima de 0, ou deixe vazio para omitir.
+Use um número inteiro acima de 0, ou deixe vazio.
+Esforço de raciocínio
+Baixo
+Alto
+Campos JSON do fornecedor
+Adicione campos exigidos pelo fornecedor, como objeto JSON
+Tempo limite de ligação
+Segundos à espera de uma nova ligação ao servidor (1 a 300).
+Use um número de 1 a 300 segundos.
+Tempo limite de leitura
+Útil para modelos locais lentos ou raciocínio longo
+Segundos à espera da resposta depois de ligar (1 a 300).
+Os valores dos cabeçalhos ficam ocultos e nunca aparecem em erros ou cópias de segurança.
+Adicionar cabeçalho
+Sem cabeçalhos personalizados.
+Nome do cabeçalho
+Deixe vazio para manter o valor guardado
+Valor do cabeçalho
+Os nomes podem usar letras, números e hífens.
+Introduza um valor de cabeçalho.
+Os valores de cabeçalho devem ocupar uma linha.
+Use um objeto JSON, p. ex. {"seed": 7}. Deixe vazio para remover.
+Isso não é um objeto JSON.
+Ligação bem-sucedida
+Falha na ligação
+Ocultar detalhes
+Mostrar detalhes
+Copiar detalhes
+Detalhes da ligação de IA
+Estado HTTP: {0}
+Ponto final: {0}
+Modelo: {0}
+Tipo de erro: {0}
+Mensagem do fornecedor: {0}
+ID do pedido: {0}
+O serviço de IA redirecionou para outro endereço. Coloque o endereço final em Ajustes do Teclado › Ferramentas de Escrita › Serviço de IA.
+Digite um atalho
+Um atalho não pode ter espaços
+Esse atalho é longo demais

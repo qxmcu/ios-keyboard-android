@@ -220,12 +220,12 @@
   "sha256": "9d408eb6dd61560839c3e0f79f58a067617b935e89cf4accd7b0363f3f6d6415"
  },
  "dictionaries/kk_ngrams.txt": {
-  "size": 26759,
-  "sha256": "c155438612962ec97c7599b2148d11755979a7f3d38899f1f44730b7292a4798"
+  "size": 118351,
+  "sha256": "26bcde4dcee4a86292930fd41c58144bcaef39e4ca3841fdb8c7cdad6ba50602"
  },
  "dictionaries/kk_words.txt": {
-  "size": 9488,
-  "sha256": "0c6f45d4b8de3f34752d9fcab552f4ec3b506d38e00a53056beb180d2a172486"
+  "size": 2367884,
+  "sha256": "a6993f2a9c1a1446ae63621f559509049cedc3669b029663f2e191bc7edf9e8e"
  },
  "dictionaries/ko_ngrams.txt": {
   "size": 223718,

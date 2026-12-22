@@ -61,9 +61,24 @@ class NoisyChannel(private val t: Costs = Costs()) {
         java.text.Normalizer.normalize(c.toString(), java.text.Normalizer.Form.NFD).firstOrNull()?.let { if (it == 'ı') 'i' else it } ?: c
 
     fun keyWidth(keys: Map<Char, KeyCenter>?): Float {
-        val q = keys?.get('q') ?: return 0f
-        val w = keys['w'] ?: return 0f
-        return hypot(w.x - q.x, w.y - q.y)
+        // Distance to the next key in the same row, on any alphabet and letter order.
+        val a = keys?.values?.firstOrNull() ?: return 0f
+        var best = Float.MAX_VALUE
+        for (k in keys.values) if (kotlin.math.abs(k.y - a.y) < 1f) { val dx = kotlin.math.abs(k.x - a.x); if (dx > 1f && dx < best) best = dx }
+        return if (best == Float.MAX_VALUE) 0f else best
+    }
+
+    /**
+     * −ln P(touch | key), up to a constant: the squared distance from the touch to the
+     * key's centre in key widths, scaled by [Costs.touchScale]. Used by predictive key
+     * hitboxes to compare nearby keys for one finger position (same model as autocorrect).
+     */
+    fun touchCost(touch: TouchPoint, key: Char, keys: Map<Char, KeyCenter>?, kw: Float = keyWidth(keys)): Double {
+        if (keys == null || kw <= 0f) return 0.0
+        val k = keys[key] ?: return 9.0 * t.touchScale
+        val dx = (touch.x - k.x) / kw
+        val dy = (touch.y - k.y) / kw
+        return t.touchScale * (dx * dx + dy * dy).toDouble()
     }
 
     /**

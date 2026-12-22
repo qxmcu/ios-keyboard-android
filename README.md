@@ -36,7 +36,11 @@ It's a one-person fan project that gets better with every update.
 - **Number pad**: fields that only take numbers get big number keys.
 - **Codes from Notifications** (off by default): the bar offers a login code as soon as it arrives.
 - **Predictions in Google search** and other search boxes that used to leave the bar empty. Nothing typed there is learned.
-- **Smarter autocorrect**: badly mashed words are fixed the first time (83% in our test), the word after the cursor counts too, German nouns get their capital and names their accents, Korean has autocorrect, and Russian, Ukrainian and Arabic have much better word lists.
+- **Predictive Key Taps**: a tap between two letters goes to the one your word needs.
+- **Text Replacement** takes symbols (`;home`, `#ad`) and phrases of several lines, and can be saved to a file.
+- **Arabic vowel marks and tatweel** on a key of their own, and **Kazakh** with 100,000 words and its own letter row.
+- **Smarter autocorrect**: badly mashed words are fixed the first time (83% in our test), the word after the cursor counts too, German nouns get their capital and names their accents, Korean has autocorrect, and typo fixing in Russian, Ukrainian, Arabic, Greek and Kazakh is much better.
+- **The spell checker** in other apps works in the languages you type in.
 - **Prediction bar**: a Paste chip after you copy something, password-manager accounts (Android 11+), your own left and right buttons.
 - **Clipboard**: photos, search, names and filters.
 - **GIFs** from GIPHY or KLIPY with your own free key.
@@ -146,7 +150,7 @@ Something you just copied shows up in the prediction bar, ready to paste, for 2 
 | --- | --- | --- | --- |
 | ![](docs/screenshots/20_writing_tools_setup.png) | ![](docs/screenshots/21_writing_tools.png) | ![](docs/screenshots/22_writing_tools_result.png) | ![](docs/screenshots/46_ai_service.png) |
 
-Proofread, Rewrite, Friendly, Professional, Concise, Summary, Key Points, List and Table. It works with Gemini, OpenAI, Groq, OpenRouter, Mistral, or Ollama / LM Studio on your computer, and you pick the model from the ones your key can use.
+Proofread, Rewrite, Friendly, Professional, Concise, Summary, Key Points, List and Table. It works with Gemini, OpenAI, Groq, OpenRouter, Mistral, or Ollama / LM Studio on your computer, and you pick the model from the ones your key can use. For your own service there's Test Connection, extra headers, temperature, timeouts and more, and errors show what the service really said (never your key or text).
 
 ### Number pad and login codes
 | Phone number | Decimal, dark | A code just arrived |
@@ -341,12 +345,12 @@ The same dictionary can underline typos in other apps if you pick *iOS Keyboard*
 Things being worked on. If you hit something that isn't here, please report it.
 
 - **Autocorrect and predictions** are decent for everyday English but not iOS level. Long or unusual words, names and mixed-language messages are where it slips most. It learns your words after you've typed them a few times. Badly mashed words are read from where your taps landed now; about 8 in 10 are fixed right away and the rest are suggested in the bar.
-- **Other languages get less.** English is the most accurate. The other 15 languages are good on common words but miss more, Russian, Ukrainian and Arabic most of all. Hindi, Thai, Japanese and Chinese have no autocorrect yet, just the layout. Korean autocorrect only fixes one slipped, doubled or missed key per word, and leaves alone any word it can't tell apart from a real one. Vietnamese has Telex, VNI and predictions but no autocorrect yet.
-- **The 1.7.0 languages are new.** Big languages (Czech, Greek, Hebrew, Romanian and more) have lists of up to 100,000 words. Afrikaans, Armenian, Kazakh, Sinhala, Tamil, Telugu, Filipino, Urdu and Georgian have small lists (a few thousand words or fewer), so autocorrect knows less there. Sinhala, Tamil, Telugu, Malayalam, Georgian and Kazakh have little next-word data. Better word lists are welcome.
+- **Other languages get less.** English is the most accurate. The other languages are good on common words but miss more, Arabic and Greek most of all. Hindi, Thai, Japanese and Chinese have no autocorrect yet, just the layout. Korean autocorrect only fixes one slipped, doubled or missed key per word, and leaves alone any word it can't tell apart from a real one. Vietnamese has Telex, VNI and predictions but no autocorrect yet.
+- **The 1.7.0 languages are new.** Big languages (Czech, Greek, Hebrew, Romanian and more) have lists of up to 100,000 words. Afrikaans, Armenian, Sinhala, Tamil, Telugu, Filipino, Urdu and Georgian have small lists (a few thousand words or fewer), so autocorrect knows less there. Sinhala, Tamil, Telugu, Malayalam and Georgian have little next-word data. Better word lists are welcome.
 - **Japanese is basic.** Romaji turns into hiragana and the bar offers kanji, but it's a dictionary lookup, not a real Japanese input engine. It doesn't understand grammar, doesn't learn, and converts word by word. Some less common Romaji spellings don't convert. Long sentences need you to pick words piece by piece.
 - **Chinese is basic too.** Pinyin without tones, matched against a word list. Common words work, sentence-level guessing like on iOS doesn't, and rarer words may be missing.
 - **Blur depends on your phone.** Android only lets apps blur what's behind them on Android 12+, and only when the phone allows it. Power Saving, "Reduce transparency/blur" in Accessibility, or the phone maker can switch it off. When that happens the glass stays frosted instead. Settings › Appearance tells you which it is.
-- **Spell check in other apps** has to be switched on by you (Android Settings › Spell checker › iOS Keyboard), and covers English, Spanish, French, German, Italian, Portuguese and Dutch.
+- **Spell check in other apps** has to be switched on by you (Android Settings › Spell checker › iOS Keyboard). It covers the languages you type in that have a big word list; the ones with small lists are left unchecked so good words aren't underlined.
 - **Writing Tools** without an AI service only does simple on-device fixes. The good stuff needs a key (Gemini's is free) or your own server.
 - **App translations** are mine, not a native speaker's, so some may read a bit stiff. The Vietnamese one is the newest. Corrections are very welcome.
 - **GIFs need your own free GIPHY or KLIPY key**, and free or testing keys allow 100 searches an hour.
@@ -396,6 +400,7 @@ The screenshots in this README are drawn by the tests from the real keyboard, so
 - [LibreOffice dictionaries](https://github.com/LibreOffice/dictionaries) (Hunspell, each under its own licence) check the new languages' word lists.
 - [SymSpell](https://github.com/wolfgarbe/SymSpell) by Wolf Garbe powers autocorrect (MIT).
 - [Vosk](https://alphacephei.com/vosk) by Alpha Cephei powers offline dictation (Apache 2.0).
+- Kazakh words: [Wiktionary](https://en.wiktionary.org) via [kaikki.org](https://kaikki.org) (CC BY-SA 4.0), prepared by [Esensats](https://github.com/Esensats).
 - The AOSP English word list (Apache 2.0) via [HeliBoard's dictionaries](https://codeberg.org/Helium314/aosp-dictionaries).
 - [Tatoeba](https://tatoeba.org) sentences (CC BY 2.0 FR) for next-word predictions.
 - [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA 4.0) for the new languages' dictionaries.

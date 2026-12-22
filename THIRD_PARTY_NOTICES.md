@@ -57,6 +57,10 @@ Speech models are downloaded by the user from https://alphacephei.com/vosk/model
 - `vi_words.txt` (Vietnamese syllables) and `fa_words.txt` (Persian, with Arabic ي / ك written as Persian ی / ک):
   from FrequencyWords `vi_50k` and `fa_50k` (OpenSubtitles 2018, CC BY-SA 4.0), shared under the same licence.
   `vi_ngrams.txt` and `fa_ngrams.txt`: word-pair and word-triple counts from Tatoeba (CC BY 2.0 FR), counts only.
+- `packs-v2/dictionaries/kk_words.txt` (1.7.0): Kazakh words from FrequencyWords `kk_full` (OpenSubtitles 2018, CC BY-SA 4.0) and the
+  headwords and inflected forms of English Wiktionary's Kazakh entries via [kaikki.org](https://kaikki.org/dictionary/Kazakh/)
+  (CC BY-SA 4.0), shared under the same licence; `kk_ngrams.txt`: next-word counts from Tatoeba (CC BY 2.0 FR), counts only.
+  Rebuild with `tools/build_kazakh.py`.
 - `packs/dictionaries/ko_words.txt` (1.7.0): 100,000 Korean words from FrequencyWords `ko_full` (OpenSubtitles 2018, CC BY-SA 4.0),
   shared under the same licence; `ko_ngrams.txt`: word-pair and word-triple counts from Tatoeba (CC BY 2.0 FR), counts only.
 - `packs/dictionaries/{de,es,pt,fr,it}_case.txt` (1.7.0): German noun capitals and accented names, worked out from

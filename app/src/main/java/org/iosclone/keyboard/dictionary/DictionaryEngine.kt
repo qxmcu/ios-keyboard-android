@@ -77,7 +77,7 @@ class DictionaryEngine(private val context: Context) {
 
     private val lock = Any()
     @Volatile private var data: LangData? = null
-    private var dataLanguage: LanguageLayout? = null
+    @Volatile private var dataLanguage: LanguageLayout? = null
     private val loading = mutableSetOf<LanguageLayout>()
     /** Words learned this session (word → count) on top of the lexicon. */
     private val learned = HashMap<String, Long>()
@@ -180,7 +180,12 @@ class DictionaryEngine(private val context: Context) {
         }
     }
 
-    private fun foldAccents(w: String): String =
+    /** Kazakh letters and the Russian ones people type in their place ("салем" for "сәлем"). */
+    private fun foldKazakh(w: String): String = String(CharArray(w.length) { i -> when (w[i]) {
+        'ә' -> 'а'; 'і' -> 'и'; 'ң' -> 'н'; 'ғ' -> 'г'; 'ү', 'ұ' -> 'у'; 'қ' -> 'к'; 'ө' -> 'о'; 'һ' -> 'х'; else -> w[i]
+    } })
+
+    private fun foldAccents(w: String): String = if (currentLanguage == LanguageLayout.KAZAKH) foldKazakh(w) else
         java.text.Normalizer.normalize(w, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ı', 'i').replace('ł', 'l')
 
     /** English names, places and brands as they're written ("york" → "York", "iphone" → "iPhone"). */
@@ -191,6 +196,12 @@ class DictionaryEngine(private val context: Context) {
 
     /** Tests: secondary dictionaries currently loaded. */
     fun secondaryLanguagesForTest(): Set<LanguageLayout> = secondary.keys.toSet()
+
+    /** Extra languages whose words count as spelled right here (loaded ones only). */
+    val mixedLanguages: Set<LanguageLayout> get() = secondary.keys.toSet()
+
+    /** Words in the active list; a short list can't tell a typo from a word it lacks. */
+    val wordCount: Int get() = data?.lexicon?.size ?: 0
 
     private fun knownInOtherLanguage(w: String): Boolean = secondary.values.any { it.contains(w) }
 
@@ -221,7 +232,7 @@ class DictionaryEngine(private val context: Context) {
      */
     private fun sentenceLanguage(previousWords: List<String>, primary: LangData): LanguageLayout? {
         if (secondary.isEmpty()) return null
-        val recent = sinceKeyboardSwitch(previousWords).takeLast(5).map { it.trim().lowercase() }.filter { it.length >= 2 && it.all { c -> c.isLetter() || c == '\'' } }
+        val recent = sinceKeyboardSwitch(previousWords).takeLast(5).map { it.trim().lowercase() }.filter { it.length >= 2 && it.all { c -> c.inWord() } }
         if (recent.size < 2) return null
         fun inPrimary(w: String) = primary.lexicon.rankOf(w).let { it >= 0 && primary.cleanCount[it] > 0 } || synchronized(lock) { learned.containsKey(w) }
         var primaryOnly = 0
@@ -403,6 +414,10 @@ class DictionaryEngine(private val context: Context) {
         AutocorrectResult(rawInput, "", "", true, rawInput)
         else if (currentLanguage == LanguageLayout.PERSIAN)
         suggestionsFor(persianForm(rawInput), previousWords.map { persianForm(it) }, autocorrectEnabled, touchPoints, keyMatrix, nextWord?.let { persianForm(it) })
+        else if (currentLanguage.isArabicScript && ArabicMarks.inWord(rawInput))
+        // Vowel marks are put there on purpose: offer words for the plain spelling, change nothing.
+        suggestionsFor(ArabicMarks.strip(rawInput), previousWords.map { ArabicMarks.strip(it) }, false, null, keyMatrix, nextWord)
+            .let { r -> r.copy(leftCandidate = rawInput, rawTypedWord = rawInput, isAutocorrectCandidate = false, shortcutReplacement = null, inlinePrediction = null) }
         else suggestionsFor(rawInput, previousWords, autocorrectEnabled, touchPoints, keyMatrix, nextWord)
 
     /** Korean: a fix on the keys typed when one clearly wins, else completions and fixes in the bar. */
@@ -518,14 +533,14 @@ class DictionaryEngine(private val context: Context) {
             (if (other == null || other in ranked) ranked else if (otherFirst) listOf(other) + ranked else ranked.take(2) + other + ranked.drop(2)).take(4)
                 .map { SymSpellLexicon.Suggestion(it, 0, 0) }
         }
-        val lettersOnly = lower.length >= 2 && lower.all { it.isLetter() || it == '\'' }
+        val lettersOnly = lower.length >= 2 && lower.all { it.inWord() }
         val corrections = if (!known && lettersOnly)
             (lex.lookup(lower, maxDistance = if (lower.length <= 3) 1 else 2, limit = 60) + learnedLookup(lower))
                 .filter { s -> s.distance > 0 && (unigram(d, s.term) > 0) }
         else emptyList()
 
         // The word after the cursor (editing mid-sentence) favours fixes it usually follows.
-        val after = nextWord?.trim()?.lowercase()?.takeIf { it.isNotEmpty() && it.all { c -> c.isLetter() || c == '\'' } }
+        val after = nextWord?.trim()?.lowercase()?.takeIf { it.isNotEmpty() && it.all { c -> c.inWord() } }
         val afterUni = after?.let { (unigram(d, it).toDouble() / kotlin.math.exp(d.lnTotal)).coerceAtLeast(1e-7) }
         fun lm(word: String): Double = languageScore(d, word, previousWords, tu) +
             (if (after != null && tu.nextWeight > 0) tu.nextWeight / tu.lmWeight * ln((d.nextWords.prob(word, after) + afterUni!!) / afterUni) else 0.0)
@@ -727,6 +742,70 @@ class DictionaryEngine(private val context: Context) {
     fun shapeScoresForTest(word: String, touches: List<TouchPoint>?, keys: Map<Char, KeyCenter>): List<Pair<String, Double>> {
         val d = data ?: return emptyList()
         return shapeScores(d, word.lowercase(), touches, keys, channel.keyWidth(keys)) ?: emptyList()
+    }
+
+    /**
+     * P(next character | prefix, previous words) for predictive key hitboxes. Derived from
+     * weighted word completions of [prefix] and next-word predictions for the sentence
+     * context in the active language. Keys are lowercase letters and values sum to 1.
+     * Empty when the dictionary is not ready or has no prediction (static fallback).
+     *
+     * Only asked for a tap between two keys, so ordinary taps cost nothing.
+     * (Issue #16; from Esensats' PR #23.)
+     */
+    fun nextCharProbabilities(prefix: String, previousWords: List<String>): Map<Char, Double> {
+        val lower = prefix.lowercase()
+        val d = data
+        if (d == null || dataLanguage != currentLanguage || currentLanguage in PREDICTION_ONLY) return emptyMap()
+        val tu = autocorrectTuning
+        val weights = HashMap<String, Double>()
+
+        if (lower.isEmpty()) {
+            // After a space (or at the start): first letter of the predicted next word.
+            val cands = LinkedHashSet<String>()
+            for (ctx in contexts(previousWords).reversed()) cands += d.nextWords.next(ctx, 20)
+            cands += personalNext(previousWords, 20)
+            if (previousWords.isEmpty() && currentLanguage == LanguageLayout.QWERTY) cands += CHAT_STARTS.keys
+            val chatWeight = predictionTuning.chatStartWeight
+            for (w in cands) {
+                if (w.isEmpty() || !w[0].isLetter()) continue
+                var p = contextProb(d, w, previousWords)
+                if (previousWords.isEmpty() && currentLanguage == LanguageLayout.QWERTY) {
+                    val chat = CHAT_STARTS[w]
+                    p = if (chat != null) (1 - chatWeight) * p + chatWeight * chat else (1 - chatWeight) * p
+                }
+                if (p > 0.0) weights[w] = p
+            }
+        } else {
+            // Mid-word: completions of the prefix, weighted by unigram frequency and context.
+            val pool = LinkedHashSet<String>()
+            d.lexicon.completions(lower, limit = 60, maxScan = 8_000).forEach { pool += it.term }
+            for (ctx in contexts(previousWords)) d.nextWords.next(ctx, 20).forEach { if (it.length > lower.length && it.startsWith(lower)) pool += it }
+            personalNext(previousWords, 20).forEach { if (it.length > lower.length && it.startsWith(lower)) pool += it }
+            synchronized(lock) { learned.keys.forEach { if (it.length > lower.length && it.startsWith(lower)) pool += it } }
+            var maxScore = Double.NEGATIVE_INFINITY
+            val scored = ArrayList<Pair<String, Double>>(pool.size)
+            for (w in pool) {
+                if (w.length <= lower.length || !w[lower.length].isLetter()) continue
+                val s = languageScore(d, w, previousWords, tu)
+                if (s > maxScore) maxScore = s
+                scored += w to s
+            }
+            if (scored.isEmpty() || maxScore == Double.NEGATIVE_INFINITY) return emptyMap()
+            for ((w, s) in scored) weights[w] = kotlin.math.exp(s - maxScore)
+        }
+
+        val chars = HashMap<Char, Double>()
+        var total = 0.0
+        for ((w, weight) in weights) {
+            if (weight <= 0.0 || w.length <= lower.length) continue
+            val c = w[lower.length].lowercaseChar()
+            if (!c.isLetter()) continue
+            chars[c] = (chars[c] ?: 0.0) + weight
+            total += weight
+        }
+        if (total <= 0.0) return emptyMap()
+        return chars.mapValues { it.value / total }
     }
 
     /** Autocorrect weights (log-probabilities in nats); tuned with AutocorrectReport. */
@@ -985,7 +1064,7 @@ class DictionaryEngine(private val context: Context) {
     fun learnFix(typed: String, intended: String) {
         if (incognito) return
         val t = typed.trim().lowercase(); val i = intended.trim()
-        if (t.length < 2 || i.isEmpty() || t == i.lowercase() || !t.all { it.isLetter() || it == '\'' } || !i.all { it.isLetter() || it == '\'' }) return
+        if (t.length < 2 || i.isEmpty() || t == i.lowercase() || !t.all { it.inWord() } || !i.all { it.inWord() }) return
         val key = fixKey(t)
         val replacement = i.lowercase()
         // Choosing a completion is not a request to make the prefix a permanent shortcut.
@@ -1039,7 +1118,7 @@ class DictionaryEngine(private val context: Context) {
     fun learnWordNow(word: String) {
         if (incognito) return
         val lower = word.trim().lowercase()
-        if (lower.length !in 2..32 || !lower.all { it.isLetter() || it == '\'' }) return
+        if (lower.length !in 2..32 || !lower.all { it.inWord() }) return
         dropFixFor(lower)
         if (!undoManager.isIgnored(lower)) undoManager.ignoreWordPermanently(lower)
         synchronized(lock) { if (data?.lexicon?.contains(lower) != true) learnLocked(lower) }
@@ -1059,13 +1138,14 @@ class DictionaryEngine(private val context: Context) {
      */
     fun onWordCommitted(word0: String, previousWord: String? = null, previousWords: List<String>? = null, picked: Boolean = false) {
         if (incognito) return
-        val word = if (currentLanguage == LanguageLayout.PERSIAN) persianForm(word0) else word0
+        val word = (if (currentLanguage == LanguageLayout.PERSIAN) persianForm(word0) else word0)
+            .let { if (currentLanguage.isArabicScript) ArabicMarks.strip(it) else it }
         val trimmed = word.trim()
-        if (trimmed.isEmpty() || trimmed.length > 32 || !trimmed.all { it.isLetter() || it == '\'' }) return
+        if (trimmed.isEmpty() || trimmed.length > 32 || !trimmed.all { it.inWord() }) return
         val lower = trimmed.lowercase()
         val language = currentLanguage.name
         val prevs = (previousWords ?: listOfNotNull(previousWord)).takeLastWhile { token ->
-            token.length in 1..32 && token.all { it.isLetter() || it == '\'' }
+            token.length in 1..32 && token.all { it.inWord() }
         }
         val ctxs = contexts(prevs).take(2) // one and two words of context (plus "<s>" at a sentence start)
         // Only the word pair counts double: after one word the built-in data is already good.

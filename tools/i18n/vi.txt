@@ -893,3 +893,76 @@ Khi có mã đăng nhập trong thông báo, thanh sẽ gợi ý dán mã
 Truy cập thông báo
 Đã cho phép
 Chưa cho phép
+Ẩn nút hệ thống
+Bỏ các nút ⌄ và ⌨ mà Android thêm bên dưới bàn phím. Vuốt quay lại để đóng bàn phím.
+Chạm phím dự đoán
+Chạm giữa hai chữ cái sẽ chọn chữ mà từ của bạn cần
+Tiếng Kazakh
+Hàng chữ Kazakh
+ә і ң ғ ү ұ қ ө һ nằm ở hàng riêng. Tắt: giữ а, ы, н, г, у, к, о hoặc х.
+Đã lưu các phím tắt
+Không thể lưu các phím tắt
+Đã thêm {0} phím tắt
+Không tìm thấy phím tắt
+Chọn tệp đã lưu từ đây, từ điển xuất từ Gboard hoặc tệp văn bản có một phím tắt,cụm từ trên mỗi dòng.
+Nhập phím tắt rồi dấu cách để có cụm từ. Phím tắt có thể có ký hiệu, như #ad hoặc ;home.
+Thêm phím tắt
+Phím tắt này đã có cụm từ
+Sửa phím tắt
+Cụm từ
+On my way!
+Phím tắt
+Kiểm tra kết nối
+Gửi một tin nhắn thử ngắn, không bao giờ gửi văn bản của bạn, để kiểm tra địa chỉ, khóa, mô hình và header
+Đang kiểm tra…
+Hãy đặt địa chỉ máy chủ và mô hình trước.
+Máy chủ đã trả lời (HTTP {0}). Địa chỉ, xác thực (khi cần), mô hình và việc đọc câu trả lời đều hoạt động.
+Dịch vụ AI nâng cao
+Header tùy chỉnh
+Header yêu cầu bổ sung, ví dụ ID phiên của nhà cung cấp. Giá trị được ẩn và không có trong lỗi hay bản sao lưu
+Nhiệt độ
+Để trống để bỏ qua. Mặc định là 0.3
+Một số từ 0 đến 2, hoặc để trống để bỏ qua. Mặc định là 0.3.
+Dùng số từ 0 đến 2, hoặc để trống.
+Số token đầu ra tối đa
+Để trống để bỏ qua
+Một số nguyên lớn hơn 0, hoặc để trống để bỏ qua.
+Dùng số nguyên lớn hơn 0, hoặc để trống.
+Mức suy luận
+Thấp
+Cao
+Trường JSON của nhà cung cấp
+Thêm các trường nhà cung cấp cần, dưới dạng đối tượng JSON
+Thời gian chờ kết nối
+Số giây chờ máy chủ trả lời kết nối mới (1 đến 300).
+Dùng số từ 1 đến 300 giây.
+Thời gian chờ đọc
+Hữu ích cho mô hình cục bộ chậm hoặc suy luận lâu
+Số giây chờ câu trả lời sau khi kết nối (1 đến 300).
+Giá trị header được ẩn và không bao giờ có trong lỗi hay bản sao lưu.
+Thêm header
+Không có header tùy chỉnh.
+Tên header
+Để trống để giữ giá trị đã lưu
+Giá trị header
+Tên header có thể dùng chữ cái, số và dấu gạch ngang.
+Nhập giá trị header.
+Giá trị header phải nằm trên một dòng.
+Dùng một đối tượng JSON, ví dụ {"seed": 7}. Để trống để xóa.
+Đó không phải là đối tượng JSON.
+Kết nối hoạt động
+Kết nối thất bại
+Ẩn chi tiết
+Hiện chi tiết
+Sao chép chi tiết
+Chi tiết kết nối AI
+Trạng thái HTTP: {0}
+Điểm cuối: {0}
+Mô hình: {0}
+Loại lỗi: {0}
+Thông báo của nhà cung cấp: {0}
+ID yêu cầu: {0}
+Dịch vụ AI đã chuyển hướng sang địa chỉ khác. Nhập địa chỉ cuối cùng trong Cài đặt bàn phím › Công cụ viết › Dịch vụ AI.
+Nhập phím tắt
+Phím tắt không được có dấu cách
+Phím tắt đó quá dài

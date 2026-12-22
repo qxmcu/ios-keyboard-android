@@ -89,6 +89,9 @@ enum class LanguageLayout(val displayName: String, val localeCode: String) {
     // Vietnamese is typed on QWERTY but Telex changes the letters, so it never mixes with others.
     val isLatin: Boolean get() = ImportedLayouts.specs[this]?.latin ?: (this !in setOf(CYRILLIC, UKRAINIAN, ARABIC, PERSIAN, HINDI, CHINESE_PINYIN, JAPANESE, KOREAN, THAI, VIETNAMESE))
 
+    /** Cyrillic keyboards; their languages mix like the Latin ones do. */
+    val isCyrillic: Boolean get() = this == CYRILLIC || this == UKRAINIAN || this == KAZAKH || this == BULGARIAN || this == MACEDONIAN
+
     /** Words are built in the text field before they are committed (an input method engine). */
     val composes: Boolean get() = this == KOREAN || this == JAPANESE || this == CHINESE_PINYIN || this == VIETNAMESE
 
@@ -119,14 +122,24 @@ enum class LanguageLayout(val displayName: String, val localeCode: String) {
     }
 
     companion object {
-        fun fromLocale(code: String): LanguageLayout {
-            // Exact locale match first ("de_DE"), then language-only match ("de", "en_GB").
-            val language = code.substringBefore('_').substringBefore('-').lowercase()
+        fun fromLocale(code: String): LanguageLayout = fromLocaleOrNull(code) ?: QWERTY
+
+        /** Exact locale match first ("de_DE"), then language-only ("de", "en_GB"); null without a keyboard for it. */
+        fun fromLocaleOrNull(raw: String): LanguageLayout? {
+            val code = raw.trim().replace('-', '_')
+            // Old and alternative codes Android still uses.
+            val language = when (val l = code.substringBefore('_').lowercase()) {
+                "" -> return null
+                "no", "nn" -> "nb"
+                "in" -> "id"
+                "iw" -> "he"
+                "fil" -> "tl"
+                else -> l
+            }
             return entries.firstOrNull { it.localeCode.equals(code, ignoreCase = true) }
                 ?: entries.firstOrNull {
                     it.localeCode.substringBefore('_').substringBefore('-').equals(language, ignoreCase = true)
                 }
-                ?: QWERTY
         }
     }
 }

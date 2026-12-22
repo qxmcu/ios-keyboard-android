@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "app/src/main/java/org/iosclone/keyboard"
 WHOLE = [SRC / "settings/ui/IOSSettingsScreen.kt", SRC / "settings/ui/UpdateSheet.kt", SRC / "settings/ui/AppearanceSettings.kt", SRC / "settings/KeyCustomizationActivity.kt",
-         SRC / "emoji/EmojiCategory.kt", SRC / "settings/ui/SettingsComponents.kt", SRC / "settings/ui/ExtraSettings.kt", SRC / "settings/ui/LanguageOptions.kt"]
+         SRC / "emoji/EmojiCategory.kt", SRC / "settings/ui/SettingsComponents.kt", SRC / "settings/ui/ExtraSettings.kt", SRC / "settings/ui/LanguageOptions.kt", SRC / "settings/ui/TextReplacementSheet.kt", SRC / "settings/ui/AiAdvancedSettingsUi.kt"]
 LIT = re.compile(r'"((?:[^"\\$]|\\.|\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*)*)"')
 CODEY = re.compile(r'^(https?:|www\.|[a-z_]+(\.[a-z_]+)+|#|ic_|sans-serif|fonts/|dictionaries/|[a-z]+_[a-z_]+$|[a-z]+$|%)')
 
@@ -76,7 +76,7 @@ extra = ["Settings", "Emoji & GIFs", "Backup & Sharing", "Clipboard", "Privacy",
          "Reset", "Copy Link", "Share…", "Custom theme and colours", "Theme (iOS look)", "Import Font…",
          "Default", "Light", "Medium", "Bold", "Condensed", "Serif", "Monospace", "Casual", "Material You", "Dock Keyboard",
          "The layout is empty.", "Use at most 5 rows.", "A row has no keys.", "Use at most 14 keys in a row.",
-         "Keys need a short label (up to 8 characters).", "That JSON isn't a list of rows.", "Each row must be a list of keys."]
+         "Keys need a short label (up to 8 characters).", "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.", "Type a shortcut", "A shortcut can’t have spaces in it", "That shortcut is too long", "There is already a phrase for this shortcut", "That JSON isn't a list of rows.", "Each row must be a list of keys."]
 for e in extra: add(e, force=True)
 out = ROOT / "app/src/main/assets/i18n/keys.txt"
 out.parent.mkdir(parents=True, exist_ok=True)

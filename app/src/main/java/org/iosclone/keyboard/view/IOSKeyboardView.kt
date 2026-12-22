@@ -233,7 +233,7 @@ class IOSKeyboardView @JvmOverloads constructor(
         dragRect.set(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
         dragGlass.draw(canvas, dragRect, t)
         iconOf(l, k)?.let { drawIcon(canvas, it, cx, cy, size * 0.5f, t.textPrimary); return }
-        val label = if (k.keyType == KeyType.SPACE) tr("space") else k.label.takeIf { it != KeyboardLayoutFactory.ZWNJ } ?: "⎵"
+        val label = if (k.keyType == KeyType.SPACE) tr("space") else KeyboardLayoutFactory.shown(k.label).takeIf { it != KeyboardLayoutFactory.ZWNJ } ?: "⎵"
         dragText.color = t.textPrimary
         dragText.textSize = size * (if (label.length > 1) 0.27f else 0.5f)
         dragText.typeface = Motion.keyTypeface
@@ -728,7 +728,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                 val size = if (key.label.length > 1) l.rowHeight * 0.4f else (l.rowHeight * 0.54f).coerceAtMost(25f * d)
                 // Lowercase letters sit a touch high on iOS (optical centring on x-height).
                 val lift = if (key.label.length == 1 && key.label[0].isLowerCase()) 1.2f * d else 0f
-                drawLabel(canvas, key.label, b, fg, size, lift)
+                drawLabel(canvas, KeyboardLayoutFactory.shown(key.label), b, fg, size, lift)
                 // Long-press number hint (Settings › Long-Press for Numbers).
                 key.secondaryLabel?.let { hint ->
                     tagPaint.color = t.textSecondary
@@ -1058,6 +1058,9 @@ class IOSKeyboardView @JvmOverloads constructor(
         return true
     }
 
+    /** The pressed letter is the one the word needs, not the one right under the finger. */
+    private var predictedPress = false
+
     private fun onSingleTouch(event: MotionEvent): Boolean {
         val l = layout ?: return false
         if (menuDrag != null && menuDragTouch(event)) return true
@@ -1082,7 +1085,11 @@ class IOSKeyboardView @JvmOverloads constructor(
                     return true
                 }
                 fingerDown = true
-                pressKey(l.findKeyAt(x, y))
+                val under = l.findKeyAt(x, y)
+                val meant = if (previewMode || !preferences.predictiveKeyTaps) under else
+                    org.iosclone.keyboard.dictionary.PredictiveHitResolver.resolve(l, x, y) { actionListener?.nextLetterChances() }
+                predictedPress = meant !== under
+                pressKey(meant)
                 downKey = pressedKey
                 downAt = android.os.SystemClock.uptimeMillis()
                 redraw()
@@ -1179,6 +1186,9 @@ class IOSKeyboardView @JvmOverloads constructor(
                 // A press that started on ⌫ stays on ⌫ (never slides onto a letter).
                 if (pk?.keyType == KeyType.DELETE) return true
                 // Sliding to another key (iOS commits the key under the finger on release)
+                // A predicted letter stays until the finger really moves.
+                if (predictedPress && dist < 8f * d) return true
+                predictedPress = false
                 val key = l.findKeyAt(x, y)
                 if (key !== pressedKey) {
                     mainHandler.removeCallbacks(longPressRunnable)

@@ -266,6 +266,7 @@ class KeyboardLayout(
     companion object {
         /** Space between the keys of the number pad. */
         const val PAD_GAP_DP = 7f
+        private val KAZAKH_HELD = mapOf('а' to "ә", 'ы' to "і", 'н' to "ң", 'г' to "ғ", 'у' to "үұ", 'к' to "қ", 'о' to "ө", 'х' to "һ")
     }
 
     private fun logicalRowType(index: Int, hasNumberRow: Boolean): Int {
@@ -436,6 +437,8 @@ class KeyboardLayout(
         if (key.keyType == KeyType.CHARACTER && key.label.length == 1) {
             val ch = key.label[0].lowercaseChar()
             keyMatrix[ch] = org.iosclone.keyboard.dictionary.KeyCenter(left + (width / 2f), top + (height / 2f))
+            // Compact Kazakh: a glide over а also finds the words with ә (held letters).
+            if (language == LanguageLayout.KAZAKH) KAZAKH_HELD[ch]?.forEach { held -> if (held !in keyMatrix) keyMatrix[held] = keyMatrix.getValue(ch) }
         }
     }
 

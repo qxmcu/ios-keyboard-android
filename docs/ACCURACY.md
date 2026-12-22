@@ -203,26 +203,43 @@ The rescue's candidates (from the glide decoder, same first letter, `slipCost` �
 
 Plain typos unchanged (95.5% fixed, 97.3% in bar, 2.3% wrong), real words changed 0/800, typos in sentences 90.7 / 92.1 / 93.3% → 90.9 / 92.3 / 93.4% fixed.
 
+## 1.7.0: key distance outside QWERTY
+
+The typo model took the width of a key from the Q and W keys, so on Cyrillic, Greek and Arabic keyboards (and AZERTY) it was a guess. It now measures the nearest key in the same row. Typos fixed: fr 90.2 → 95.2, ru 78.7 → 94.5, uk 76.5 → 95.2, ar 53.2 → 82.5. Smaller runs (200 words): kk 70.5 → 87.5, el 42.4 → 71.9. Real words changed stay the same.
+
+## 1.7.0: Predictive Key Taps
+
+Taps spread around the middle of each key (share of a key's width), then resolved with and without the word being typed (`PredictiveTapsReport`):
+
+```
+spread | letters right | words right after autocorrect
+en 0.30 | 94.4% → 96.8% | 93.5% → 94.6%
+en 0.22 | 99.3% → 99.9% |
+ru 0.30 | 94.0% → 95.9% | 94.9% → 95.5%
+```
+
+Words the keyboard doesn't know: letters 94.8% → 96.1%, words 66.7% either way.
+
 ## All languages after 1.7.0
 
 ```
 lang | typos fixed | real words changed | next word in bar | keystrokes saved | (1.5.8: next word / keystrokes)
 en | 92.2% | 1.5% | 50.3% | 55.2% | (50.3% / 55.2%)
 es | 94.0% | 0.0% | 32.5% | 42.7% | (0.0% / 28.7%)
-fr | 90.2% | 0.0% | 37.2% | 46.7% | (0.0% / 31.1%)
+fr | 95.2% | 0.0% | 37.2% | 46.7% | (0.0% / 31.1%)
 de | 90.0% | 0.0% | 34.8% | 48.6% | (0.0% / 34.4%)
-it | 87.7% | 0.0% | 32.4% | 46.9% | (0.0% / 32.6%)
+it | 87.7% | 0.0% | 32.5% | 46.9% | (0.0% / 32.6%)
 pt | 52.7% | 0.0% | 33.5% | 46.9% | (0.0% / 33.5%)
 nl | 90.7% | 0.0% | 30.0% | 45.8% | (0.0% / 35.3%)
 pl | 93.5% | 0.0% | 25.5% | 40.2% | (0.0% / 29.0%)
 sv | 90.2% | 0.2% | 34.3% | 46.7% | (0.0% / 35.9%)
 no | 89.7% | 0.0% | 31.1% | 43.4% | (0.0% / 33.6%)
 da | 91.5% | 0.0% | 31.5% | 45.0% | (0.0% / 33.4%)
-tr | 92.2% | 0.0% | 24.8% | 40.4% | (0.0% / 29.2%)
-id | 89.0% | 0.0% | 27.9% | 50.1% | (0.0% / 40.3%)
-ru | 78.7% | 0.0% | 28.4% | 42.4% | (0.0% / 29.8%)
-uk | 76.5% | 0.0% | 28.4% | 41.9% | (0.0% / 29.5%)
-ar | 53.2% | 0.0% | 20.3% | 34.8% | (0.0% / 25.5%)
+tr | 92.2% | 0.0% | 24.4% | 40.4% | (0.0% / 29.2%)
+id | 89.0% | 0.0% | 28.0% | 50.1% | (0.0% / 40.3%)
+ru | 94.5% | 0.0% | 28.4% | 42.4% | (0.0% / 29.8%)
+uk | 95.2% | 0.0% | 28.4% | 41.9% | (0.0% / 29.5%)
+ar | 82.5% | 0.0% | 19.8% | 34.2% | (0.0% / 25.5%)
 ko | – | – | 13.1% | 22.7% | (0.0% / 0.0%)
 ```
 

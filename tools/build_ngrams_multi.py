@@ -30,7 +30,7 @@ NAMES = {"tom", "mary", "john", "sami", "layla", "ziri", "rima", "yanni", "skura
 # The same names as each language writes them: kept in the word lists, never offered as a next word.
 STOCK = NAMES | set("""tomek tomas tomás toms tomi tomo tomasz mária mari marija marie maria maría meri mērija marío mariya
 توم تام ٹام ماري مری میری টম মেরি তম תום מרי ტომი ტომმა ტომს მერი мери мэри том том мери டாம் மேரி టామ్ మేరీ ടോം മേരി
-тому томът ටොම් මේරි թոմը թոմն թոմ թոմի մերին մերի μαίρη τομ""".split())
+тому томът томның томға томды томнан томмен мэриге мэридің ටොම් මේරි թոմը թոմն թոմ թոմի մերին մերի μαίρη τομ""".split())
 # "tom" is also an ordinary word here ("o tom", "tom" = volume): only dropped as the first word.
 TOM_IS_A_WORD = {"cs", "sk", "hr", "sl", "sr", "pl", "mk", "sv", "bg", "ru", "uk"}
 

@@ -5,10 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import org.iosclone.keyboard.layout.KeyboardLayoutFactory
 import org.iosclone.keyboard.layout.LanguageLayout
 import org.iosclone.keyboard.settings.KeyboardPreferences
 
-/** Settings › Keyboards › Vietnamese / Persian (1.7.0): shown only when that keyboard is added. */
+/** Settings › Keyboards › Vietnamese / Kazakh / Persian (1.7.0): shown only when that keyboard is added. */
 @Composable
 fun LanguageOptionsSection(prefs: KeyboardPreferences, enabled: List<LanguageLayout>, dialogs: SettingsDialogs) {
     if (LanguageLayout.QWERTY in enabled) {
@@ -58,6 +59,19 @@ fun LanguageOptionsSection(prefs: KeyboardPreferences, enabled: List<LanguageLay
                 subtitle = "pass, test and boss stay English when you finish the word",
                 checked = english,
                 onCheckedChange = { english = it; prefs.viEnglishPassthrough = it },
+                showDivider = false
+            )
+        }
+    }
+    if (LanguageLayout.KAZAKH in enabled) {
+        var compact by remember { mutableStateOf(prefs.customLetterRows(LanguageLayout.KAZAKH) == KeyboardLayoutFactory.KAZAKH_COMPACT) }
+        IOSSectionHeader(title = "Kazakh")
+        IOSGroupedCard {
+            IOSSettingsToggleRow(
+                title = "Kazakh Letter Row",
+                subtitle = "ә і ң ғ ү ұ қ ө һ in a row of their own. Off: hold а, ы, н, г, у, к, о or х.",
+                checked = !compact,
+                onCheckedChange = { compact = !it; prefs.setCustomLetterRows(LanguageLayout.KAZAKH, if (it) null else KeyboardLayoutFactory.KAZAKH_COMPACT) },
                 showDivider = false
             )
         }

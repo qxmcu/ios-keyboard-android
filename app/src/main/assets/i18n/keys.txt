@@ -893,3 +893,76 @@ When a login code arrives in a notification, the bar offers to paste it
 Notification Access
 Allowed
 Not allowed
+Hide System Buttons
+Removes the ⌄ and ⌨ buttons Android adds under the keyboard. Swipe back to close it.
+Predictive Key Taps
+A tap between two letters goes to the one your word needs
+Kazakh
+Kazakh Letter Row
+ә і ң ғ ү ұ қ ө һ in a row of their own. Off: hold а, ы, н, г, у, к, о or х.
+Shortcuts saved
+Couldn't save the shortcuts
+{0} shortcuts added
+No Shortcuts Found
+Pick a file saved here, a Gboard dictionary export, or a text file with one shortcut,phrase per line.
+Type a shortcut and a space to get the phrase. Shortcuts can have symbols, like #ad or ;home.
+Add Shortcut
+There is already a phrase for this shortcut
+Edit Shortcut
+Phrase
+On my way!
+Shortcut
+Test Connection
+Sends a short test message, never your text, to check the address, key, model and headers
+Testing…
+Set the server address and model first.
+The server answered (HTTP {0}). The address, authentication (when needed), model and response parsing work.
+Advanced AI Service
+Custom Headers
+Extra request headers, e.g. a provider session ID. Values are hidden and kept out of errors and backups
+Temperature
+Leave empty to leave it out. The default is 0.3
+A number from 0 to 2, or leave empty to leave it out. The default is 0.3.
+Use a number from 0 to 2, or leave it empty.
+Maximum Output Tokens
+Leave empty to leave it out
+A whole number above 0, or leave it empty to leave it out.
+Use a whole number above 0, or leave it empty.
+Reasoning Effort
+Low
+High
+Provider JSON Fields
+Add fields your provider needs, as a JSON object
+Connect Timeout
+Seconds to wait for the server to answer a new connection (1 to 300).
+Use a number from 1 to 300 seconds.
+Read Timeout
+Useful for slow local models or long reasoning
+Seconds to wait for the answer after connecting (1 to 300).
+Header values are hidden and never included in errors or backups.
+Add Header
+No custom headers.
+Header name
+Leave empty to keep the saved value
+Header value
+Header names can use letters, numbers and dashes.
+Enter a header value.
+Header values must be one line.
+Use a JSON object, e.g. {"seed": 7}. Leave empty to remove it.
+That isn't a JSON object.
+Connection Works
+Connection Failed
+Hide Details
+Show Details
+Copy Details
+AI connection details
+HTTP status: {0}
+Endpoint: {0}
+Model: {0}
+Error type: {0}
+Provider message: {0}
+Request ID: {0}
+The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.
+Type a shortcut
+A shortcut can’t have spaces in it
+That shortcut is too long

@@ -22,13 +22,13 @@ import java.time.Duration
  * The real keyboard service bound to a real text field: types by tapping key centres
  * (so touch positions reach autocorrect like on a phone) and reads the field back.
  */
-class TypingHarness(inputType: Int = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES, imeOptions: Int = EditorInfo.IME_ACTION_NONE, configure: KeyboardPreferences.() -> Unit = {}) {
+class TypingHarness(inputType: Int = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES, imeOptions: Int = EditorInfo.IME_ACTION_NONE, privateOptions: String? = null, configure: KeyboardPreferences.() -> Unit = {}) {
     val service: IOSInputMethodService = Robolectric.setupService(IOSInputMethodService::class.java)
     val prefs = KeyboardPreferences(service).apply(configure)
     val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     val field = EditText(activity)
     val root: View = service.onCreateInputView()
-    val info = EditorInfo().apply { this.inputType = inputType; this.imeOptions = imeOptions }
+    val info = EditorInfo().apply { this.inputType = inputType; this.imeOptions = imeOptions; privateImeOptions = privateOptions }
     val ic: InputConnection
 
     private var lastSel = 0 to 0

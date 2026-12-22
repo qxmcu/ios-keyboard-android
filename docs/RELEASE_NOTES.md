@@ -1,6 +1,6 @@
 ## What's new in 1.7.0
 
-Everything new is off (or looks exactly as before) until you turn it on. Nothing new goes over the network unless you turn it on. (The number pad, predictions in search boxes and the new Settings are on from the start.)
+Everything new is off (or looks exactly as before) until you turn it on. Nothing new goes over the network unless you turn it on. (The number pad, predictions in search boxes, predictive key taps and the new Settings are on from the start.)
 
 ### Faster and smoother
 - **Pages in Settings slide like on iOS**: the new page glides over the old one, which moves back a little and dims. The Back gesture drags the page along with your finger (Android 14+). Pages no longer stutter as they open.
@@ -11,6 +11,12 @@ Everything new is off (or looks exactly as before) until you turn it on. Nothing
 - **Number Pad**: fields that only take numbers get big number keys like on iOS, with . , − + * # / : where the field takes them. ABC goes back to the letters. (Keys & Popups › Number Pad turns it off.)
 - **Codes from Notifications** (Clipboard, off by default): when a login code arrives in a notification, the prediction bar offers to paste it. It needs Android's notification access. Notifications are read on your phone only; the last code stays in memory for three minutes and is never saved, sent or added to the clipboard history. Android 15 and newer hide some codes from apps.
 - **Predictions and autocorrect in Google search** and other search boxes that used to leave the bar empty. In address bars, words are offered but never corrected. Nothing typed there is learned.
+- **Predictive Key Taps** (Typing, on): a tap that lands between two letters goes to the one your word needs, like on iOS. A tap clearly on a key is always that key, and with no idea what you're writing nothing changes. On our simulated sloppy typing, right letters go from 94.4% to 96.8%.
+- **Text Replacement with symbols**: shortcuts can start with or contain symbols (`;home`, `#ad`, `->`), phrases can have several lines, and backspace right after brings your shortcut back. The new list has add, edit, delete, save to a file and import (also Gboard's export).
+- **Arabic vowel marks**: a ◌ٌ key in the bottom row of the Arabic keyboard has fatha, damma, kasra, tanwin, shadda, sukun and tatweel. Marks no longer confuse autocorrect or suggestions. Move Buttons can put it elsewhere.
+- **Kazakh with real word data**: 100,000 words with their endings and next-word predictions (it had almost none). ә і ң ғ ү ұ қ ө һ have a row of their own; turn it off to hold а ы н г у к о х instead. Kazakh and Russian can be mixed in one message.
+- **Your own AI service, in detail** (Writing Tools › AI Service): Test Connection, extra headers, temperature, length limit, reasoning effort, extra JSON fields and timeouts. When something goes wrong, the panel shows the service's own message with your keys and text removed.
+- **Hide System Buttons** (Size & Position, off by default): removes the ⌄ and ⌨ buttons Android adds under the keyboard with gesture navigation.
 
 ### Updating from an older version
 - **Everything stays**: settings, themes, layouts, learned words and downloaded languages. Nothing looks different until you change it (except Settings itself).
@@ -27,6 +33,9 @@ Everything new is off (or looks exactly as before) until you turn it on. Nothing
 - **Put the added buttons where you want them** (Keys & Popups › Move Buttons): hold comma, period, emoji, mic or globe on the live keyboard and drop it beside the space bar, between letters or in the bar under the keys. 123, space and return can change places in their row. Reset puts the iOS places back, and nothing moves until you move it.
 
 ### Fixes
+- **Spell checker in other apps uses the right language**: it checked everything as English, and underlined Russian and other words it doesn't know. Now it checks the languages you type in, for every language with a big enough word list, and stays quiet about the rest.
+- **Typo fixing outside the Latin alphabet is much better**: the distance between keys was wrong on those keyboards. In our test Russian goes from 78.7% to 94.5% of typos fixed, Ukrainian from 76.5% to 95.2% and Arabic from 53.2% to 82.5%. French gains too (90.2% to 95.2%). Real words are still left alone.
+- **New Text Replacements work right away.** Until now a shortcut added in Settings could do nothing until the phone restarted.
 - **Writing Tools reads the whole paragraph**, wherever the cursor is. With the cursor inside a word it used to stop there, and Replace cut the word in two.
 - **Floating keyboard in landscape**: a keyboard dragged up in portrait stays whole on the screen when you turn the phone. In dark mode it is more solid, so text behind it no longer gets in the way.
 - **API key fields are treated like passwords**: nothing you type there appears in the prediction bar, and there's no automatic capital.
@@ -111,7 +120,8 @@ Everything new is off (or looks exactly as before) until you turn it on. Nothing
 
 ### Thanks to
 - **GCIFALI** for the password-manager, paste and pull-to-close work (PR #13) and the Brazilian Portuguese work (PR #14).
-- Everyone who reported issues: ScoobyVI, AMJAK1, duckman142, bsqythanhbinh, kerolosatef67-eng, and everyone who reported the blur strip (on Reddit) and the silent first key.
+- **Esensats** for the Kazakh word data and letter row, the spell checker languages, predictive key taps and the AI service settings (PRs #21, #23, #24, #25).
+- Everyone who reported issues: ScoobyVI, AMJAK1, duckman142, bsqythanhbinh, kerolosatef67-eng, reemaouati, haithamaouati, RafaelCH18, and everyone who reported the blur strip (on Reddit) and the silent first key.
 
 ## What's new in 1.6.3
 

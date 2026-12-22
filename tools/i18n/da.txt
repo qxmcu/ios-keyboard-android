@@ -893,3 +893,76 @@ Når der kommer en login-kode i en notifikation, tilbyder linjen at indsætte de
 Adgang til notifikationer
 Tilladt
 Ikke tilladt
+Skjul systemknapper
+Fjerner knapperne ⌄ og ⌨, som Android lægger under tastaturet. Stryg tilbage for at lukke det.
+Forudsigende tastetryk
+Et tryk mellem to bogstaver bliver det, dit ord har brug for
+Kasakhisk
+Række med kasakhiske bogstaver
+ә і ң ғ ү ұ қ ө һ i deres egen række. Fra: hold а, ы, н, г, у, к, о eller х nede.
+Genveje gemt
+Genvejene kunne ikke gemmes
+{0} genveje tilføjet
+Ingen genveje fundet
+Vælg en fil gemt herfra, en Gboard-ordbog eller en tekstfil med én genvej,sætning pr. linje.
+Skriv en genvej og et mellemrum for at få sætningen. Genveje kan have symboler, f.eks. #ad eller ;home.
+Tilføj genvej
+Der findes allerede en sætning til denne genvej
+Rediger genvej
+Sætning
+On my way!
+Genvej
+Test forbindelse
+Sender en kort testbesked, aldrig din tekst, for at kontrollere adresse, nøgle, model og headere
+Tester…
+Angiv først serveradresse og model.
+Serveren svarede (HTTP {0}). Adresse, godkendelse (hvis nødvendig), model og svarlæsning virker.
+Avanceret AI-tjeneste
+Tilpassede headere
+Ekstra anmodningsheadere, f.eks. et sessions-ID fra udbyderen. Værdier skjules og holdes ude af fejl og sikkerhedskopier
+Temperatur
+Lad være tom for at udelade. Standard: 0.3
+Et tal fra 0 til 2, eller lad være tom for at udelade. Standard: 0.3.
+Brug et tal fra 0 til 2, eller lad være tom.
+Maks. output-tokens
+Lad være tom for at udelade
+Et helt tal over 0, eller lad være tom for at udelade.
+Brug et helt tal over 0, eller lad være tom.
+Ræsonneringsindsats
+Lav
+Høj
+Udbyderens JSON-felter
+Tilføj felter, som din udbyder kræver, som JSON-objekt
+Forbindelses-timeout
+Sekunder at vente på, at serveren svarer på en ny forbindelse (1 til 300).
+Brug et tal fra 1 til 300 sekunder.
+Læse-timeout
+Nyttigt til langsomme lokale modeller eller lang ræsonnering
+Sekunder at vente på svaret efter forbindelse (1 til 300).
+Header-værdier skjules og er aldrig med i fejl eller sikkerhedskopier.
+Tilføj header
+Ingen tilpassede headere.
+Header-navn
+Lad være tom for at beholde den gemte værdi
+Header-værdi
+Header-navne kan bruge bogstaver, tal og bindestreger.
+Indtast en header-værdi.
+Header-værdier skal være på én linje.
+Brug et JSON-objekt, f.eks. {"seed": 7}. Lad være tom for at fjerne det.
+Det er ikke et JSON-objekt.
+Forbindelsen virker
+Forbindelsen mislykkedes
+Skjul detaljer
+Vis detaljer
+Kopiér detaljer
+AI-forbindelsesdetaljer
+HTTP-status: {0}
+Endepunkt: {0}
+Model: {0}
+Fejltype: {0}
+Udbyderens besked: {0}
+Anmodnings-ID: {0}
+AI-tjenesten omdirigerede til en anden adresse. Angiv den endelige adresse i Tastaturindstillinger › Skriveværktøjer › AI-tjeneste.
+Skriv en genvej
+En genvej kan ikke indeholde mellemrum
+Genvejen er for lang

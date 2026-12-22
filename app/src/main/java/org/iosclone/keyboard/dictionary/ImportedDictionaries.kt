@@ -129,11 +129,12 @@ object ImportedDictionaries {
                 if (t.isEmpty()) { skip("empty"); continue }
                 if (t.startsWith("#")) { skip("comment"); continue }
                 val cols = l.split('\t')
-                val w = clean(cols[0])
-                if (w == null) { skip(skipReason(cols[0])); continue }
-                put(w, 128)
+                // A shortcut's phrase can be anything ("On my way!"), not only a word.
                 val sc = cols.getOrNull(1)?.trim().orEmpty()
                 if (sc.isNotEmpty()) shortcuts += sc to cols[0].trim()
+                val w = clean(cols[0])
+                if (w == null) { if (sc.isEmpty()) skip(skipReason(cols[0])); continue }
+                put(w, 128)
             }
             return Parsed(words, skipped, shortcuts, "gboard")
         }

@@ -893,3 +893,76 @@ Når en innloggingskode kommer i et varsel, tilbyr feltet å lime den inn
 Tilgang til varsler
 Tillatt
 Ikke tillatt
+Skjul systemknapper
+Fjerner knappene ⌄ og ⌨ som Android legger under tastaturet. Sveip tilbake for å lukke det.
+Forutseende tastetrykk
+Et trykk mellom to bokstaver går til den ordet ditt trenger
+Kasakhisk
+Rad med kasakhiske bokstaver
+ә і ң ғ ү ұ қ ө һ i sin egen rad. Av: hold а, ы, н, г, у, к, о eller х.
+Snarveier lagret
+Kunne ikke lagre snarveiene
+{0} snarveier lagt til
+Fant ingen snarveier
+Velg en fil lagret herfra, en Gboard-ordbok eller en tekstfil med én snarvei,frase per linje.
+Skriv en snarvei og et mellomrom for å få frasen. Snarveier kan ha symboler, som #ad eller ;home.
+Legg til snarvei
+Det finnes allerede en frase for denne snarveien
+Rediger snarvei
+Frase
+On my way!
+Snarvei
+Test tilkobling
+Sender en kort testmelding, aldri teksten din, for å sjekke adresse, nøkkel, modell og headere
+Tester…
+Angi serveradresse og modell først.
+Serveren svarte (HTTP {0}). Adresse, autentisering (ved behov), modell og svarslesing fungerer.
+Avansert AI-tjeneste
+Egendefinerte headere
+Ekstra forespørselshoveder, f.eks. en sesjons-ID fra leverandøren. Verdier skjules og holdes utenfor feil og sikkerhetskopier
+Temperatur
+La stå tom for å utelate. Standard: 0.3
+Et tall fra 0 til 2, eller la stå tom for å utelate. Standard: 0.3.
+Bruk et tall fra 0 til 2, eller la stå tom.
+Maks utdatatokens
+La stå tom for å utelate
+Et heltall over 0, eller la stå tom for å utelate.
+Bruk et heltall over 0, eller la stå tom.
+Resonneringsinnsats
+Lav
+Høy
+Leverandørens JSON-felt
+Legg til felt leverandøren din trenger, som JSON-objekt
+Tilkoblingstidsgrense
+Sekunder å vente på at serveren svarer på en ny tilkobling (1 til 300).
+Bruk et tall fra 1 til 300 sekunder.
+Lesetidsgrense
+Nyttig for trege lokale modeller eller lang resonnering
+Sekunder å vente på svaret etter tilkobling (1 til 300).
+Headerverdier skjules og er aldri med i feil eller sikkerhetskopier.
+Legg til header
+Ingen egendefinerte headere.
+Headernavn
+La stå tom for å beholde den lagrede verdien
+Headerverdi
+Headernavn kan bruke bokstaver, tall og bindestreker.
+Skriv inn en headerverdi.
+Headerverdier må være på én linje.
+Bruk et JSON-objekt, f.eks. {"seed": 7}. La stå tom for å fjerne det.
+Det er ikke et JSON-objekt.
+Tilkoblingen fungerer
+Tilkoblingen mislyktes
+Skjul detaljer
+Vis detaljer
+Kopier detaljer
+AI-tilkoblingsdetaljer
+HTTP-status: {0}
+Endepunkt: {0}
+Modell: {0}
+Feiltype: {0}
+Leverandørmelding: {0}
+Forespørsels-ID: {0}
+AI-tjenesten sendte videre til en annen adresse. Legg inn den endelige adressen i Tastaturinnstillinger › Skriveverktøy › AI-tjeneste.
+Skriv en snarvei
+En snarvei kan ikke ha mellomrom
+Snarveien er for lang

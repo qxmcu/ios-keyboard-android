@@ -46,6 +46,8 @@ interface KeyboardActionListener {
 
     /** Space-bar trackpad started or ended. */
     fun onTrackpadStateChanged(active: Boolean) {}
+    /** How likely each letter is next, for a tap between two keys; null = go by the finger alone. */
+    fun nextLetterChances(): Map<Char, Double>? = null
     /** Trackpad on and a second finger down (iOS): moving now selects text. */
     fun onTrackpadSelecting(active: Boolean) {}
 }

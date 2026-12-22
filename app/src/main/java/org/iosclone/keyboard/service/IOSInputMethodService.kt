@@ -43,6 +43,7 @@ import org.iosclone.keyboard.layout.KeyDefinition
 import org.iosclone.keyboard.layout.KeyType
 import org.iosclone.keyboard.layout.KeyboardLayoutFactory
 import org.iosclone.keyboard.layout.KeyboardMode
+import org.iosclone.keyboard.dictionary.inWord
 import org.iosclone.keyboard.layout.LanguageLayout
 import org.iosclone.keyboard.layout.OneHandedMode
 import org.iosclone.keyboard.settings.KeyboardPreferences
@@ -62,6 +63,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private val bottomGapDrawable = BottomGapDrawable()
     private val locationBuf = IntArray(2)
     private val screenBuf = IntArray(2)
+    private var underSystemStrip = false
     private var gapRetryPending = false
     private var lastLoggedOverlap = Int.MIN_VALUE
     private var lastLoggedBelowWindow = Int.MIN_VALUE
@@ -157,7 +159,13 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun updateSecondaryLanguages() {
         val langs = preferences.enabledLanguages
         dictionaryEngine.setSecondaryLanguages(
-            if (preferences.multilingualTyping && currentLanguage.isLatin) langs.filter { it.isLatin } else emptyList()
+            when {
+                !preferences.multilingualTyping -> emptyList()
+                currentLanguage.isLatin -> langs.filter { it.isLatin }
+                // Russian, Ukrainian, Kazakh… share an alphabet and mix the same way.
+                currentLanguage.isCyrillic -> langs.filter { it.isCyrillic }
+                else -> emptyList()
+            }
         )
     }
 
@@ -687,6 +695,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             insets
         }
         container.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBottomGap() }
+        // Android shows its own buttons again now and then; hidden stays hidden.
+        container.viewTreeObserver.addOnGlobalLayoutListener { if (preferences.hideSystemButtons) window?.window?.let { systemButtonsHidden(it) } }
         container.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
                 ViewCompat.requestApplyInsets(v)
@@ -994,7 +1004,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val noSuggestions = (inputType and EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
         val webAddress = inputClass == EditorInfo.TYPE_CLASS_TEXT && inputVariation == EditorInfo.TYPE_TEXT_VARIATION_URI
         val searchBox = autoCapEligibleField && imeAction == EditorInfo.IME_ACTION_SEARCH
-        privateInput = !(webAddress || (autoCapEligibleField && (!noSuggestions || searchBox)))
+        fieldAsTyped = info?.privateImeOptions == AS_TYPED
+        privateInput = fieldAsTyped || !(webAddress || (autoCapEligibleField && (!noSuggestions || searchBox)))
         fieldKeepsQuiet = noSuggestions || webAddress
         fieldNoLearning = ((info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         if (!restarting) fieldIncognitoOff = false
@@ -1083,7 +1094,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val from = editingFrom ?: return
         editingFrom = null
         val to = finalWord.trim()
-        if (to.isEmpty() || from.equals(to, true) || to.any { !(it.isLetter() || it == '\'') }) return
+        if (to.isEmpty() || from.equals(to, true) || to.any { !it.inWord() }) return
         if (from[0].lowercaseChar() != to[0].lowercaseChar()) return
         if (dictionaryEngine.isKnownWord(from) || !dictionaryEngine.isKnownWord(to)) return
         dictionaryEngine.learnFix(from, to)
@@ -1297,8 +1308,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             val ic = currentInputConnection ?: return
             val textBefore = ic.getTextBeforeCursor(40, 0)?.toString() ?: ""
             val textAfter = ic.getTextAfterCursor(40, 0)?.toString() ?: ""
-            val wordBefore = textBefore.takeLastWhile { it.isLetter() || it == '\'' }
-            val wordAfter = textAfter.takeWhile { it.isLetter() || it == '\'' }
+            val wordBefore = textBefore.takeLastWhile { it.inWord() }
+            val wordAfter = textAfter.takeWhile { it.inWord() }
             val currentWord = wordBefore + wordAfter
             if (currentWord.length < 2 || wordAfter.isEmpty() && wordBefore.isEmpty()) return
             // Only inside a word (not right after it while typing on).
@@ -1363,6 +1374,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             return
         }
 
+        val buttonsHidden = systemButtonsHidden(win)
         if (isFloating()) {
             if (root.paddingBottom != 0) root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, 0)
             // The navigation bar's height is only known once the window is up.
@@ -1389,7 +1401,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // 1. Pad only the part of our view that really sits under the system nav area —
         //    unless the user asked the keys to use that space (gesture navigation only).
         val navOverlap = (contentScreenBottom - (screenBottom - navInset)).coerceIn(0, navInset)
-        val overlap = (navOverlap * gestureAreaKept()).roundToInt()
+        // Without Android's own buttons only the gesture handle needs room there.
+        val strip = if (buttonsHidden) minOf(navOverlap, (GESTURE_HANDLE_DP * resources.displayMetrics.density).toInt()) else navOverlap
+        val overlap = (strip * gestureAreaKept()).roundToInt()
         if (root.paddingBottom != overlap) {
             root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, overlap)
         }
@@ -1495,6 +1509,27 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val r = rootLayout ?: return intArrayOf()
         val loc = IntArray(2); r.getLocationInWindow(loc)
         return intArrayOf(loc[0], loc[1], r.width, r.height)
+    }
+
+    /**
+     * Hide System Buttons (#30): with gesture navigation Android adds a strip with ⌄ and ⌨ to
+     * the keyboard's own window. Applies the setting; true when the strip is there and hidden.
+     */
+    private fun systemButtonsHidden(win: android.view.Window): Boolean {
+        val strip = (win.decorView as? ViewGroup)?.let { g ->
+            (0 until g.childCount).map { g.getChildAt(it) }.firstOrNull { it.javaClass.name.endsWith("NavigationBarFrame") }
+        } ?: return false
+        val hide = preferences.hideSystemButtons
+        val want = if (hide) View.GONE else View.VISIBLE
+        // Only ever undoes its own hiding: Android may have hidden the strip itself.
+        if (strip.visibility != want && (hide || strip.tag === HIDDEN_BY_US)) { strip.visibility = want; strip.alpha = if (hide) 0f else 1f; strip.tag = if (hide) HIDDEN_BY_US else null }
+        // Android keeps our keys above the strip; without its buttons they may use that room.
+        val under = hide && !isFloating()
+        if (under != underSystemStrip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            underSystemStrip = under
+            win.setDecorFitsSystemWindows(!under)
+        }
+        return hide
     }
 
     fun gestureAreaKept(): Float =
@@ -2109,7 +2144,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                     updateKeyboardLayout()
                 }
 
-                if (autocorrectPendingWord(" ")) return
+                if (expandShortcut(" ") || autocorrectPendingWord(" ")) return
                 val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
                 val previousWords = extractPreviousWords(textBefore)
 
@@ -2124,7 +2159,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
             KeyType.RETURN -> {
                 lastKeyWasSpace = false
-                if (!autocorrectPendingWord("")) learnTypedWord(ic.getTextBeforeCursor(100, 0)?.toString().orEmpty())
+                if (!expandShortcut("") && !autocorrectPendingWord("")) learnTypedWord(ic.getTextBeforeCursor(100, 0)?.toString().orEmpty())
                 if (returnActionId != EditorInfo.IME_ACTION_NONE && returnActionId != EditorInfo.IME_ACTION_UNSPECIFIED) {
                     ic.performEditorAction(returnActionId)
                 } else {
@@ -2203,7 +2238,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         // Punctuation ends the word: autocorrect it first ("helo," → "hello,").
         if (text.length == 1 && (isSentenceEnd(text[0]) || isClauseMark(text[0]))) {
-            if (autocorrectPendingWord(text)) {
+            if (expandShortcut(text) || autocorrectPendingWord(text)) {
                 if (isSentenceEnd(text[0]) && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) { currentMode = sentenceCapMode(); updateKeyboardLayout() }
                 return
             }
@@ -2212,7 +2247,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         ic.commitText(text, 1)
         if (text.length == 1 && (text[0] in ".,!?" || text[0] == '؟' || text[0] == '،')) applyContextFix()
 
-        if (text.length == 1 && (text[0].isLetter() || text[0] == '\'')) {
+        if (text.length == 1 && text[0].inWord()) {
             wordKeyMatrix()
             if (touchX >= 0f && touchY >= 0f) {
                 currentWordTouches.add(org.iosclone.keyboard.dictionary.TouchPoint(text[0], touchX, touchY))
@@ -2282,6 +2317,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             keptAfterUndo = null
             if (newlyIgnored) dictionaryEngine.undoManager.forgetForNow(w)
         }
+        if (undoShortcut()) return
         val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore, remember = false)
         if (undoRecord != null) {
             val len = undoRecord.autocorrectedTo.length + undoRecord.separator.length
@@ -2324,8 +2360,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             // so the bar shows fixes and completions for it instead of next-word guesses (iOS).
             val now = if (deleted > 0) textBefore.dropLast(deleted) else ""
             val after = try { ic.getTextAfterCursor(1, 0)?.toString().orEmpty() } catch (_: Exception) { "" }
-            val word = now.takeLastWhile { it.isLetter() || it == '\'' }
-            if (word.isNotEmpty() && word.length <= 32 && (after.isEmpty() || !after[0].isLetter()) && !composerLanguage()) {
+            val word = now.takeLastWhile { it.inWord() }
+            if (word.isNotEmpty() && word.length <= 32 && (after.isEmpty() || !after[0].inWord()) && !composerLanguage()) {
                 currentWordTouches.clear()
                 if (editingFrom == null) editingFrom = word
                 wordBuffer.append(word)
@@ -2647,8 +2683,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val ic = currentInputConnection ?: return
         val before = try { ic.getTextBeforeCursor(40, 0)?.toString().orEmpty() } catch (_: Exception) { "" }
         val after = try { ic.getTextAfterCursor(1, 0)?.toString().orEmpty() } catch (_: Exception) { "" }
-        val word = before.takeLastWhile { it.isLetter() || it == '\'' }
-        if (word.isNotEmpty() && word.length <= 32 && (after.isEmpty() || !after[0].isLetter()) && !composerLanguage()) {
+        val word = before.takeLastWhile { it.inWord() }
+        if (word.isNotEmpty() && word.length <= 32 && (after.isEmpty() || !after[0].inWord()) && !composerLanguage()) {
             currentWordTouches.clear()
             wordBuffer.clear(); wordBuffer.append(word)
             updateSuggestions()
@@ -2946,12 +2982,78 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (dictionaryEngine.autocorrectTuning.nextWeight <= 0.0) return null
         val after = ic.getTextAfterCursor(40, 0)?.toString() ?: return null
         if (after.isEmpty() || !after[0].isWhitespace()) return null
-        return after.trimStart().takeWhile { it.isLetter() || it == '\'' }.takeIf { it.isNotEmpty() }
+        return after.trimStart().takeWhile { it.inWord() }.takeIf { it.isNotEmpty() }
     }
 
     /** A word just brought back by backspace (see onDelete); learned once the user types on. */
     private var keptAfterUndo: String? = null
     private var newlyIgnored = false
+
+    /** The last Text Replacement, for one backspace right after it. */
+    private class Expanded(val typed: String, val phrase: String, val separator: String, val at: Long = System.currentTimeMillis())
+    private var expanded: Expanded? = null
+    /** A shortcut brought back by that backspace: it stays as typed this once. */
+    private var keptShortcut: String? = null
+
+    /** Text Replacement: the shortcut before the cursor, with symbols and digits too ("#ad", ";aws"). */
+    private fun shortcutBeforeCursor(next: String = ""): org.iosclone.keyboard.dictionary.TextReplacementManager.Match? {
+        val manager = dictionaryEngine.textReplacementManager
+        if (fieldPassword || fieldAsTyped || composerLanguage() || wordBuffer.isEmpty() && !manager.hasSymbolShortcuts) return null
+        val before = try { currentInputConnection?.getTextBeforeCursor(80, 0)?.toString() } catch (_: Exception) { null } ?: return null
+        val m = manager.matchAtEnd(before, next) ?: return null
+        // Plain words stay as typed in fields that keep every word as typed.
+        return m.takeIf { !privateInput || !m.typed.all { c -> c.inWord() } }
+    }
+
+    private fun expandShortcut(separator: String): Boolean {
+        val kept = keptShortcut; keptShortcut = null
+        val m = shortcutBeforeCursor(separator) ?: return false
+        if (m.typed == kept || m.typed == keptAfterUndo) return false
+        replaceShortcut(m, separator)
+        return true
+    }
+
+    private fun replaceShortcut(m: org.iosclone.keyboard.dictionary.TextReplacementManager.Match, separator: String) {
+        val ic = currentInputConnection ?: return
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(m.typed.length, 0)
+        ic.commitText(m.phrase + separator, 1)
+        ic.endBatchEdit()
+        expanded = Expanded(m.typed, m.phrase, separator)
+        editingFrom = null
+        wordBuffer.clear(); currentWordTouches.clear()
+        updateNextWordPredictions()
+        refreshAutoCapitalization()
+    }
+
+    /** Backspace right after a Text Replacement brings back what was typed (iOS). */
+    private fun undoShortcut(): Boolean {
+        val e = expanded ?: return false
+        expanded = null
+        val ic = currentInputConnection ?: return false
+        val all = e.phrase + e.separator
+        if (System.currentTimeMillis() - e.at > 5000 || ic.getTextBeforeCursor(all.length, 0)?.toString() != all) return false
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(all.length, 0)
+        ic.commitText(e.typed, 1)
+        ic.endBatchEdit()
+        keptShortcut = e.typed
+        wordBuffer.clear(); currentWordTouches.clear()
+        wordBuffer.append(e.typed.takeLastWhile { it.inWord() })
+        if (wordBuffer.length == e.typed.length) { keptAfterUndo = e.typed; newlyIgnored = false }
+        updateSuggestions()
+        return true
+    }
+
+    /** The phrase of a shortcut with symbols shows in the bar as soon as it is typed. */
+    private fun showShortcut(): Boolean {
+        if (!dictionaryEngine.textReplacementManager.hasSymbolShortcuts || !preferences.predictiveTextEnabled) return false
+        val m = shortcutBeforeCursor()?.takeIf { m -> m.typed != keptShortcut && !m.typed.all { it.inWord() } } ?: return false
+        suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
+            centerCandidate = m.phrase, leftCandidate = m.typed, rightCandidate = "", isExactMatch = false,
+            rawTypedWord = m.typed, isAutocorrectCandidate = true, shortcutReplacement = m.phrase))
+        return true
+    }
 
     private fun autocorrectPendingWord(separator: String): Boolean {
         val ic = currentInputConnection ?: return false
@@ -3005,6 +3107,13 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     private fun commitCandidate(candidate: String) {
         val ic = currentInputConnection ?: return
+        if (dictionaryEngine.textReplacementManager.hasSymbolShortcuts) shortcutBeforeCursor()?.let { m ->
+            if (candidate == m.phrase) { replaceShortcut(m, " "); return }
+            // The shortcut itself tapped: it stays as typed.
+            if (candidate == m.typed && !m.typed.all { it.inWord() }) {
+                ic.commitText(" ", 1); wordBuffer.clear(); currentWordTouches.clear(); updateNextWordPredictions(); return
+            }
+        }
         if (commitEmailCandidate(candidate)) return
         if (composeSelect(candidate)) return
         // An emoji picked from the prediction bar counts as used too.
@@ -3036,7 +3145,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // Tapping exactly what you typed (the quoted word in the bar) means "it's a word".
         if (wordBuffer.isNotEmpty() && candidate == wordBuffer.toString()) dictionaryEngine.learnWordNow(candidate)
         // Picking a fix for a non-word: remember it, so that typo is fixed by itself next time.
-        else if (editingFrom == null && wordBuffer.isNotEmpty() && !dictionaryEngine.isKnownWord(wordBuffer.toString()) && candidate.all { it.isLetter() || it == '\'' })
+        else if (editingFrom == null && wordBuffer.isNotEmpty() && !dictionaryEngine.isKnownWord(wordBuffer.toString()) && candidate.all { it.inWord() })
             dictionaryEngine.learnFix(wordBuffer.toString(), candidate)
         learnFromEdit(candidate)
         if (wordBuffer.isNotEmpty()) {
@@ -3052,7 +3161,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun updateSuggestions() {
-        if (showEmailSuggestions()) return
+        tapContext = null
+        if (showShortcut() || showEmailSuggestions()) return
         if (privateInput || !preferences.predictiveTextEnabled || wordBuffer.isEmpty()) {
             updateNextWordPredictions()
             return
@@ -3060,6 +3170,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val ic = currentInputConnection ?: return
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val previousWords = extractPreviousWords(textBefore)
+        tapContext = previousWords
         val keyMatrix = wordKeyMatrix()
         val result = dictionaryEngine.getSuggestions(
             rawInput = wordBuffer.toString(),
@@ -3127,8 +3238,17 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     fun emailMemoryForTest() = emailMemory
 
+    /** The words before the one being typed, as of the last key; null = no predictions here. */
+    private var tapContext: List<String>? = null
+
+    override fun nextLetterChances(): Map<Char, Double>? {
+        if (composerLanguage() || emojiSearchActive || gifSearchActive || clipInputActive || translateActive || wtDescribeActive) return null
+        return dictionaryEngine.nextCharProbabilities(wordBuffer.toString(), tapContext ?: return null)
+    }
+
     private fun updateNextWordPredictions() {
-        if (showEmailSuggestions()) return
+        tapContext = null
+        if (showShortcut() || showEmailSuggestions()) return
         if (privateInput || !preferences.predictiveTextEnabled) {
             suggestionStripView?.clearSuggestions()
             return
@@ -3141,6 +3261,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             return
         }
         val previousWords = extractPreviousWords(textBefore)
+        tapContext = previousWords
         val nextResult = dictionaryEngine.getSuggestions(
             rawInput = "",
             previousWords = previousWords,
@@ -3171,6 +3292,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     companion object {
+        /** Private IME option of this app's fields for shortcuts and codes: nothing is corrected or expanded there. */
+        const val AS_TYPED = "org.iosclone.keyboard.asTyped"
+        private const val GESTURE_HANDLE_DP = 24
+        private val HIDDEN_BY_US = Any()
         const val GIF_KEEP_MS = 10 * 60 * 1000L
         /** Punctuation that takes the place of a space typed just before it ("word ." → "word."). */
         const val SPACE_HUGGING_PUNCT = ".,!?؟،"
@@ -3550,6 +3675,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     fun isTranslateActive() = translateActive
 
     /** Tests: the dictionary for the active language has loaded. */
+    fun dictionaryForTest() = dictionaryEngine
     fun dictionaryReadyForTest() = dictionaryEngine.isReady
     fun panelImageForTest(): android.graphics.Bitmap? = panelDrawable?.image
 
@@ -3756,6 +3882,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     /** The field asked not to learn (private tabs), or Incognito is on. */
     private var fieldNoLearning = false
     private var privateInput = false
+    /** One of this app's own fields that takes text exactly as typed ([AS_TYPED]). */
+    private var fieldAsTyped = false
     /** Words may be predicted here, but nothing typed is learned (search boxes that ask for no suggestions, links). */
     private var fieldKeepsQuiet = false
     /** Incognito turned off from the tools bar in a field that asked for it. */

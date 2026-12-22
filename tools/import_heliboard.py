@@ -151,6 +151,8 @@ def main(hb):
                 # Only a shift layer in the same script ("Q" on Georgian's shift layer is not one).
                 b += sc if sc and sc.lower() != c and not ("a" <= sc.lower() <= "z" and not ("a" <= c <= "z")) else c
             out_rows.append(a); out_shift.append(b)
+        # Kazakh: its own letters get a row at the top, like iOS (Compact in the Layout Editor puts them on hold).
+        if code == "kk": out_rows.insert(0, "әіңғүұқөһ"); out_shift.insert(0, "әіңғүұқөһ")
         letters = "".join(out_rows)
         # Georgian Mtavruli capitals exist in Unicode but are not typed: Shift gives the other letters.
         cased = any(c.lower() != c.upper() for c in letters) and "GEORGIAN" not in unicodedata.name(letters[0])

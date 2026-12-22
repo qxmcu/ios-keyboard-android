@@ -65,6 +65,17 @@ object KeyboardLayoutFactory {
     /** Zero-width non-joiner: the Persian half-space key types it. */
     const val ZWNJ = "\u200C"
 
+    /**
+     * Arabic vowel marks (iOS's ◌ً key, issue #29): tap for tanwin, hold for the rest and the
+     * lengthening line. In iOS's order, left to right.
+     */
+    const val ARABIC_MARK = "\u064B"
+    val ARABIC_MARKS = listOf("\u0653", "\u0670", "\u0640", "\u064C", "\u0652", "\u064D", "\u0650", "\u064E", "\u064F", ARABIC_MARK, "\u0651")
+
+    /** What a key shows: an Arabic mark sits on a dotted circle, there is no letter to hold it. */
+    fun shown(label: String): String =
+        if (label.length == 1 && (label[0] in '\u064B'..'\u0653' || label[0] == '\u0670')) "\u25CC$label" else label
+
     private fun accentsFor(language: LanguageLayout, c: Char, uppercase: Boolean): List<String> {
         if (language == LanguageLayout.VIETNAMESE) VIETNAMESE_ACCENTS[c.lowercaseChar()]?.let { v ->
             val all = v.take(2) + c.lowercaseChar().toString() + v.drop(2)
@@ -237,7 +248,9 @@ object KeyboardLayoutFactory {
         /** Arabic script: the comma key types "،". */
         val arabic: Boolean = false,
         /** Persian letters page: a half-space key between space and return. */
-        val zwnj: Boolean = false
+        val zwnj: Boolean = false,
+        /** Arabic letters page: the vowel marks key between space and return. */
+        val marks: Boolean = false
     )
 
     const val FIELD_TEXT = 0
@@ -290,7 +303,7 @@ object KeyboardLayoutFactory {
         if (language !in NO_SHIFT) last.add(KeyDefinition(code = -1, label = "⇧", keyType = KeyType.SHIFT, weight = 1.4f))
         last.addAll(keys.last())
         last.add(KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f))
-        val row4 = bottomRow(KeyDefinition(code = -2, label = "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.35f), bottom)
+        val row4 = bottomRow(KeyDefinition(code = -2, label = "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.35f), bottom.copy(marks = language == LanguageLayout.ARABIC))
         val numberRow = if (showNumberRow && rows.size <= 3) listOf(charRow("1234567890")) else emptyList()
         return numberRow + keys.dropLast(1) + listOf(last, row4)
     }
@@ -325,6 +338,8 @@ object KeyboardLayoutFactory {
         if (spec.period || spec.web != FIELD_TEXT) row.add(KeyDefinition(code = 46, label = ".", keyType = KeyType.CHARACTER, weight = 1.0f,
             accents = if (spec.arabic) listOf(".", "…") else PERIOD_PUNCT, slotId = ButtonSpots.PERIOD))
         if (spec.zwnj && spec.web == FIELD_TEXT) row.add(KeyDefinition(code = 0x200C, label = ZWNJ, keyType = KeyType.CHARACTER, weight = 0.9f, slotId = ButtonSpots.ZWNJ))
+        if (spec.marks && spec.web == FIELD_TEXT) row.add(KeyDefinition(code = ARABIC_MARK[0].code, label = ARABIC_MARK, keyType = KeyType.CHARACTER, weight = 1.0f,
+            accents = ARABIC_MARKS, slotId = ButtonSpots.MARKS))
         row.add(KeyDefinition(code = -4, label = "↵", keyType = KeyType.RETURN, weight = 2.45f, slotId = ButtonSpots.RETURN))
         return row
     }
@@ -371,8 +386,13 @@ object KeyboardLayoutFactory {
     fun isEditable(language: LanguageLayout) = language !in SHIFT_LAYER
 
     /** Same letters as the standard rows (each exactly once), same number of rows, 1–12 keys a row. */
-    fun isValidArrangement(language: LanguageLayout, rows: List<String>): Boolean {
-        val base = letterRows(language, shifted = false)
+    fun isValidArrangement(language: LanguageLayout, rows: List<String>): Boolean =
+        isValidArrangement(rows, letterRows(language, shifted = false)) || language == LanguageLayout.KAZAKH && isValidArrangement(rows, KAZAKH_COMPACT)
+
+    /** Kazakh without its own top row: ә і ң ғ ү ұ қ ө һ on hold, keys as tall as in Russian. */
+    val KAZAKH_COMPACT = listOf("йцукенгшщзх", "фывапролджэ", "ячсмитьбю")
+
+    private fun isValidArrangement(rows: List<String>, base: List<String>): Boolean {
         if (rows.size != base.size || rows.any { it.isEmpty() || it.length > 12 }) return false
         return rows.joinToString("").toList().sorted() == base.joinToString("").toList().sorted()
     }
@@ -417,7 +437,7 @@ object KeyboardLayoutFactory {
         lastRow.add(KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f))
 
         val row4Keys = bottomRow(KeyDefinition(code = -2, label = "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.35f),
-            bottom.copy(zwnj = language == LanguageLayout.PERSIAN))
+            bottom.copy(zwnj = language == LanguageLayout.PERSIAN, marks = language == LanguageLayout.ARABIC))
 
         // Thai already has four letter rows: no extra number row.
         return if (showNumberRow && rowsChars.size == 3) {

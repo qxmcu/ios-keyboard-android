@@ -357,7 +357,8 @@ class SuggestionStripView @JvmOverloads constructor(
                 canvas.drawRoundRect(rect, 9f * d, 9f * d, fillPaint)
             }
             val quoted = raw.isNotEmpty() && i != autocorrectSlot && text.equals(raw, ignoreCase = true)
-            val display = if (quoted) "“$text”" else text
+            // A Text Replacement phrase may run over several lines; the bar has one.
+            val display = if (quoted) "“$text”" else if ('\n' in text) text.replace(Regex("\\s*\n\\s*"), " ") else text
             if (i == emojiSlot) drawText(canvas, display, r, theme.suggestionStripText, 21f, emoji = true)
             else drawText(canvas, display, r, theme.suggestionStripText, 16.5f)
         }
@@ -427,7 +428,7 @@ class SuggestionStripView @JvmOverloads constructor(
                 rect.set(cell); rect.inset(2f * d, 0f)
                 canvas.drawRoundRect(rect, 10f * d, 10f * d, fillPaint)
             }
-            drawText(canvas, s, cell, theme.textPrimary, 21f, emoji = org.iosclone.keyboard.emoji.EmojiTextView.isEmoji(s))
+            drawText(canvas, org.iosclone.keyboard.layout.KeyboardLayoutFactory.shown(s), cell, theme.textPrimary, 21f, emoji = org.iosclone.keyboard.emoji.EmojiTextView.isEmoji(s))
             x += cellW
         }
     }

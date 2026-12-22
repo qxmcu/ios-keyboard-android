@@ -44,7 +44,9 @@ class SettingsSearchTest {
         "Background Tint Strength", "Liquid Glass Keys", "Customize Individual Keys", "Content Rating", "Test Key",
         "Floating Width", "Landscape Side Padding", "Pulse Length", "Animation Speed", "Sound", "Sound Volume", "Haptic Intensity",
         "Vibration Pattern", "Picture Dimming", "Landscape Picture", "High-Accuracy Model", "Offline Voice Model", "Engine",
-        "Dictation Commands", "🌐  App Language", "Automatic Width", "Horizontal Position", "Language switch key", "GIF Service", "Translate From", "Translate To", "Translate Button", "Download on Wi-Fi Only", "Show Swipe Trail")
+        "Dictation Commands", "🌐  App Language", "Automatic Width", "Horizontal Position", "Language switch key", "GIF Service", "Translate From", "Translate To", "Translate Button", "Download on Wi-Fi Only", "Show Swipe Trail",
+        "Hide System Buttons", "Kazakh Letter Row", "Test Connection", "Custom Headers", "Temperature", "Maximum Output Tokens",
+        "Reasoning Effort", "Provider JSON Fields", "Connect Timeout", "Read Timeout")
 
     @Test fun indexMatchesTheScreens() {
         show()

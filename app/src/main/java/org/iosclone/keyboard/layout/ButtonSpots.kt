@@ -87,8 +87,8 @@ data class ButtonSpots(val order: List<String> = emptyList(), val spots: Map<Str
 
     companion object {
         const val SWITCH = "123"; const val GLOBE = "globe"; const val EMOJI = "emoji"; const val MIC = "mic"
-        const val COMMA = "comma"; const val SPACE = "space"; const val PERIOD = "period"; const val ZWNJ = "zwnj"; const val RETURN = "return"
-        val DEFAULT_ORDER = listOf(SWITCH, GLOBE, EMOJI, MIC, COMMA, SPACE, PERIOD, ZWNJ, RETURN)
+        const val COMMA = "comma"; const val SPACE = "space"; const val PERIOD = "period"; const val ZWNJ = "zwnj"; const val MARKS = "marks"; const val RETURN = "return"
+        val DEFAULT_ORDER = listOf(SWITCH, GLOBE, EMOJI, MIC, COMMA, SPACE, PERIOD, ZWNJ, MARKS, RETURN)
         /** Too wide for the letter rows and the bar: these move within their own row. */
         val ROW_ONLY = setOf(SWITCH, SPACE, RETURN)
         private val SPOT = Regex("row|b[0-4]|u[1-4]:\\d{1,2}")

@@ -893,3 +893,76 @@ Als er een inlogcode in een melding binnenkomt, biedt de balk aan die te plakken
 Toegang tot meldingen
 Toegestaan
 Niet toegestaan
+Verberg systeemknoppen
+Haalt de knoppen ⌄ en ⌨ weg die Android onder het toetsenbord zet. Veeg terug om het te sluiten.
+Voorspellende toetstikken
+Een tik tussen twee letters wordt de letter die je woord nodig heeft
+Kazachs
+Rij met Kazachse letters
+ә і ң ғ ү ұ қ ө һ in een eigen rij. Uit: houd а, ы, н, г, у, к, о of х ingedrukt.
+Afkortingen bewaard
+Kan de afkortingen niet bewaren
+{0} afkortingen toegevoegd
+Geen afkortingen gevonden
+Kies een hier bewaard bestand, een Gboard-woordenboek of een tekstbestand met één afkorting,zin per regel.
+Typ een afkorting en een spatie om de zin te krijgen. Afkortingen mogen symbolen hebben, zoals #ad of ;home.
+Voeg afkorting toe
+Er is al een zin voor deze afkorting
+Wijzig afkorting
+Zin
+On my way!
+Afkorting
+Verbinding testen
+Stuurt een kort testbericht, nooit je tekst, om adres, sleutel, model en headers te controleren
+Bezig met testen…
+Stel eerst het serveradres en model in.
+De server antwoordde (HTTP {0}). Adres, aanmelding (indien nodig), model en het lezen van het antwoord werken.
+Geavanceerde AI-dienst
+Aangepaste headers
+Extra requestheaders, bijv. een sessie-ID van de provider. Waarden worden verborgen en blijven buiten fouten en back-ups
+Temperatuur
+Laat leeg om weg te laten. Standaard: 0.3
+Een getal van 0 tot 2, of laat leeg om weg te laten. Standaard: 0.3.
+Gebruik een getal van 0 tot 2, of laat leeg.
+Max. uitvoertokens
+Laat leeg om weg te laten
+Een geheel getal boven 0, of laat leeg om weg te laten.
+Gebruik een geheel getal boven 0, of laat leeg.
+Denkinspanning
+Laag
+Hoog
+JSON-velden van provider
+Voeg velden toe die je provider nodig heeft, als JSON-object
+Verbindingstime-out
+Seconden om te wachten op een nieuwe serververbinding (1 tot 300).
+Gebruik een getal van 1 tot 300 seconden.
+Leestime-out
+Handig voor langzame lokale modellen of lang redeneren
+Seconden om na het verbinden op het antwoord te wachten (1 tot 300).
+Headerwaarden worden verborgen en staan nooit in fouten of back-ups.
+Voeg header toe
+Geen aangepaste headers.
+Headernaam
+Laat leeg om de opgeslagen waarde te houden
+Headerwaarde
+Headernamen mogen letters, cijfers en streepjes bevatten.
+Voer een headerwaarde in.
+Headerwaarden moeten op één regel staan.
+Gebruik een JSON-object, bijv. {"seed": 7}. Laat leeg om het te verwijderen.
+Dat is geen JSON-object.
+Verbinding werkt
+Verbinding mislukt
+Details verbergen
+Details tonen
+Details kopiëren
+AI-verbindingsdetails
+HTTP-status: {0}
+Eindpunt: {0}
+Model: {0}
+Fouttype: {0}
+Bericht van provider: {0}
+Request-ID: {0}
+De AI-dienst verwees door naar een ander adres. Vul het uiteindelijke adres in bij Toetsenbordinstellingen › Schrijfhulpmiddelen › AI-dienst.
+Typ een afkorting
+Een afkorting mag geen spaties bevatten
+Die afkorting is te lang

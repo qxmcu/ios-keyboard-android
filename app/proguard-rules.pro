@@ -7,6 +7,10 @@
 -keepclassmembers class org.iosclone.keyboard.clipboard.** { *; }
 -keepclassmembers enum org.iosclone.keyboard.** { *; }
 
+# SharedPreferences only holds its listeners weakly. The field is what keeps one alive, but
+# R8 sees a field nobody reads and drops it: changes made in Settings then went unnoticed.
+-keepclassmembers class org.iosclone.keyboard.** { android.content.SharedPreferences$OnSharedPreferenceChangeListener *; }
+
 # Coroutines debug metadata is not needed at runtime.
 -dontwarn kotlinx.coroutines.debug.**
 

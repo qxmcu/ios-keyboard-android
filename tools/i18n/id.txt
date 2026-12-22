@@ -893,3 +893,76 @@ Saat kode masuk tiba di notifikasi, bilah menawarkan untuk menempelnya
 Akses Notifikasi
 Diizinkan
 Tidak diizinkan
+Sembunyikan Tombol Sistem
+Menghapus tombol ⌄ dan ⌨ yang ditambahkan Android di bawah keyboard. Geser kembali untuk menutupnya.
+Ketukan Tombol Prediktif
+Ketukan di antara dua huruf memilih huruf yang dibutuhkan kata Anda
+Kazakh
+Baris Huruf Kazakh
+ә і ң ғ ү ұ қ ө һ di barisnya sendiri. Mati: tahan а, ы, н, г, у, к, о, atau х.
+Pintasan disimpan
+Tidak dapat menyimpan pintasan
+{0} pintasan ditambahkan
+Pintasan Tidak Ditemukan
+Pilih file yang disimpan di sini, ekspor kamus Gboard, atau file teks dengan satu pintasan,frasa per baris.
+Ketik pintasan dan spasi untuk mendapatkan frasanya. Pintasan boleh memakai simbol, seperti #ad atau ;home.
+Tambah Pintasan
+Sudah ada frasa untuk pintasan ini
+Edit Pintasan
+Frasa
+On my way!
+Pintasan
+Uji Koneksi
+Mengirim pesan uji singkat, bukan teks Anda, untuk memeriksa alamat, kunci, model, dan header
+Menguji…
+Atur alamat server dan model terlebih dahulu.
+Server menjawab (HTTP {0}). Alamat, autentikasi (jika perlu), model, dan pembacaan respons berfungsi.
+Layanan AI Lanjutan
+Header Kustom
+Header permintaan tambahan, mis. ID sesi penyedia. Nilainya disembunyikan dan tidak masuk ke galat atau cadangan
+Suhu
+Kosongkan untuk menghilangkannya. Bawaan: 0.3
+Angka 0 hingga 2, atau kosongkan untuk menghilangkannya. Bawaan: 0.3.
+Gunakan angka 0 hingga 2, atau kosongkan.
+Token Keluaran Maks.
+Kosongkan untuk menghilangkannya
+Bilangan bulat di atas 0, atau kosongkan untuk menghilangkannya.
+Gunakan bilangan bulat di atas 0, atau kosongkan.
+Upaya Penalaran
+Rendah
+Tinggi
+Kolom JSON Penyedia
+Tambahkan kolom yang dibutuhkan penyedia Anda, sebagai objek JSON
+Batas Waktu Koneksi
+Detik menunggu server menerima koneksi baru (1 hingga 300).
+Gunakan angka 1 hingga 300 detik.
+Batas Waktu Baca
+Berguna untuk model lokal lambat atau penalaran panjang
+Detik menunggu jawaban setelah terhubung (1 hingga 300).
+Nilai header disembunyikan dan tidak pernah masuk ke galat atau cadangan.
+Tambah Header
+Tidak ada header kustom.
+Nama header
+Kosongkan untuk mempertahankan nilai tersimpan
+Nilai header
+Nama header boleh berisi huruf, angka, dan tanda hubung.
+Masukkan nilai header.
+Nilai header harus satu baris.
+Gunakan objek JSON, mis. {"seed": 7}. Kosongkan untuk menghapusnya.
+Itu bukan objek JSON.
+Koneksi Berhasil
+Koneksi Gagal
+Sembunyikan Detail
+Tampilkan Detail
+Salin Detail
+Detail koneksi AI
+Status HTTP: {0}
+Titik akhir: {0}
+Model: {0}
+Jenis galat: {0}
+Pesan penyedia: {0}
+ID permintaan: {0}
+Layanan AI mengalihkan ke alamat lain. Masukkan alamat akhirnya di Pengaturan Keyboard › Alat Penulisan › Layanan AI.
+Ketik pintasan
+Pintasan tidak boleh berisi spasi
+Pintasan itu terlalu panjang
