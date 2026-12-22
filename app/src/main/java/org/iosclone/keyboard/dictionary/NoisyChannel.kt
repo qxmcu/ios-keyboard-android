@@ -57,6 +57,9 @@ class NoisyChannel(private val t: Costs = Costs()) {
         return hypot(p.first - q.first, p.second - q.second) < 1.2f
     }
 
+    /** Kazakh letters and the Russian ones typed in their place (only on a keyboard that has them: і and и are both plain letters in Ukrainian). */
+    companion object { val KAZAKH = mapOf('ә' to 'а', 'і' to 'и', 'ң' to 'н', 'ғ' to 'г', 'ү' to 'у', 'ұ' to 'у', 'қ' to 'к', 'ө' to 'о', 'һ' to 'х') }
+
     private fun base(c: Char): Char =
         java.text.Normalizer.normalize(c.toString(), java.text.Normalizer.Form.NFD).firstOrNull()?.let { if (it == 'ı') 'i' else it } ?: c
 
@@ -101,7 +104,7 @@ class NoisyChannel(private val t: Costs = Costs()) {
                 val sub = if (ic == tc) 0.0
                 else if (!ic.isLetter() || !tc.isLetter()) 6.0
                 // A letter typed without its accent ("dziekuje" → "dziękuję", "tesekkur" → "teşekkür").
-                else if (base(ic) == base(tc)) t.accent
+                else if (base(ic) == base(tc) || KAZAKH[ic] == tc && keys?.containsKey('қ') == true) t.accent
                 else (t.subBase + t.touchScale * z2(tc, touch, ic, keys, kw) - own).coerceAtLeast(0.3).let { c ->
                     if (ic in VOWELS && tc in VOWELS) minOf(c, t.vowel) else c
                 }

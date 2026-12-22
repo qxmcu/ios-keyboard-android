@@ -134,6 +134,9 @@ class IssueFixesTest {
         assertEquals("Сәлем рахмет ", h.text)
         h.type("жаксы ")
         assertEquals("Russian к typed for қ", "Сәлем рахмет жақсы ", h.text)
+        for ((typed, want) in listOf("қазак " to "қазақ ", "кайда " to "қайда ", "болган " to "болған ", "керек " to "керек ")) {
+            h.type(typed); assertTrue("$typed: ${h.text}", h.text.endsWith(" $want"))
+        }
         val t = System.currentTimeMillis() + 20_000
         while (System.currentTimeMillis() < t && LanguageLayout.CYRILLIC !in h.service.dictionaryForTest().secondaryLanguagesForTest()) { Thread.sleep(50); h.idle() }
         h.type("спасибо ")

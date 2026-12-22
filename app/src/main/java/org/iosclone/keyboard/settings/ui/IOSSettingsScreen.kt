@@ -985,7 +985,8 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     subtitle = "Red underlines and fixes in other apps: choose iOS Keyboard as Android's spell checker",
                     onClick = {
                         val intents = listOf(
-                            android.content.Intent("android.settings.SPELL_CHECKER_SETTINGS"),
+                            // Android has no public action for this page; its own name works on most phones.
+                            android.content.Intent(android.content.Intent.ACTION_MAIN).setClassName("com.android.settings", "com.android.settings.Settings\$SpellCheckersSettingsActivity"),
                             android.content.Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS),
                             android.content.Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS)
                         )

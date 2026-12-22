@@ -181,9 +181,7 @@ class DictionaryEngine(private val context: Context) {
     }
 
     /** Kazakh letters and the Russian ones people type in their place ("салем" for "сәлем"). */
-    private fun foldKazakh(w: String): String = String(CharArray(w.length) { i -> when (w[i]) {
-        'ә' -> 'а'; 'і' -> 'и'; 'ң' -> 'н'; 'ғ' -> 'г'; 'ү', 'ұ' -> 'у'; 'қ' -> 'к'; 'ө' -> 'о'; 'һ' -> 'х'; else -> w[i]
-    } })
+    private fun foldKazakh(w: String): String = String(CharArray(w.length) { i -> NoisyChannel.KAZAKH[w[i]] ?: w[i] })
 
     private fun foldAccents(w: String): String = if (currentLanguage == LanguageLayout.KAZAKH) foldKazakh(w) else
         java.text.Normalizer.normalize(w, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ı', 'i').replace('ł', 'l')
