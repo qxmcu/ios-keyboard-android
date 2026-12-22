@@ -56,7 +56,7 @@ class GestureEditTest {
 
     @Test fun trackpad_neverStopsInsideAnEmoji() {
         val h = harness(); val text = "a😀🤣👨‍👩‍👧e\u0301😗😊b"
-        val whole = java.text.BreakIterator.getCharacterInstance().apply { setText(text) }
+        val whole = android.icu.text.BreakIterator.getCharacterInstance().apply { setText(text) }
         h.field.setText(text)
         for (start in listOf(text.length, 0)) for (n in 1..9) {
             h.field.setSelection(start); h.idle(50)

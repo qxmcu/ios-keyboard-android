@@ -2706,7 +2706,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      */
     private fun stepFrom(pos: Int, steps: Int, around: Pair<Int, String>): Int {
         val (base, text) = around
-        val chars = java.text.BreakIterator.getCharacterInstance().apply { setText(text) }
+        val chars = android.icu.text.BreakIterator.getCharacterInstance().apply { setText(text) }
         var at = (pos - base).coerceIn(0, text.length)
         repeat(kotlin.math.abs(steps)) {
             at = if (steps < 0) (if (at <= 0) 0 else chars.preceding(at)) else (if (at >= text.length) text.length else chars.following(at))

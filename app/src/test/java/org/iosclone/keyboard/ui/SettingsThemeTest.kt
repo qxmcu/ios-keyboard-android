@@ -22,7 +22,7 @@ class SettingsThemeTest {
         val prefs = KeyboardPreferences(RuntimeEnvironment.getApplication()).apply { themeMode = ThemeMode.SYSTEM }
         var dark: Boolean? = null
         compose.setContent { IOSSettingsTheme { dark = isSystemInDarkTheme() } }
-        fun pick(m: ThemeMode): Boolean? { compose.runOnUiThread { prefs.themeMode = m }; compose.waitForIdle(); return dark }
+        fun pick(m: ThemeMode): Boolean? { compose.runOnUiThread { prefs.themeMode = m; androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications() }; compose.waitForIdle(); return dark }
         compose.waitForIdle()
         assertEquals(phoneIsDark, dark)
         assertEquals(true, pick(ThemeMode.DARK))
