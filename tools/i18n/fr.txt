@@ -189,7 +189,7 @@ Ouvrir le fork
 Mentions légales
 Non affilié à Apple Inc.
 Avertissement
-iOS Keyboard pour Android est un projet open source indépendant et non officiel. Il n'est ni conçu, ni approuvé, ni sponsorisé par Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence et Liquid Glass sont des marques d'Apple Inc., utilisées uniquement pour décrire le style dont s'inspire ce clavier.\n\nLe code, les icônes et le symbole rond des Outils d'écriture sont des créations originales, pas des éléments d'Apple. Les Outils d'écriture utilisent votre propre clé Google Gemini et ne sont pas Apple Intelligence.\n\nFourni tel quel, sans garantie (licence Apache 2.0).
+iOS Keyboard pour Android est un projet open source indépendant et non officiel. Il n'est ni conçu, ni approuvé, ni sponsorisé par Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence et Liquid Glass sont des marques d'Apple Inc., utilisées uniquement pour décrire le style dont s'inspire ce clavier.\n\nLe code, les icônes et le symbole rond des Outils d'écriture sont des créations originales, pas des éléments d'Apple. Les Outils d'écriture utilisent votre propre clé Google Gemini et ne sont pas Apple Intelligence.\n\nFourni tel quel, sans garantie (GNU GPL 3.0).
 Texte complet
 Version
 Licence open source
@@ -747,3 +747,149 @@ Chiffres et symboles sur les lettres
 Une touche : maintenez q–p pour 1–0 et les autres lettres pour des symboles comme @ # & ( ) ! ?, bulles après 200 ms
 Les chiffres et symboles sont maintenant sur les lettres
 Délai des bulles
+Glisser vers le bas pour fermer
+Tirez vers le bas depuis la barre de prédictions pour masquer le clavier. Sans la saisie par glissement, depuis une touche de lettre aussi
+Afficher Coller pendant deux minutes après une copie, y compris à côté du remplissage automatique.
+Reflet en haut
+Un léger dégradé derrière la barre de prédictions
+À gauche des prédictions
+À droite des prédictions
+Outils d'écriture ne s'affiche que s'ils sont activés
+⋮ Barre d’outils
+Conserver jusqu’à
+Éléments non épinglés gardés dans l’historique. Photos : jusqu’à 30
+Vietnamien
+Méthode de saisie
+Telex : aa → â, dd → đ, s f r x j pour les tons. VNI : chiffres 1–9.
+VNI
+Telex
+Position des tons
+Classique (hòa)
+Moderne (hoà)
+Les mots anglais restent tels quels
+pass, test et boss restent en anglais à la fin du mot
+Persan
+Chiffres persans
+۱۲۳ sur la page des chiffres, 123 en appui long
+Coller le code
+Cette app n’accepte pas les photos venant d’un clavier. Copiée : touchez longuement le champ puis Coller.
+Aucun élément ici
+Photo
+Placer en haut
+Tout
+Épinglés
+Liens
+E-mails
+Codes
+Nombres
+Photos
+Correction douce (PT-BR)
+Garde l’argot et les abréviations. Suggère les changements incertains sans remplacer vos mots.
+Afficher une rangée de raccourcis sous la barre d’espace
+Touche de changement de langue
+Vous pouvez aussi maintenir la touche emoji pour choisir une langue
+Afficher un raccourci pour la dictée
+Ce que vous tapez, les mots appris et l'historique du presse-papiers restent sur votre téléphone. Aucune statistique, aucun pistage. Les seules fonctions réseau facultatives sont les Outils d'écriture (Gemini, avec votre propre clé), les GIF (GIPHY, avec votre propre clé ; ce que vous tapez dans la recherche de GIF est envoyé à GIPHY), les téléchargements uniques des langues de traduction et la recherche de mises à jour — chacune peut être désactivée.
+PG
+PG-13
+PG-13
+Obtenir une clé GIPHY gratuite
+1. Touchez Ouvrir GIPHY Developers et inscrivez-vous (c’est gratuit).\n2. Touchez Create an API Key, choisissez API, donnez-lui un nom (par exemple « Mon clavier ») et choisissez Android.\n3. Copiez la clé, revenez et collez-la ci-dessous.\n\nLes clés gratuites permettent 100 recherches par heure. Vos recherches vont directement de votre téléphone à GIPHY.
+Collez votre clé GIPHY
+Ouvrir GIPHY Developers
+GIF
+Cherchez sur GIPHY depuis la page emoji, avec votre propre clé gratuite
+Service GIF
+GIPHY
+Tester la clé
+La clé fonctionne
+Classification du contenu
+Cette app n’accepte pas les GIF du clavier. Touchez ici pour insérer le lien.
+Ajoutez votre propre clé GIF gratuite dans Réglages › GIF.
+Rechercher sur GIPHY
+Rechercher des GIF
+Aucun GIF trouvé
+GIF
+Votre clé GIF ne fonctionne pas. Vérifiez-la dans Réglages › GIF.
+Vous avez utilisé les recherches gratuites de cette heure. Réessayez plus tard.
+Pas de connexion Internet.
+Les GIF n’ont pas pu se charger. Réessayez plus tard.
+Développé
+Réduit
+Modifier les mots…
+Exporter…
+Supprimer la liste
+commentaires ou en-têtes
+trop long
+pas des mots
+Nouveaux pour le clavier : {0}
+Lignes ignorées : {0}
+{0} raccourcis vont dans Remplacement de texte
+Ajouter à votre liste
+Remplacer votre liste
+Ajouter un mot…
+Mot
+Ajouter
+Rechercher
+Région
+Royaume-Uni met £ sur la page 123, avec $ en appui long
+Royaume-Uni (£)
+États-Unis ($)
+Gestes
+Avancé
+Presse-papiers avancé
+Ce que vous tapez, les mots appris et l'historique du presse-papiers restent sur votre téléphone. Aucune statistique, aucun pistage. Les seules fonctions réseau facultatives sont les Outils d'écriture (Gemini, avec votre propre clé), les GIF (GIPHY/KLIPY, avec votre propre clé ; ce que vous tapez dans la recherche de GIF est envoyé à GIPHY/KLIPY), les téléchargements uniques des langues de traduction et la recherche de mises à jour — chacune peut être désactivée.
+Détails Liquid Glass
+Transparent
+Comme les touches
+Effacer
+KLIPY
+Obtenir une clé KLIPY gratuite
+1. Touchez Ouvrir KLIPY Partner Panel et inscrivez-vous (c’est gratuit).\n2. Allez dans API Keys et créez une plateforme pour Android.\n3. Copiez la clé, revenez et collez-la ci-dessous.\n\nLes clés de test permettent 100 requêtes par heure. Vos recherches vont directement de votre téléphone à KLIPY.
+Collez votre clé KLIPY
+Ouvrir KLIPY Partner Panel
+Cherchez sur GIPHY/KLIPY depuis la page emoji, avec votre propre clé gratuite
+Mes adresses e-mail
+Proposées dans la barre quand vous les tapez. Apprises après en avoir tapé une deux fois.
+Ajouter une adresse e-mail…
+Ajouter une adresse e-mail
+Ce n’est pas une adresse e-mail
+Barre de prédiction
+Barre sous les touches
+Coller la photo
+Nom
+Rechercher dans le presse-papiers
+Ajouter une photo
+Renommer
+Aucun résultat
+iOS Keyboard pour Android est un projet open source indépendant et non officiel. Il n'est ni conçu, ni approuvé, ni sponsorisé par Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence et Liquid Glass sont des marques d'Apple Inc., utilisées uniquement pour décrire le style dont s'inspire ce clavier.\n\nLe code, les icônes et le symbole rond des Outils d'écriture sont des créations originales, pas des éléments d'Apple. Les Outils d'écriture utilisent votre propre clé Google Gemini et ne sont pas Apple Intelligence.\n\nFourni tel quel, sans garantie (GNU GPL 3.0).
+GPL-3.0
+Animation
+Collez votre propre clé Google Gemini. Les outils d’écriture l’utilisent pour travailler sur votre texte.
+Réglages
+Monter
+Descendre
+Emoji et GIF
+Sauvegarde et partage
+Retour
+Dans la barre de prédiction : corriger, réécrire, résumer
+Baissez-le pour rapprocher la barre d'espace du bord de l'écran. Pour supprimer complètement la barre sous les touches, désactivez Touches sous le clavier dans Touches et bulles.
+Ajoutez votre propre clé GIF gratuite dans Réglages › Emoji et GIF.
+Votre clé GIF ne fonctionne pas. Vérifiez-la dans Réglages › Emoji et GIF.
+Indiquez l'adresse du serveur et le modèle dans Réglages du clavier › Outils d'écriture › Service d'IA.
+Déplacer les boutons
+Faites glisser la virgule, le point, les emoji, le micro et les autres où vous voulez
+Virgule, point, emoji, micro et globe vont partout : près de la barre d'espace, entre les lettres ou dans la barre du dessous. 123, espace et retour bougent dans leur rangée. Activez ou désactivez les boutons dans Touches et bulles.
+Maintenez un bouton et faites-le glisser où vous voulez. Les changements sont utilisés aussitôt.
+Codes des notifications (désactivé tant que vous ne l'activez pas) cherche les codes de connexion sur votre téléphone et garde le dernier en mémoire trois minutes.
+Pavé numérique
+Les champs réservés aux nombres affichent de grandes touches (comme sur iOS). ABC revient aux lettres
+Autoriser l'accès aux notifications
+Activez iOS Keyboard sur l'écran suivant. Si Android indique que le réglage est restreint, ouvrez Paramètres › Applications › iOS Keyboard sur le téléphone, touchez ⋮ et choisissez Autoriser les paramètres restreints, puis réessayez.\n\nLes notifications sont lues uniquement sur votre téléphone, pour trouver un code. Rien n'est enregistré ni envoyé.
+Codes des notifications
+En attente de l'accès aux notifications. Touchez la ligne ci-dessous pour l'autoriser
+Quand un code de connexion arrive, la barre propose de le coller. Android 15 et versions ultérieures cachent certains codes aux apps : quelques-uns peuvent manquer
+Quand un code de connexion arrive dans une notification, la barre propose de le coller
+Accès aux notifications
+Autorisé
+Non autorisé

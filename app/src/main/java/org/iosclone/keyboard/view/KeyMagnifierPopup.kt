@@ -70,6 +70,36 @@ class KeyMagnifierPopup {
         val scale = 0.92f + 0.08f * e
         val alpha = 0.55f + 0.45f * e
 
+        // The shadow is a blur, far too costly to redo for every frame of the ease-in: each
+        // letter's bubble is painted once, and the frames only scale and fade that picture.
+        val pad = 14f * d
+        val x0 = kotlin.math.floor(minOf(left, b.left) - pad); val y0 = kotlin.math.floor(top - pad)
+        val w = kotlin.math.ceil(maxOf(right, b.right) + pad - x0).toInt(); val h = kotlin.math.ceil(b.bottom + pad - y0).toInt()
+        val face = if (org.iosclone.keyboard.emoji.EmojiTextView.isEmoji(key.label))
+            org.iosclone.keyboard.emoji.EmojiTextView.loadedTypeface() ?: Typeface.DEFAULT else Motion.keyTypeface
+        val id = Look(key.label, b.left, b.top, b.right, b.bottom, viewWidth, theme.popupBackground, theme.textPrimary, theme.isDark, face)
+        val picture = pictures.get(id) ?: android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888).also { bmp ->
+            paintBubble(Canvas(bmp).apply { translate(-x0, -y0) }, key, theme, d, left, top, right, shoulder, neck, r, keyR, face)
+            pictures.put(id, bmp)
+        }
+        canvas.save()
+        canvas.scale(scale, scale, b.centerX(), b.bottom)
+        picturePaint.alpha = (255 * alpha).toInt()
+        canvas.drawBitmap(picture, x0, y0, picturePaint)
+        canvas.restore()
+    }
+
+    /** Everything a bubble's picture depends on. */
+    private data class Look(val label: String, val l: Float, val t: Float, val r: Float, val b: Float, val width: Float,
+                            val fill: Int, val text: Int, val dark: Boolean, val face: Typeface)
+    private val picturePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val pictures = object : android.util.LruCache<Look, android.graphics.Bitmap>(PICTURE_BYTES) {
+        override fun sizeOf(key: Look, value: android.graphics.Bitmap) = value.byteCount
+    }
+
+    private fun paintBubble(canvas: Canvas, key: KeyDefinition, theme: ThemeColors, d: Float,
+                            left: Float, top: Float, right: Float, shoulder: Float, neck: Float, r: Float, keyR: Float, face: Typeface) {
+        val b = key.bounds
         bubblePath.reset()
         bubblePath.moveTo(left + r, top)
         bubblePath.lineTo(right - r, top)
@@ -87,40 +117,34 @@ class KeyMagnifierPopup {
         bubblePath.quadTo(left, top, left + r, top)
         bubblePath.close()
 
-        canvas.save()
-        canvas.scale(scale, scale, b.centerX(), b.bottom)
-
         // Soft, even shadow (no hard offset copy of the shape).
-        val shadowA = ((if (theme.isDark) 0.45f else 0.16f) * alpha * 255).toInt()
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            shadowPaint.color = theme.popupBackground
-            shadowPaint.alpha = (255 * alpha).toInt()
-            shadowPaint.setShadowLayer(7f * d, 0f, 1.5f * d, android.graphics.Color.argb(shadowA, 0, 0, 0))
-            canvas.drawPath(bubblePath, shadowPaint)
-        }
+        val shadowA = ((if (theme.isDark) 0.45f else 0.16f) * 255).toInt()
+        shadowPaint.color = theme.popupBackground
+        shadowPaint.alpha = 255
+        shadowPaint.setShadowLayer(7f * d, 0f, 1.5f * d, android.graphics.Color.argb(shadowA, 0, 0, 0))
+        canvas.drawPath(bubblePath, shadowPaint)
         bubblePaint.color = theme.popupBackground
-        bubblePaint.alpha = (255 * alpha).toInt()
+        bubblePaint.alpha = 255
         canvas.drawPath(bubblePath, bubblePaint)
         // Hairline edge so the bubble separates from the keys (mostly visible in dark mode).
         edgePaint.strokeWidth = maxOf(1f, 0.6f * d)
-        edgePaint.color = if (theme.isDark) android.graphics.Color.argb((40 * alpha).toInt(), 255, 255, 255)
-            else android.graphics.Color.argb((22 * alpha).toInt(), 0, 0, 0)
+        edgePaint.color = if (theme.isDark) android.graphics.Color.argb(40, 255, 255, 255)
+            else android.graphics.Color.argb(22, 0, 0, 0)
         canvas.drawPath(bubblePath, edgePaint)
 
         textPaint.color = theme.textPrimary
-        textPaint.alpha = (255 * alpha).toInt()
+        textPaint.alpha = 255
         textPaint.textSize = b.height() * 0.64f
-        textPaint.typeface = if (org.iosclone.keyboard.emoji.EmojiTextView.isEmoji(key.label))
-            org.iosclone.keyboard.emoji.EmojiTextView.loadedTypeface() ?: Typeface.DEFAULT
-            else Motion.keyTypeface
+        textPaint.typeface = face
         val fm = textPaint.fontMetrics
         val cy = (top + shoulder) / 2f + 1f * d
         canvas.drawText(key.label, (left + right) / 2f, cy - (fm.ascent + fm.descent) / 2f, textPaint)
-        canvas.restore()
     }
 
     companion object {
         /** How long the preview takes to appear (short: quick, but no flash). */
         const val APPEAR_MS = 70L
+        /** Room for about a page of letters. */
+        private const val PICTURE_BYTES = 6 * 1024 * 1024
     }
 }

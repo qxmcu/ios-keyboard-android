@@ -43,8 +43,13 @@ class KeyPopupOverlayView(context: Context) : View(context) {
         invalidate()
     }
 
+    /** Tests: the key whose letter bubble is showing, or null. */
+    fun activeKeyForTest(): KeyDefinition? = activeKey
+
     fun hideMagnifier() {
-        if (!isLongPress) {
+        // A long press can't outlive the finger: with no finger down, always clear.
+        if (isLongPress && keyboardView?.isFingerDown() != true) isLongPress = false
+        if (!isLongPress && activeKey != null) {
             activeKey = null
             invalidate()
         }

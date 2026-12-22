@@ -55,41 +55,16 @@ fun DownloadedLanguagesSheet(
     items: List<DownloadedPacks.Item>,
     onDelete: (DownloadedPacks.Item) -> Unit,
     onDone: () -> Unit
-) = CompactDialogText {
+) {
     val dark = isSystemInDarkTheme()
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    val red = if (dark) Color(0xFFFF453A) else Color(0xFFFF3B30)
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val appear by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "downloads")
 
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * appear))
-            .tapOutsideToClose { onDone() }
-    ) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).systemBarsPadding()
-                .padding(12.dp).widthIn(max = 420.dp).fillMaxWidth()
-                .alpha(appear)
-                .clip(RoundedCornerShape(28.dp))
-                .background(glassCard(dark).copy(alpha = if (dark) 0.98f else 0.985f))
-                .border(0.8.dp, glassEdge(dark), RoundedCornerShape(28.dp))
-                .keepTapsInside()
-                .padding(20.dp)
-                .animateContentSize()
-        ) {
-            Text(tr("Downloaded Languages"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = text)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                if (items.isEmpty()) tr("Nothing downloaded yet. English is built in; other languages download when you switch to them.")
-                else tr("{0} on this phone. English is built in and stays.").replace("{0}", DownloadedPacks.size(DownloadedPacks.totalBytes(items))),
-                fontSize = 14.sp, color = sub
-            )
+    GlassSheet("Downloaded Languages", onDone, subtitle = if (items.isEmpty()) tr("Nothing downloaded yet. English is built in; other languages download when you switch to them.")
+        else tr("{0} on this phone. English is built in and stays.").replace("{0}", DownloadedPacks.size(DownloadedPacks.totalBytes(items))), tag = "downloads") {
             if (items.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
                 Column(
-                    Modifier.clip(RoundedCornerShape(18.dp)).background(glassCapsule(dark))
+                    Modifier.glassInset()
                         .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.5f).dp)
                         .verticalScroll(rememberScrollState())
                 ) {
@@ -99,39 +74,33 @@ fun DownloadedLanguagesSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
-                                Modifier.size(34.dp).clip(CircleShape).background(glassEdge(dark).copy(alpha = if (dark) 0.14f else 0.9f)),
+                                Modifier.size(34.dp).glassButtonFace(dark, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(if (item.isEmojiFont) "😀" else badge(item), fontSize = if (item.isEmojiFont) 17.sp else 13.sp,
                                     fontWeight = FontWeight.SemiBold, color = text)
                             }
                             Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
-                                Text(item.language?.shortName ?: tr("iOS Emoji"), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = text, maxLines = 2)
+                                Text(item.language?.shortName ?: tr("iOS Emoji"), fontSize = 17.sp, color = text, maxLines = 2)
                                 Text(
                                     DownloadedPacks.size(item.bytes) + " · " + tr(when {
                                         item.isEmojiFont -> "Emoji font"
                                         item.language?.name == "JAPANESE" || item.language?.name == "CHINESE_PINYIN" -> "Word converter"
                                         else -> "Autocorrect and predictions"
                                     }),
-                                    fontSize = 12.sp, color = sub, maxLines = 2
+                                    fontSize = 13.sp, color = sub, maxLines = 2
                                 )
                             }
-                            Box(
-                                Modifier.clip(RoundedCornerShape(50)).background(red.copy(alpha = if (dark) 0.18f else 0.12f))
-                                    .testTag("delete_" + (item.language?.name ?: "emoji"))
-                                    .clickable { onDelete(item) }
-                                    .padding(horizontal = 14.dp, vertical = 7.dp)
-                            ) { Text(tr("Delete"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = red) }
+                            GlassCapsuleButton("Delete", { onDelete(item) }, Modifier.testTag("delete_" + (item.language?.name ?: "emoji")), tone = GlassTone.RED, compact = true)
                         }
-                        if (i < items.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 60.dp).height(0.5.dp).background(sub.copy(alpha = 0.25f)))
+                        if (i < items.lastIndex) GlassDivider(62.dp)
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                GlassCapsuleButton("Done", onDone, Modifier.fillMaxWidth(), prominent = true)
+                GlassWideButton("Done", onDone, Modifier.fillMaxWidth(), GlassTone.PROMINENT)
             }
-        }
     }
 }
 

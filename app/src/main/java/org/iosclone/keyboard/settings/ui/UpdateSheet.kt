@@ -66,7 +66,6 @@ fun UpdateSheet(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit, o
     val context = LocalContext.current
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    val card = if (dark) Color(0xF22C2C2E) else Color(0xF7F9F9FB)
     val busy = state is UpdateState.Downloading
     val tapOutside = remember { MutableInteractionSource() }
     val icon = remember {
@@ -79,16 +78,17 @@ fun UpdateSheet(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit, o
         is UpdateState.Failed -> state.version
     }
 
+    androidx.activity.compose.BackHandler { if (!busy) onLater() }
     Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f))
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (dark) 0.55f else 0.32f))
             .tapOutsideToClose { if (!busy) onLater() }
     ) {
         Column(
             Modifier.align(Alignment.BottomCenter).systemBarsPadding()
                 .padding(horizontal = 12.dp, vertical = 12.dp).widthIn(max = 400.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp)).background(card)
+                .glassPanel(dark, RoundedCornerShape(36.dp))
                 .keepTapsInside()
-                .padding(18.dp)
+                .padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) Image(icon, null, Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)))
@@ -134,11 +134,11 @@ fun UpdateSheet(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit, o
 
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!busy) GlassCapsuleButton("Later", onLater, Modifier.weight(1f))
+                if (!busy) GlassWideButton("Later", onLater, Modifier.weight(1f))
                 when (state) {
-                    is UpdateState.Available -> GlassCapsuleButton("Update", onUpdate, Modifier.weight(1f), prominent = true)
-                    is UpdateState.NeedsPermission -> GlassCapsuleButton("Allow", onOpenPermission, Modifier.weight(1f), prominent = true)
-                    is UpdateState.Failed -> GlassCapsuleButton("Try Again", onUpdate, Modifier.weight(1f), prominent = true)
+                    is UpdateState.Available -> GlassWideButton("Update", onUpdate, Modifier.weight(1f), GlassTone.PROMINENT)
+                    is UpdateState.NeedsPermission -> GlassWideButton("Allow", onOpenPermission, Modifier.weight(1f), GlassTone.PROMINENT)
+                    is UpdateState.Failed -> GlassWideButton("Try Again", onUpdate, Modifier.weight(1f), GlassTone.PROMINENT)
                     else -> Unit
                 }
             }

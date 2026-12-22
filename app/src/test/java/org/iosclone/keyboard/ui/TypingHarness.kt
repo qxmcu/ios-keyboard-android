@@ -22,13 +22,13 @@ import java.time.Duration
  * The real keyboard service bound to a real text field: types by tapping key centres
  * (so touch positions reach autocorrect like on a phone) and reads the field back.
  */
-class TypingHarness(inputType: Int = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES, configure: KeyboardPreferences.() -> Unit = {}) {
+class TypingHarness(inputType: Int = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES, imeOptions: Int = EditorInfo.IME_ACTION_NONE, configure: KeyboardPreferences.() -> Unit = {}) {
     val service: IOSInputMethodService = Robolectric.setupService(IOSInputMethodService::class.java)
     val prefs = KeyboardPreferences(service).apply(configure)
     val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     val field = EditText(activity)
     val root: View = service.onCreateInputView()
-    val info = EditorInfo().apply { this.inputType = inputType; imeOptions = EditorInfo.IME_ACTION_NONE }
+    val info = EditorInfo().apply { this.inputType = inputType; this.imeOptions = imeOptions }
     val ic: InputConnection
 
     private var lastSel = 0 to 0
@@ -61,12 +61,18 @@ class TypingHarness(inputType: Int = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TY
     }
 
     init {
+        // FileProvider keeps the first test's folders in a static cache; each test has new ones.
+        try {
+            androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+                .let { f -> (f.get(null) as java.util.HashMap<*, *>).let { synchronized(it) { it.clear() } } }
+        } catch (_: Exception) {}
         activity.setContentView(LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         })
         field.inputType = inputType
+        if (imeOptions != EditorInfo.IME_ACTION_NONE) field.imeOptions = imeOptions   // else the field's own default
         field.requestFocus()
         // Key events (Enter, arrows) reach the field like on a phone (the system dispatches them).
         ic = object : android.view.inputmethod.InputConnectionWrapper(field.onCreateInputConnection(info)!!, true) {

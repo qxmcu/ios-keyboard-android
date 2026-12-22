@@ -1,0 +1,1727 @@
+<s>	ma:1584 kas:750 ta:631 see:487 sa:249 mul:225 me:219 nad:161 mu:138 kui:135
+aasta	esimene:1000 kolmas:1000 eest:500 sügisel:500 viimane:500 vana:500 vanad:500 teine:500 neljas:500 viies:500
+aastal	su:2000 on:2000 välismaal:2000 üle:2000
+aastat	tagasi:3125 vanem:1875 vana:1875 välismaal:1250 hiljem:625 inglise:625
+abi	eest:6667 vaja:3333
+abielus	ja:10000
+abikaasa	suri:5000 on:3333 surma:1667
+aeg	rohkem:1429 tihedamini:1429 tunnistada:1429 rääkida:1429 ootama:1429 raha:1429 jooksmiseks:1429
+aega	ei:1538 ütlema:769 puhkuseks:769 olnud:769 kas:769 reisimisele:769 tagasi:769 ujuda:769 ja:769 jaama:769
+aga	ma:1707 ei:732 see:732 ta:732 mitte:732 miks:488 ometigi:244 alla:244 need:244 on:244
+ah	oh:5000 nii:5000
+aias	on:6000 lilli:2000 õitseb:2000
+aidake	mind:10000
+ainsad	kombitsatega:5000 inimesed:5000
+ainult	üks:667 korra:667 rohelist:667 ühe:333 liiv:333 südamega:333 laenasin:333 tegin:333 inimene:333 teada:333
+ainus	asi:5000 vaba:5000
+aita	mind:8000 mul:2000
+aitab	meid:3333 küll:3333 pimedal:3333
+aitan	sind:6000 teda:2000
+aitas	oma:3333 mind:3333
+aitäh	abi:1250 eilse:1250 toidu:1250 kutse:1250 ema:1250 sulle:1250 šokolaadi:1250 öelda:1250
+aja	jooksul:5000 kõige:5000
+ajab	vannitoas:5000 närvi:5000
+ajaks	vangi:5000 kohale:5000
+ajal	et:2500 olin:2500 sõdur:2500 kui:2500
+ajutiselt	kättesaamatu:5000 ei:5000
+akna	kinni:5000 lahti:5000
+aknaid	lahti:5000 avage:5000
+alasti	puhkes:5000 nägi:5000
+alates	juunist:3333 klassist:3333 eelmisest:3333
+alati	kui:952 nii:952 esimesel:952 patt:476 aega:476 mu:476 ilusad:476 vastab:476 olnud:476 kooli:476
+alguses	ma:3333 segadusse:3333 ei:3333
+all	näib:2500 on:2500 laulmas:2500 käinud:2500
+alla	kümne:5000 ja:5000
+alles	kolme:5000 eile:5000
+alt	veaks:3333 välja:3333 kasti:3333
+ameerika	ühendriikides:5000 ühendriigid:2500 kirjanik:1250 mägedel:1250
+ameerikas	olnud:5000 räägitakse:5000
+ametlikku	keelt:10000
+andesta	seda:5000 meile:5000
+andis	talle:2222 mõista:2222 mulle:1111 lahkumisavalduse:1111 oma:1111 endast:1111
+andsin	ma:3333 sulle:3333
+anna	mulle:3333 talle:1333 kunagi:667 meile:667 mu:667 minna:667 see:667 raport:667 andeks:667 mille:667
+annad	mulle:10000
+annan	sulle:6667 selle:1667
+antud	mõistus:5000 lubaduste:5000
+armas	tüdruk:4000 hääl:2000 pruut:2000 kui:2000
+armasta	mind:5000 sind:5000
+armastab	muusikat:2500 armastust:2500
+armastad	mind:5000 oma:2500 siis:2500
+armastan	sind:2222 seda:741 kõiki:370 neid:370 ei:370 prantsuse:370 aidata:370 maasikaid:370 su:370 teda:370
+armastavad	teineteist:3333 juustu:3333
+armastus	armastab:3333 ei:3333 on:3333
+arst	on:2857 tegi:1429 kasutas:1429 tuli:1429 käskis:1429 andis:1429
+aru	miks:2000 mida:2000 et:2000 andma:1000 saanud:1000 mis:1000 saan:1000
+arva	et:6667 ka:3333
+arvad	et:8750 kui:1250
+arvan	et:10000
+arvanud	et:10000
+arvasin	et:8333 ta:1667
+arvatavasti	ma:3333 vihma:3333 on:3333
+arvates	on:5000 et:2500 hästi:2500
+arvavad	et:10000
+arvuti	välja:3333 hakkas:3333 sisse:3333
+arvutit	kinni:5000 kasutada:5000
+asemel	teeksin:3333 ma:3333 ei:3333
+asi	on:3333 ei:2222 mida:1111 mis:1111 pole:1111 läheb:1111
+asja	juurde:1667 korraga:1667 ainult:1667 ühel:1667 teeb:1667 peale:1667
+asjad	juhtuma:2000 tagurpidi:2000 ei:2000 mida:2000 muutumas:2000
+asjade	eest:5000 pärast:5000
+asju	rääkida:1667 valvata:1667 lihtsalt:1667 puudu:1667 kogu:1667 korda:1667
+astu	kõrvale:5000 ettevaatlikult:5000
+asub	ookeani:588 hakata:588 lähim:588 lääne-euroopas:588 eestis:588 poola:588 kreekas:588 meetri:588 meie:588 ida-euroopas:588
+austab	sinu:3333 sind:3333 teid:3333
+austan	sind:5000 endiselt:5000
+austavad	teda:10000
+auto	on:2222 võtmed:1111 mis:556 ära:556 parkisin:556 juurde:556 tehtud:556 varastati:556 ei:556 veel:556
+autot	vaja:2500 juhtida:2500 osta:2500 kasutada:2500
+avasin	aeglaselt:5000 ühe:5000
+banaanid	on:5000 läksid:5000
+beebi	oli:5000 naeratas:5000
+berberi	keelt:6667 keel:3333
+bill	käib:5000 tõi:5000
+bostonis	sajab:5000 tal:5000
+bostonisse	kolisite:1429 rongiga:1429 tagasi:1429 et:1429 tulla:1429 sest:1429 tuleksid:1429
+bostonist	palju:6667 siia:3333
+briti	passi:5000 ettepanekust:5000
+buss	väljub:3333 peatus:1667 sõitis:1667 hilines:1667 läheb:1667
+bussid	käivad:10000
+dollarit	võlgu:6667 inimese:3333
+duši	all:10000
+eales	näinud:3333 maal:3333 karda:3333
+edasi	on:5000 minna:5000
+eelistan	kokakoolat:2500 inglise:2500 õnneliku:2500 teed:2500
+eelmisel	kuul:3333 nädalal:2222 suvel:1111 aastal:1111 reedel:1111
+ees	seisavad:2500 kunagi:1250 ootab:1250 on:1250 oli:1250 käed:1250 vanaema:1250
+eest	kiita:1000 mida:1000 tšekiga:1000 tänama:1000 ja:1000 see:1000 ma:1000 vanglasse:1000 ära:1000 kaitsta:1000
+eesti	keelt:5263 mees:526 rahvaarv:526 elanikkonna:526 pealinn:526 soome:526 keeles:526 pikim:526 vaid:526 keel:526
+ega	sa:2500 suitseta:2500 kuulus:1250 karusid:1250 ei:1250
+ehitan	uut:10000
+ehitas	uue:3333 liivale:3333 maja:3333
+ehk	tuleb:3333 oligi:3333 näeme:3333
+ei	ole:2116 saa:730 tea:671 räägi:432 taha:387 meeldi:358 olnud:253 pea:224 usu:164 teadnud:149
+eile	õhtul:1471 öösel:1176 sadas:588 otsinud:294 koera:294 oli:294 kell:294 rohelise:294 aga:294 kinos:294
+ela	jaapanis:2500 enam:2500
+elab	viis:909 väikeses:455 ranna:455 metroo:455 ja:455 ilma:455 teisel:455 linnas:455 ameerika:455 kreekas:455
+elad	ma:2500
+elada	üksi:2000 ilma:2000
+elagu	kuningas:6667
+elame	rahus:909 samas:909 suure:909 korteris:909 saksamaal:909 venemaal:909 maal:909
+elan	jaapanis:455 elu:455 linnas:455 koos:455 liiga:455 ma:455 siin:455 kümnendal:455 vanas:455
+elas	kuningas:3333 mitu:3333 kolm:3333
+elasid	kolm:5000 koos:5000
+elasin	kümme:3333 aastaid:3333
+elav	keel:5000 kala:5000
+elavad	teisel:909 kõrbetes:909 inimesed:909 linnast:909 vees:909 kooli:909
+ellu	jääks:5000 jääda:5000
+elu	on:3333 pole:1333 küünal:1333 lilled:667 tõsiasi:667 koosneb:667 olnud:667 parim:667
+elukohas	on:10000
+ema	on:3256 ei:465 teeb:465 nuttis:465 oli:465 ostis:465 täpne:233 jäi:233 moodi:233 armastab:233
+emakeel	on:8571 ei:1429
+emale	sõnumi:5000 kirja:5000
+enam	kunagi:2500 ruumi:500 kirjutada:500 elada:500 väga:500 vaja:500 teha:500 seesama:500 ei:500 töötada:500
+end	halvasti:1538 sellega:769 siin:769 kuuldavaks:769 ära:769 ukse:769 puu:769 vuntsidega:769 peagi:769 õnnelikuks:769
+enda	koera:1667 jalgratas:833 oma:833 profiilile:833 keeles:833 hambaid:833 koeraga:833 perest:833 kaamera:833 perega:833
+endale	korralikke:3333 sõrme:3333 käeraudu:3333
+endast	parima:5000 parim:2500 pilti:2500
+endiselt	suletud:3333 olemas:3333
+ennast	kokku:2000 kodus:2000 päikese:1000 süüdi:1000 täna:1000 täis:1000 ohus:1000 tapavad:1000
+enne	kui:2222 öelnud:1111 suren:1111 hommikusööki:1111 sind:1111 abiellumist:1111 kas:1111 seitset:1111
+erilist	mida:5000 valmistama:5000
+eriti	maasikaid:1667 oluline:1667 rõhutada:1667 hõivatud:1667 tihti:1667 pruun:1667
+esimene	abikaasa:2500 kuu:1667 vaid:833 töökoht:833 inimene:833 mees:833 kord:833 reis:833 lennuk:833
+esimese	silmapilgul:3333 vahetuse:3333
+esimesel	silmapilgul:4000 korrusel:2000
+esitatud	lugu:5000 kokkuvõte:5000
+et	sa:1481 ma:1440 see:658 ta:617 nad:329 mul:288 me:288 on:247 te:247 sul:206
+ette	et:2857 tänavale:2857 tänada:1429 võtta:1429 planeerida:1429
+ettepanek	ei:5000 ma:5000
+ettepaneku	poolt:10000
+ettevaatlik	olla:5000 järgmisel:5000
+euroopa	liidu:4000 kõrgeim:2000 osas:2000 liidul:2000
+film	on:2500 ei:2500 oli:2500 algab:2500
+filmi	edasi:5000 süžee:5000
+filmist	kõige:3333 sa:3333 te:3333
+golfi	kaks:5000 aga:5000
+grammatika	on:10000
+grupp	püüdis:10000
+haavad	paranevad:10000
+haiget	teha:5000 tegi:5000
+hakkab	sadama:3333 hakkavad:3333 juhtuma:3333
+hakkad	liikuma:5000
+hakkama	täiesti:5000 saan:5000
+hakkas	kohe:2500 kaduma:2500 soojenema:2500
+halb	inimene:4000 tervis:2000 nägemine:2000 päev:2000
+halba	teinud:2500 heata:2500 õnne:2500 hakkab:2500
+hambaid	kaks:5000 pesed:5000
+hammas	hamba:5000 on:5000
+hammast	on:5000 karul:5000
+harva	kirikus:5000 kui:5000
+hea	meel:1522 inimene:652 isa:652 et:435 arst:435 naine:217 tunne:217 riik:217 laulja:217 kaamera:217
+head	aega:2000 ööd:2000 sõnaraamatut:1000 uut:1000 emadepäeva:500 tööd:500 nädalalõppu:500 filmi:500 prantsuse:500 päeva:500
+heaks	teha:2500 kiita:2500 kunstnikuks:2500
+hei	kus:3333 ära:1667 anna:1667 teie:1667 sina:1667
+helista	mulle:10000
+helistab	mulle:5000 siis:5000
+helistama	igal:5000
+helistan	talle:2500 sulle:1250 neile:1250 homme:1250
+helistasid	olime:5000 mulle:5000
+helistasin	talle:5000 politseisse:5000
+hetke	pärast:5000 puhata:5000
+hetkel	pole:2500 raha:2500 tundusid:2500 kiire:2500
+hiina	keelt:5000 kohta:1250 on:1250 ja:1250 pakkus:1250
+hiired	kinni:5000 armastavad:5000
+hilines	pidime:5000 kooli:5000
+hiljem	teha:2000 ta:2000 saab:2000 kui:2000 oli:2000
+hirm	surma:5000 pimeduse:5000
+hobisid	jalgpall:5000 peale:5000
+hobune	on:5714 polegi:1429 võib:1429 hüppas:1429
+hobused	on:6667 jooksevad:3333
+hoia	see:5000 sind:2500 minust:2500
+hoiab	mind:5000 oma:5000
+homme	on:1923 varakult:1538 ma:769 teeme:385 korra:385 päeval:385 tagasi:385 näeme:385 sajab:385 vaatama:385
+hommikul	jalutamas:5000 äratas:5000
+hommikust	mike:3333 unimüts:3333 unimütsid:3333
+hommikusööki	duši:5000 pidžaamas:5000
+hoolimata	mu:5000 kasvatasid:5000
+hoone	ees:6667 rajatakse:3333
+hoopis	teine:5000 ilma:5000
+hullem	kui:5000 seda:5000
+huvitatud	oled:5000 olid:5000
+huvitav	uudis:1111 pakkumine:1111 küsimus:1111 kuhu:1111 kas:1111 kui:1111 keel:1111 mis:1111 ettepanek:1111
+häid	külgi:2500 jõule:2500 unenägusid:2500
+härra	see:1667
+hästi	lugeda:1818 kõige:909 eks:909 ujuda:909 huvitavat:909 ja:909 vene:909 hakkama:909 piparkooke:909 jaapani:909
+hääl	käis:5000 on:5000
+hülgas	oma:10000
+hüppas	rongi:5000 üle:5000
+iga	päev:4583 kümne:833 päevaga:417 akord:417 harmoonia:417 viieteistkümne:417 hääl:417 küürakas:417 poiss:417 keel:417
+igal	hommikul:3333 õhtul:2500 linnul:1667 sammul:833 riigil:833 aastal:833
+iganes	valmis:5000 ma:5000
+igatsen	seda:3333 oma:3333 väga:3333
+igav	soovitan:5000 hakkab:5000
+igaüks	meist:3333 tahab:3333 oskab:3333
+ikka	veel:5789 alati:526 siin:526 mures:526 vabaduses:526 kuuled:526 süütu:526 töötab:526 ja:526
+ilm	kestab:3333 on:3333 oli:3333
+ilma	veeta:1364 minuta:1364 mingit:455 naisteta:455 rumalusteta:455 probleemideta:455 õhuta:455 hea:455 kuuta:455 prillideta:455
+ilmselgelt	õigus:3333 sa:3333 prioriteet:3333
+ilmselt	läheb:5000 üllatunud:5000
+ilus	ilm:1905 kleit:952 tüdruk:952 naine:952 lill:952 linn:476 kodu:476 olemisel:476 maa:476 naeratus:476
+ilusad	kuid:3333 naised:3333 lilled:3333
+imelik	tuju:5000 lause:5000
+inglise	keelt:6154 keele:1026 keeles:1026 keel:769 sõnastik:256 on:256
+inimene	kes:2500 on:2500 peab:1250 et:1250 keda:1250 soovib:1250
+inimesed	on:2353 arvavad:1176 sünnivad:588 ütlevad:588 kel:588 ei:588 tulevad:588 hüppasid:588 saavad:588 surevad:588
+inimesele	hundi:3333 hunt:3333 kes:3333
+inimesi	sundida:3333 ei:3333 kes:3333
+inimest	enam:5000 räägib:5000
+inimeste	nimed:2000 aitamist:2000 päev:2000 arvamustega:2000 vastu:2000
+inimestele	pole:3333 kellel:3333 meeldib:3333
+isa	on:3333 töötab:444 ostis:444 ajab:222 sõidab:222 tuli:222 vaba:222 elab:222 jalutab:222 tuba:222
+isal	on:5000 läheb:5000
+isale	torti:5000 kõik:5000
+ise	hakkama:5000 ei:5000
+isegi	ei:2500 öelda:1667 veel:1667 autot:833 aega:833 mu:833 su:833 seda:833
+istub	pingil:5000 tooli:5000
+istus	voodil:5000 katusel:5000
+ja	ma:395 koer:263 ei:197 mul:197 mina:197 õde:132 seetõttu:132 nüüd:132 arvab:132 mis:132
+jaama	kõrval:3333 jõudmine:3333 lähedal:3333
+jaanuaris	eksami:5000 lumi:5000
+jaapani	keelt:4286 keel:1429 toitu:1429
+jaapanis	sõltub:2000 olnud:2000 tavalised:2000 elatist:2000 on:2000
+jah	see:2000 palun:1000 arvatavasti:1000 uurima:1000 talle:1000 õhk:1000 kaks:1000 ja:1000 miks:1000
+jahimees	tulistas:3333 tappis:3333 naine:3333
+jalg	on:5000 paraneb:5000
+jalgratas	meeldis:3333 seal:3333 kuulub:3333
+jaoks	on:1111 liiga:1111 oled:1111 raske:1111 üles:1111 sa:1111 pole:1111 kõik:1111 õige:1111
+joo	ega:2500 kunagi:2500 minuga:1250 teed:1250 piima:1250 oma:1250
+joob	piima:5000 vett:2500 õlut:2500
+jooksin	bussipeatusesse:5000 oma:5000
+joome	teed:3333 endi:3333
+joon	selle:1429 teed:1429 ainult:1429 kohvi:714 tee:714 köögis:714 alkoholi:714 piima:714 õlut:714 veini:714
+ju	seda:2500 abielus:2500 kenasti:2500 lihtne:2500
+juba	on:1667 varisevad:417 kollaseks:417 söönud:417 valmis:417 pime:417 läinud:417 korda:417 alustasime:417 surnud:417
+juhtus	kolm:3333 kui:1667 kaks:1667 novembris:1667 ootamatult:1667
+jumal	on:6667 tänatud:3333
+just	rahvastiku:526 kerge:526 siis:526 tüüpilise:526 palju:526 juhtus:526 seda:526 mina:526 lõpetasin:526 nimelt:526
+jutt	siirdus:5000 on:5000
+juua	on:6667 tahad:3333
+juuksuris	kolm:5000 korra:5000
+juurde	minema:3333 jääda:3333 ta:3333
+juures	meeldib:5000 on:5000
+juust	on:7500 või:2500
+jäi	mulle:1429 tõesti:1429 mõtlema:1429 vastuseta:1429 oli:1429 üks:1429
+jälle	sõbrad:3333 surnud:3333 vormis:3333
+järgi	mõtlen:3333 on:3333 teie:3333
+järgmine	kord:5714 giidiga:1429 küla:1429 neljapäev:1429
+järgmisel	kuul:4286 aastal:2857 laupäeval:1429 korral:1429
+järgne	oma:5000 mulle:5000
+järve	vesi:3333 sügavaim:3333 äärde:3333
+järves	elab:10000
+jäta	neid:2500 see:2500 endale:2500 mind:2500
+jätsin	sõbrannad:5000 selle:2500
+jättis	lapsed:6667 kohtumisele:3333
+jää	koju:2500 minuga:2500 meil:2500 praegu:2500
+jääb	siia:3333 vasakule:3333 täna:3333
+jääd	hiljaks:3333 alati:3333
+jääge	oma:5000 koju:5000
+jääksid	siia:5000 korraks:5000
+jääme	siia:3333 täna:3333 ellu:3333
+jään	õhtuni:1667 homseni:1667 sinuga:1667 koju:1667
+jäänud	väga:10000
+jõe	äärde:3333 vesi:3333 laius:3333
+jõgi	voolab:3333 hiiglasuure:1667 üle:1667 on:1667 mis:1667
+jõi	peol:5000 vett:5000
+jõin	piima:2500 klaasi:2500 seda:2500 nii:2500
+jõudsid	midagi:3333 oma:3333 õigeks:3333
+jõudsin	alles:2500 vaevu:2500 hotelli:2500 just:2500
+ka	seda:833 selle:833 läbi:417 kuulnud:417 teadmisi:417 olevat:417 et:417 putukaid:417 midagi:417 armastad:417
+kaamera	seal:3333 välja:3333 selles:3333
+kaardil	piisavalt:10000
+kaasa	võtta:5000 vaesust:1667 inimestele:1667 tulla:1667
+kahe	aasta:2500 päeva:2500 silma:2500 vahel:2500
+kaheksa	aastat:4000 üheksa:2000 tundi:2000 aastane:2000
+kahekümne	kraadi:3333 kolme:3333 kaheksast:3333
+kahju	selle:5000 kas:5000
+kahjuks	ei:3333 ma:3333 pole:3333
+kahte	asja:6667 keelt:3333
+kahvel	on:7500 kukkus:2500
+kaitseme	sind:5000 teid:5000
+kaks	aastat:526 last:526 venda:526 tütart:526 kolm:263 päeva:263 kõrva:263 kassi:263 poega:263 kaamerat:263
+kakskümmend	dollarit:5000 korda:5000
+kala	ei:3077 vaid:1538 püüda:769 on:769 ja:769 müüakse:769 otsib:769 elab:769 ujub:769
+kallim	linn:5000 suudle:5000
+kallis	kui:5000 ma:5000
+kana	pole:5000 või:5000
+kandis	kulunud:3333 suurt:3333 prille:3333
+kannab	punast:3333 prille:3333 nime:3333
+kaotanud	olid:5000 oma:5000
+kaotas	oma:6667 kõik:3333
+kaotasin	oma:10000
+karda	midagi:3333 hilineda:1111 oma:1111 külma:1111 rääkida:1111 su:1111 teie:1111
+kardab	oma:2500 et:2500 kõrgust:2500 lifte:2500
+kardan	maavärinaid:1250 kõrgust:1250 et:1250 üksi:1250 surma:1250 karusid:1250 ka:1250 pimedust:1250
+kardina	taga:5000 tagant:5000
+karp	oli:6667 on:3333
+karpi	avada:5000 lahti:5000
+karu	sööb:1429 magab:1429 on:1429 oskab:1429 elasid:1429 hammustab:1429
+karud	magavad:5000 toredad:5000
+kas	sa:3872 ma:851 see:702 sul:617 te:447 ta:298 sulle:234 teil:170 keegi:149 nad:128
+kass	on:3043 ja:870 magab:870 püüdis:870 joob:870 loeb:435 kes:435 mis:435 tuli:435 tahab:435
+kassid	näevad:2500 on:2500 toovad:2500 valitsevad:2500
+kasti	välja:5000 võti:5000
+kasutab	alati:2500 oma:2500 tema:2500
+kasutage	uuesti:3333 allkorruse:3333 oma:3333
+kasutan	kahvlit:5000 seda:5000
+kasutatakse	riiete:3333 kroonilise:3333
+kasutavad	sind:5000 teid:5000
+kasvas	vähehaaval:5000 üles:5000
+kaua	ma:1333 oled:1333 võtab:1333 see:1333 te:667 ootama:667 olete:667 karu:667 oodata:667 operatsioon:667
+kauem	magada:3333 mitte:3333 kui:3333
+kaugel	on:7500 tõest:2500
+kaunis	vaade:5000 välja:5000
+kavatse	seda:10000
+keda	sa:2500 ma:1250 huvitab:1250 see:1250 tapsite:1250 sina:1250 me:1250
+kedagi	teist:3333 kes:1667 ei:1667 solvata:1667
+keegi	ei:3864 teine:2273 on:682 peab:227 su:227 tundis:227 igatses:227 nägi:227 kavatseb:227 sinuga:227
+keel	on:8182 see:455 ei:455 vaid:455
+keelde	tõlkida:5000 tõlgitud:2500 on:2500
+keele	õpetaja:3333 õppimine:1333 kohta:667 selgeks:667 tund:667 õpetajaks:667 õpetajat:667 tähestik:667 grammatikat:667 et:667
+keeles	on:2857 mida:1429 puudutab:1429 kirja:1429 toitu:1429
+keelest	aru:7500 ei:2500
+keeli	õppida:2000 sa:2000 ameerikas:2000
+keelt	õppida:1852 väga:1111 õppima:1111 iga:1111 piisavalt:370 aga:370 ameerika:370 õppis:370 õppinud:370 õpetada:370
+keha	valutab:5000 linnu:5000
+kel	on:10000
+keldris	on:3333 sügavkülmik:3333 töökoda:3333
+kell	on:7419 kuus:645 kümme:323 kaheksa:323 sa:323 üheksa:323 õhtusööki:323 viis:323
+kelle	ratas:1000 isa:1000 sõber:1000 mees:1000 vihmavari:1000 tüdruksõbrast:1000 jaoks:1000 kord:1000 ta:1000 raamat:1000
+kellega	koos:5000 ma:5000
+kellel	on:5000 pole:5000
+kellelegi	ja:2500 rääkinud:2500 räägi:2500 meist:2500
+kena	tüdruk:4000 naine:2000 väljanägemisega:2000 naeratus:2000
+kerge	olevat:5000 kaotada:5000
+kergesti	tugevate:5000 tühiste:5000
+kes	on:1383 see:1064 seda:426 sa:319 selle:319 ma:319 mulle:213 surma:213 te:213 need:213
+kestis	üle:5000 kaks:5000
+kevad	rohkem:5000 tuleb:5000
+kiire	õppija:3333 ma:3333 olnud:3333
+kiiremini	kui:3333 koju:3333 minna:3333
+kiiresti	sõita:2500 kui:2500 oma:2500 lõpetama:2500
+kiirusta	mul:5000 muidu:5000
+kindel	et:7500 mida:1250 olla:1250
+kindlasti	poissmees:2000 huvitav:2000 üllatus:2000 miks:2000
+kingad	jalast:3750 jalga:3750 ei:1250 on:1250
+kinni	panna:6667 ja:3333
+kiri	see:3333 peab:3333 on:3333
+kirja	eest:5000 kirjutada:2500 lugema:2500
+kirjutab	kirja:1667 mulle:1667 kirju:1667 raamatut:1667 ilusaid:1667
+kirjutada	ei:5000 mida:5000
+kirjutan	raamatut:3333 kirja:3333 emale:3333
+kirjutas	hiina:2500 kirja:2500 hiinast:2500 ühe:2500
+kirjutasin	talle:5000
+kirjutatud	inglise:5000
+kirjutuslaua	peal:6667 alt:3333
+klaas	on:3333 piima:3333 tühi:3333
+klaasi	piima:3333 veini:3333 vett:3333
+klassis	jah:5000 pole:5000
+kleit	on:5000 seljas:2500 maksab:2500
+kodu	on:10000
+kodus	prantsuse:3333 ja:3333 eks:3333
+kodust	ära:6667 paki:3333
+koer	on:2927 sööb:732 magab:732 haugub:488 hammustab:488 haukus:488 kohtub:244 vastab:244 kass:244 kus:244
+koera	ta:3333 nina:3333
+koerad	hauguvad:7500 on:2500
+koeral	on:5000 vabalt:5000
+kogu	öö:1111 maal:1111 maailm:1111 aeg:1111 vastutus:556 maa:556 abi:556 loo:556 vaadata:556 päeva:556
+kohale	jõudnud:6667 ilmusid:3333
+kohe	ära:4000 kergem:2000 rääkida:2000 tegema:2000
+koht	on:5000 vahele:2500 ujumiseks:2500
+kohta	aru:1111 oma:1111 raamatu:1111 maailmas:1111 ma:1111 vist:1111 teooria:1111 selliseid:1111 võiks:1111
+kohtasin	tütarlast:5000 su:5000
+kohtuda	sa:5000 ma:5000
+kohtume	tunni:3333 kurdab:3333 homme:3333
+kohtun	temaga:10000
+kohutav	autojuht:5000 peavalu:5000
+kohvi	kohvikus:2000 ära:2000 ilma:2000 kui:2000
+koju	minna:3333 minema:2000 tuled:667 umbes:667 vanni:667 nüüd:667 läks:667 kell:667 jättis:667
+kolis	saksamaale:5000
+kolm	aastat:1923 korda:1538 last:769 neli:385 tütart:385 nõbu:385 venda:385 koera:385 kaamerat:385 kassi:385
+kolmas	kuu:5000 nädal:2500 oktoober:2500
+kolme	aastane:3333 kuu:3333 päeva:3333
+kolmkümmend	üheksa:10000
+kolmsada	dollarit:6667 tuhat:3333
+kontorit	koristati:5000 koristatakse:5000
+kontrolli	kas:5000 all:5000
+kool	on:6000 asub:4000
+kooli	minna:2500 kell:1250 mängime:1250 ära:1250 ees:1250 õpilased:1250 lähedal:1250
+koolis	käima:1111 käisid:1111 sa:1111 oli:1111 alates:1111 läheb:1111 õppisid:1111 õppisite:1111 prantsuse:1111
+koos	elada:1200 minuga:1200 oma:800 kuni:400 minema:400 olnud:400 sa:400 töötada:400 ära:400 oli:400
+koosneb	paljudest:3333 kahekümne:3333
+kord	nädalas:3077 kui:1538 koidab:769 tuleb:769 heaks:769 veel:769 sa:769 olen:769 on:769
+korda	kuus:2000 päevas:2000 ajada:2000 kõlab:1000 sa:1000 aetud:1000 suurem:1000
+korea	toitu:5000 keelt:5000
+korra	nädalas:3333 veel:1667 olnud:1667 kuus:1667 minna:1667
+korraks	vait:10000
+korras	lennukitest:5000
+kreeka	keelt:3333 pealinn:3333
+kuhu	sa:2222 see:1667 ma:1111 ta:1111 nad:1111 te:1111 kõik:556 me:556
+kui	sa:938 ma:677 palju:625 vana:521 kaua:521 ta:312 me:208 tihti:208 sina:156 kaugel:156
+kuid	mu:2222 tegu:1111 eriti:1111 ilusad:1111 tema:1111 elab:1111 palki:1111 see:1111
+kuidagi	hädas:5000 kahetsusväärne:5000
+kuidas	see:1724 sa:1379 sul:690 te:690 ma:517 su:517 teil:345 prantsuse:345 teie:345 seda:345
+kuigi	mulle:2500 head:1250 sadas:1250 mu:1250 arst:1250 nad:1250 see:1250
+kukkus	jõkke:2000 voodist:2000 hobuse:2000 puu:2000 laualt:2000
+kukkusin	eksamil:3333 trepist:3333
+kulutasin	oma:5000 ainult:5000
+kuna	sa:4286 ta:1429 buss:1429 te:1429 mind:1429
+kunagi	maratonil:606 mõnda:606 helista:303 siis:303 teada:303 alla:303 seda:303 kõnet:303 lihtne:303 kerge:303
+kuni	järgmise:3333 ta:3333 pühapäevani:3333
+kuningas	on:5000 ehitas:5000
+kus	on:2530 sa:1446 mu:843 su:602 asub:361 te:361 ta:361 see:361 nad:241 ma:241
+kuskil	saksofoni:3333 ööbida:3333 peab:3333
+kust	sa:4000 te:2000 tulevad:1000 toomas:1000 ta:1000 tuleb:1000
+kustub	varsti:10000
+kutsunud	mind:10000
+kutsus	mind:5000 üles:5000
+kutsutakse	leseks:5000
+kutsutud	palju:5000 siis:5000
+kuu	on:7000 aega:500 särab:500 pärast:500 tuli:500 pole:500 peal:500
+kuul	ma:2000 eesti:2000 ei:2000 sadas:2000
+kuula	hoolikalt:5000 hoolega:5000
+kuulaksid	ühte:3333 rohkem:3333 siis:3333
+kuule	keegi:3333 midagi:3333 ära:3333
+kuulen	kuskil:5000 muusikat:5000
+kuulnud	midagi:5000 sind:2500 ei:2500
+kuulsin	et:5000 kõike:2500
+kuulub	mulle:5000 meie:5000
+kuulus	lauljanna:5000 laulja:5000
+kuulutasid	välja:5000 iseseisvuse:5000
+kuum	päev:3333 supp:3333 on:3333
+kuus	seitse:3333 poega:3333 töötajat:3333
+käed	on:5000 ära:2500 pesema:2500
+käes	paistab:2500 kaua:2500 sätendav:2500
+käest	küsi:6667 ning:3333
+käib	sageli:1667 igal:1667 juuksuris:1667 harva:1667 ümber:1667
+käin	ujumas:2000 sageli:2000 pühapäeviti:2000 juuksuris:2000 tihti:2000
+käinud	kolm:3333 kogu:3333
+käis	mulle:5000 neil:5000
+käisin	eile:3333 enne:3333 täna:3333
+käitumine	ei:6667 kurvastab:3333
+käsi	on:6667 liigutada:3333
+kätte	saanud:3333 võtta:3333 ei:3333
+kõht	väga:5000 tühi:5000
+kõige	tähtsam:1176 rohkem:1176 kohta:588 pikemad:588 lühemad:588 kummalisem:588 väiksem:588 olulisem:588 vanem:588 osas:588
+kõigest	mänguasi:2500 kuulujutt:2500 mida:2500 saavad:2500
+kõigi	maade:3333 elu:3333 aegade:3333
+kõigil	läheb:5000 oli:5000
+kõigist	lilledest:5000 selle:5000
+kõik	on:879 mida:549 inimesed:330 mis:330 oma:220 ära:220 koos:220 loomad:220 see:220 oli:220
+kõike	mustades:5000 kuulnud:5000
+kõiki	raamatuid:5000 marju:5000
+kõlab	nagu:6667
+kõndige	aeglaselt:5000 liiga:5000
+kõndisid	edasi:5000 kõrvuti:5000
+kõndisin	auto:5000 üksi:5000
+kõnet	pidanud:5000 kuulsid:5000
+kõrgeim	mägi:5000 pilvelõhkuja:5000
+kõrini	inimestest:5000 et:5000
+kõvasti	et:5000 kui:5000
+köögis	vett:5000 on:5000
+küll	aga:2000 tähtsam:2000 hiina:2000 see:2000 õigus:2000
+külm	nagu:2000 kas:2000 kui:2000 ja:2000 praegu:2000
+kümme	aastat:7500 minutit:2500
+kümne	minuti:4000 kraadi:2000 aastane:2000 paiku:2000
+küsi	temalt:2857 küsi:2857 neilt:1429 miks:1429
+küsimus	kerge:5000 jäi:5000
+küsis	minult:5000 ühel:2500 kas:2500
+küünal	kustub:10000
+laadisin	selle:10000
+lahendada	sotsiaalseid:5000
+lahku	sellest:3333 minna:3333 kunagi:3333
+lahkus	koolist:5000 varakult:5000
+lahti	tee:3333 teha:3333 ja:3333
+langevad	aeglaselt:5000 puudelt:5000
+laps	on:3333 ei:1667 magama:1667 saab:1667 sööb:1667
+lapsed	on:1579 koju:1053 tema:526 ütlesid:526 kui:526 vajavad:526 ära:526 kaasas:526 ei:526 enne:526
+las	ma:10000
+lase	käia:1429 koer:1429 mul:1429 mu:1429 ma:1429
+laste	mänguasjad:5000
+lastele	meeldib:6667 meeldivad:3333
+laua	otsa:5000 alt:5000
+laual	on:8000 oli:2000
+laualt	ära:5000 maha:5000
+laud	on:6667 mille:3333
+laulad	koos:5000 ilusti:5000
+laupäeval	olen:5000 on:5000
+lause	lõpus:3333 on:3333 ei:3333
+lauses	on:5000 pole:5000
+lauset	mida:5000 tõlgendada:5000
+leedu	on:5000 pealinn:2500
+lehed	langevad:10000
+leht	ja:5000 langeb:5000
+leia	iial:2000 seda:2000 oma:2000 rosmariini:2000
+leib	ja:5000 ei:5000
+leiba	liha:5000 ostma:5000
+leida	ja:5000
+leidsid	on:5000 selle:5000
+leidsin	sinu:3333 sealt:3333 selle:3333
+lemmik	jalgpallimeeskond:2000 magustoit:2000 kuu:2000
+lemmikjook	on:10000
+lennuk	lähenes:5000 mis:5000
+liha	ära:3333 ja:3333 ei:3333
+lihtne	küsimus:2500 ainult:1250 mistahes:1250 öelda:1250 olevat:1250 teha:1250 kasutada:1250
+lihtsalt	ei:1333 niisama:667 järgne:667 minna:667 räägi:667 ja:667 viisakas:667 siia:667 kätt:667 tänada:667
+liidu	liige:5000 liikmeks:5000
+liiga	palju:2333 noor:1000 kallis:1000 väike:667 purjus:667 raske:667 kiiresti:667 hilja:667 pikk:333 külm:333
+lill	on:10000
+lilled	õitsevad:3333 lõhnavad:3333 on:3333
+lind	on:10000
+linn	on:4000 asub:4000 turistidest:2000
+linna	kohale:5000 kaarti:5000
+linnas	ja:5000 elavad:5000
+linnu	nimi:5000 tiivad:5000
+linnud	lendasid:2000 on:2000 lendavad:2000 laulavad:2000
+linnul	oma:5000 on:5000
+lipp	on:5000 lehvib:5000
+lisage	palun:5000 maitse:5000
+loe	palju:3333 raamatuid:3333
+loeb	raamatut:5000 mulle:5000
+loen	seda:5000 raamatut:2500 ajalehte:2500
+logi	sisse:5000 välja:5000
+loo	ära:5000 ma:5000
+looda	midagi:10000
+loodame	teie:5000 et:5000
+loodan	et:10000
+loom	on:5000 maailmas:5000
+looma	isuga:5000 jõud:5000
+loomad	on:4000 aga:2000 pole:2000 kes:2000
+loomu	poolest:10000
+lootustandev	tudeng:5000 õpilane:5000
+lugeda	need:5000 raamatuid:5000
+lugenud	seda:5000 see:5000
+luges	palju:5000 raamatu:5000
+lugesid	kogu:5000 viimasena:5000
+lugesin	ka:6667 romaane:1667
+lugu	tekitas:5000 lõpeb:5000
+lumi	vajus:5000 sulas:5000
+luuletust	lugenud:10000
+läbi	paksu:714 mistõttu:714 sest:714 saate:714 ma:714 et:714 metsa:714 on:714 käinud:714 pariisi:714
+lähe	esimesena:1429 kaua:1429 alati:1429 täna:1429 kreekasse:1429 kõik:1429 kunagi:1429
+läheb	kooli:833 kell:833 tööle:833 poodi:833 kuhu:833 vabatahtlikult:833 koju:833 tõsiseks:833 siit:833 ära:833
+lähed	täna:3333 bussiga:3333
+lähedal	on:5000 kui:5000
+läheme	kesklinna:2500 turule:2500 kõik:2500 tagasi:2500
+lähen	homme:1111 nüüd:1111 jalgpalli:556 sinna:556 saksamaale:556 täna:556 kontrollin:556 ja:556 bostonisse:556 poodi:556
+lähim	pood:5000 metroojaam:2500 kaubanduskeskus:2500
+lähme	koju:2857 õhtul:1429 joome:1429 minu:1429 õue:1429 välja:1429
+läks	kõik:833 teiste:833 lõpuks:833 minu:833 hullemaks:833 eile:833 rivi:833 ära:833 pariisi:833 mööda:833
+läksid	välja:1667 hulluks:1667 ümber:1667 lõunat:1667 halvaks:1667
+läksime	jalutama:2500 maasikaid:2500 randa:2500
+läksin	üksinda:1000 ma:1000 haiglasse:1000 ameerikasse:1000 bostonisse:1000 sinna:1000 eile:1000
+lõhn	pärast:5000 on:5000
+lõhnab	midagi:5000 imelikult:5000
+lõikas	ta:3333 noaga:3333 endale:3333
+lõin	araks:5000 pea:5000
+lõpeta	palun:3333 rääkimine:3333
+lõpetas	ülikooli:3333 pildi:3333 missiooni:3333
+lõpetasin	õhtusöögi:5000 töö:5000
+lõpuks	jõudsime:1429 lahku:1429 olen:1429 tegid:1429 sureme:1429 ometi:1429 lõpetasin:1429
+lõpus	puudub:5000 ütles:5000
+lõunat	tahaksin:3333 kaks:3333 sööma:3333
+lõvi	avas:5000 keha:5000
+lühikesed	seelikud:5000 jalad:5000
+lülitasin	arvuti:10000
+ma	ei:2048 olen:1063 tahan:622 pean:311 tean:268 räägin:242 armastan:216 pole:173 arvan:173 elan:164
+maa	looduslik:2500 on:2500 lõhn:2500
+maailm	ilma:2000 vaatab:2000 vihkab:2000 teab:2000 vajab:2000
+maailma	kõrgeim:1000 lõpp:1000 keeled:1000 suurimaid:1000 pealinn:1000 kõige:1000 sest:1000 suurim:1000 esimese:1000
+maal	ja:2000 töötada:2000 elanud:2000 elamise:2000 on:2000
+maapind	on:10000
+maasikad	on:5000 muidugi:5000
+maasikaid	korjama:5000 täis:5000
+magab	laual:3333 verandal:3333 autos:3333
+magama	minema:5000 minna:2500 läksid:2500
+magan	vähem:3333 suures:3333 lõunani:3333
+magas	puu:2000 elutoa:2000 eile:2000 minu:2000 väljas:2000
+magasin	eile:10000
+magavad	raevukalt:5000 talveund:5000
+maitseb	aga:5000 hästi:5000
+maja	on:4286 asub:571 ees:571 ette:571 kõik:286 kõrval:286 siin:286 seal:286 eksisteerib:286 põlema:286
+majas	sees:5000 on:5000
+maksab	krediitkaardiga:5000 üle:5000
+maksid	sulas:5000
+mandariini	keel:10000
+maratonil	jooksnud:10000
+mari	ütles:1667 on:1667 jagab:1667 palun:1667 vajab:1667 kirjutab:1667
+me	ei:857 oleme:743 elame:571 peaksime:343 kõik:343 räägime:343 peame:286 peaks:286 saame:286 olime:229
+meel	et:7143 näha:1429 sind:1429
+meeldi	mulle:833 elada:417 peame:417 kellelegi:417 su:417 kuidas:417 ujuda:417 muusika:417 toomas:417 sulle:417
+meeldib	see:1364 mulle:455 laulda:455 su:455 reisida:303 õppida:303 raamatuid:303 tema:303 leib:152 astronoomia:152
+meeldinud	et:5000 pidin:5000
+meeldis	maal:2000 mulle:2000 reisida:2000 toit:2000 see:2000
+meeldivad	maasikad:1000 loomad:1000 prantsuse:1000 lühikesed:500 enamus:500 tomatid:500 puuviljad:500 mulle:500 armastuslood:500 naised:500
+meelest	on:5000 pole:5000
+mees	on:5625 mis:625 lebas:625 kes:625 teisel:625 sööb:625 üle:625 keda:625
+meetri	pikkuseks:5000 kõrgusel:5000
+meid	aidata:2727 ootab:909 mõlemat:909 kui:909 allkorrusel:909 tappa:909 ei:909 sisse:909
+meie	kool:976 jaoks:488 suunas:244 arutelu:244 pakkumise:244 oleme:244 elu:244 raskused:244 tervist:244 varud:244
+meiega	ühendust:5000 minna:5000
+meil	on:5143 pole:1143 ei:571 oleks:571 oli:571 siin:286 ainult:286 saab:286 vaja:286 kõigil:286
+meile	miski:2000 andeks:2000 meeldib:2000 midagi:2000 palju:2000
+meist	oma:2000 inimesed:2000 kiiremad:2000 ei:2000 kedagi:2000
+mere	ääres:10000
+mesilased	lendavad:5000 on:5000
+mida	sa:2973 ma:1081 nad:631 ta:631 me:541 te:450 teha:360 see:270 vanemaks:180 sul:180
+midagi	ma:1064 süüa:851 muud:851 erilist:638 mis:426 on:426 halba:426 pistmist:426 lubada:426 juua:426
+miks	sa:5000 ma:952 see:595 me:357 mitte:357 siin:238 inimesed:238 lihtsalt:238 sinu:119 kõik:119
+mil	paras:5000 üha:5000
+miljonit	inimest:6667 sõna:3333
+millal	sa:4091 see:1364 on:909 te:909 iganes:455 tuleb:455 küll:455 ma:455 etendus:455 plaanite:455
+mille	peal:1111 jaoks:1111 me:1111 kohta:1111 ma:1111 sa:1111 midagi:1111 äri:1111
+millega	nad:2500 sa:2500
+milleks	ma:5000 mul:5000
+milles	asi:5000 probleem:5000
+millest	see:1667 veel:1667 sa:1667 ta:1667 ma:1667 me:1667
+milline	on:2727 oli:909 kohver:909 sport:909 mõttetus:909 jube:909 ilus:909
+millise	raamatu:6667 rongiga:3333
+millised	su:3333 on:3333 probleemid:3333
+milliseid	keeli:8000 valikuid:2000
+millist	raamatut:7143 muusikat:1429 keelt:1429
+mina	ei:2059 olen:1765 ka:882 räägin:588 tahan:294 siin:294 lõin:294 abiellume:294 elan:294 lõpetan:294
+mind	alasti:417 ei:417 sinna:417 sulle:208 eile:208 säravate:208 aga:208 päris:208 kontrollida:208 homme:208
+mine	nüüd:1000 välja:1000 ära:1000 tagasi:1000 rivi:1000 juuksurisse:1000 ilma:1000 esimesena:1000 sisse:1000 panka:1000
+minema	ja:2857 hakkama:1429 ma:1429 nägemist:1429 head:1429 kui:1429
+minge	kohe:3333 tagasi:3333 ilma:3333
+minna	oleks:1000 kinno:1000 koju:1000 enda:1000 veidi:1000 võib:1000 poleks:1000 kavatsed:1000 tahavad:1000 ülikooli:1000
+minu	isa:769 ema:641 oma:641 maja:577 nimi:449 õde:256 sõber:256 jaoks:256 emakeel:192 sõbrad:192
+minuga	bostonisse:1538 koos:1538 teinud:1538 rääkimast:769 reisile:769 on:769 juhtuda:769 siia:769 poodi:769 ei:769
+minul	ei:6667 pole:3333
+minule	loota:2500 temast:2500 mis:2500 see:2500
+minult	abi:3333 kas:3333 küsimuse:3333
+minusse	armu:5000 kahtlustavalt:5000
+minust	aru:1818 kolm:909 puudust:909 parem:909 noorem:909 ei:909 sai:909 kaks:909 eemale:909 huvitatud:909
+minuti	pärast:5714 tagant:4286
+minutit	tagasi:5000 hiljem:5000
+mis	on:1356 juhtus:678 sa:678 see:678 ma:593 kell:424 sul:254 värvi:254 tema:169 tal:169
+miski	ebameeldivam:5000 rohkem:5000
+mitte	keegi:1892 midagi:1081 kõik:541 siduda:270 ühtegi:270 just:270 sõltub:270 igav:270 mind:270 ükski:270
+mitu	hammast:1538 tegurit:769 mangot:769 korda:769 mütsi:769 raamatut:769 aastat:769 ellujäänut:769 ohvrit:769 valvurit:769
+mu	emakeel:1438 isa:875 ema:625 vend:312 naine:188 vanaisa:188 vanemad:188 sõber:188 õde:125 kass:125
+muidu	me:2500 jah:2500 jääd:2500 oled:2500
+mul	on:6503 ei:982 pole:859 oli:184 alati:123 polnud:123 seda:123 aega:61 oma:61 ühtegi:61
+muljet	avaldama:5000 avaldada:5000
+mulle	meeldib:2683 ei:976 et:488 meeldivad:488 väga:244 rääkima:244 meeldis:163 ühe:163 seda:163 see:163
+mune	osta:6667 kuid:3333
+murdsid	mu:5000 oma:5000
+must	ja:2500 kass:2500 lammas:2500 koer:2500
+muud	juua:4000 lisada:2000 ma:2000 võimalikku:2000
+muudame	tulevikku:5000 kurssi:5000
+muusika	jah:2000 taustal:2000 tegemise:2000 on:2000 saatel:2000
+mäe	otsast:2857 jalamil:2857 otsa:1429 otsas:1429 tippu:1429
+mägedes	on:5000 elavaid:5000
+mäleta	kuidas:3333 kuhu:1667 millal:1667 täpselt:1667 miks:1667
+mäletad	kes:5000 seda:5000
+mäletada	on:5000 aga:5000
+mäletan	teda:6667 seda:3333
+mäng	ei:5000 lükkus:5000
+mängib	golfi:5000 jalgpalli:2500
+mängime	igal:3333 veel:3333 jalgpalli:3333
+mängin	aias:5000 tennist:5000
+mängis	trompetit:5000 viiulit:5000
+mängisin	varem:3333 täna:3333 tennist:3333
+mängu	veel:3333 nautida:3333 salvestada:3333
+märganud	seda:5000 mind:5000
+märk	sellest:5000 et:5000
+mõelge	sellest:5000 tema:5000
+mõista	et:10000
+mõjub	viisakas:5000 rahustavalt:5000
+mõjutab	meie:5000 teie:5000
+mõlemad	vennad:2857 ära:1429 meeldivad:1429 armastame:1429 vanemad:1429 variandid:1429
+mõlemat	nii:5000 tappa:5000
+mõnda	aega:3333
+mõne	minuti:5000 hetke:5000
+mõned	inimesed:5556 sõbrad:1111 lapsed:1111 näited:1111 osad:1111
+mõnikord	kummalised:1429 veidrad:1429 naljakad:1429 väsitab:1429 ei:1429 ma:1429 kasutan:1429
+mõrvar	on:10000
+mõtlen	selle:5000 järelikult:2500 et:2500
+mõtlesin	ma:5000 sinu:5000
+mõttes	mõjub:5000 väga:5000
+mööda	teed:2500 tänavat:2500 minna:2500
+möödus	õhtu:3333 meie:3333 mitu:3333
+mütsi	kuklasse:5000 sul:5000
+naabri	hommikusöögile:5000 koer:5000
+nad	on:1288 ei:1061 tahavad:303 peavad:303 elavad:303 räägivad:303 tulevad:227 olid:227 teavad:227 armastavad:152
+naeratas	nägid:5000 mulle:5000
+naerma	ajada:10000
+nagu	laps:1250 ma:833 ta:833 jää:417 hane:417 see:417 pingviin:417 temaga:417 me:417 meie:417
+nagunii	ei:5000 eriti:5000
+naine	on:4375 üritab:625 selle:625 joob:625 töötab:625 tahab:625 pruunis:625 tema:625 sööb:625 pole:625
+naise	üle:1429 sünnipäeva:1429 keel:1429 ja:1429 pea:1429 nimi:1429 kasuka:1429
+naised	on:2500 pole:1250 kes:1250 tegelikult:1250 ja:1250 naistele:1250 töötasid:1250
+naisele	tutvustada:5000 pidevalt:5000
+naist	minu:2500 laulavad:2500 näinud:2500 kelle:2500
+nalja	te:5000 teha:5000
+natuke	palju:1176 veel:1176 vett:588 näljane:588 grammatikat:588 sularaha:588 kui:588 magada:588 koristada:588 ülekaaluline:588
+naudin	pikki:2500 inimeste:2500 seda:2500 hommikusöögi:2500
+need	on:2581 kes:645 banaanid:645 riided:645 pirnid:645 pildid:323 kõlavad:323 autod:323 raamatud:323 kirjutas:323
+neelas	konna:5000 oma:5000
+neid	aidata:2000 on:1000 siia:1000 suudlemas:1000 nägid:1000 kaitsta:1000 aitaksin:1000 ükshaaval:1000
+neil	on:5000 pole:1250 õigus:1250 ei:1250 päevil:1250
+neile	on:1000 antud:1000 ta:1000 ise:1000 sellest:1000 homme:1000 et:1000 seda:1000 süüdistus:1000 otsa:1000
+neist	rääkinud:5000 aru:2500 raamatutest:2500
+neli	viis:1429 aastat:1429 koopiat:1429 kahele:1429 inimest:1429 kassi:1429 päeva:1429
+nende	suhtumist:1000 pulmad:1000 saladused:1000 ande:1000 majja:1000 kahe:1000 nimesid:1000 koerad:1000 auto:1000 majas:1000
+nii	palju:877 nagu:526 lihtne:351 kallis:351 tugev:351 pöörane:175 et:175 rasked:175 kalli:175 huumorisoont:175
+niipea	kui:10000
+niisama	aita:5000 küsin:5000
+niivõrd	palju:5000 halb:5000
+nime	kas:6667
+nimi	on:10000
+nina	all:5000 on:5000
+ning	minu:2000 seejärel:2000 mu:2000 tõmbas:2000 saada:2000
+noid	aknaid:10000
+noor	ja:4286 et:2857 kriitik:1429 naine:1429
+noorem	vend:6667 või:3333
+noorena	rohkem:3333 reisisin:3333 kõvasti:3333
+nädal	hiljem:5000 aega:5000
+nädalal	palju:5000 tulekahju:5000
+nädalas	teha:5000 on:5000
+näe	see:2500 puude:1250 seda:1250 sind:1250 muud:1250 midagi:1250
+näeb	ähvardav:2000 välja:2000 merele:2000 jaapani:2000 nii:2000
+näed	seda:2857 kõike:1429 hästi:1429 teda:1429 ilma:1429 pindu:1429
+näeme	kas:3333 homme:3333 veel:3333
+näen	et:2857 nii:1429 seda:1429 sind:1429 und:1429
+näevad	pimedas:5000 välja:5000
+nägema	siis:5000 huumorimeelega:5000
+nägi	sind:1667 puhkes:1667 seda:1667 kõike:1667 päikse:1667 teda:1667
+nägid	lapsed:1250 mind:1250 sa:1250 millega:1250 eilset:1250 kedagi:1250 seda:1250 midagi:1250
+nägin	koera:2727 mis:909 neid:909 eile:909 loomaaias:909 katusel:909 midagi:909 palju:909 teda:909
+näha	kaunist:3333 kas:3333 niivõrd:3333
+näinud	seda:2500 milleks:1250 olen:1250 etendust:1250 mis:1250
+näita	mulle:7143 ennast:1429 neile:1429
+näitleja	tuli:5000 surm:5000
+näljane	sest:5000 sa:5000
+nõustu	minuga:5000 temaga:5000
+nõustus	temaga:5000 kohe:5000
+nüüd	koju:1562 on:938 ma:625 minema:625 kokana:625 sa:312 perekond:312 saan:312 sajab:312 seitse:312
+oh	vabandust:5000 kui:5000
+ohutut	reisi:10000
+oi	ei:5000 vabandust:5000
+oktoober	on:10000
+ole	mu:342 midagi:342 nii:342 minu:342 seda:274 veel:274 enam:205 sinu:205 tema:205 mul:137
+oled	sa:1250 väga:568 väsinud:341 kunagi:341 mu:227 selle:227 minu:227 ma:227 mulle:227 nimekirjas:227
+oleks	ta:952 olnud:952 väga:476 julgenud:476 maailm:476 see:476 minu:476 mul:476 rohkem:476 peaaegu:476
+oleksid	mulle:3333 minuga:3333 pidanud:3333
+oleksin	pidanud:4167 noorena:833 praegu:833 sinuga:833 su:833 sellises:833 rikas:833 tänulik:833
+olema	eile:1250 vähe:1250 lihtsad:1250 kirjutatud:1250 rohkem:1250 rumal:1250 väljapääs:1250 enne:1250
+oleme	siin:833 nõus:833 siis:417 noorpaar:417 igavesti:417 kodus:417 teeninud:417 kohale:417 õnnelikud:417 metsas:417
+olen	valmis:375 väga:312 kindel:312 õnnelik:250 väsinud:188 kodus:188 selle:188 ma:125 siin:125 näljane:125
+olete	koos:1765 selle:1176 kunagi:1176 kindlas:588 eksinud:588 muusika:588 valel:588 olnud:588 huvitatud:588 ostnud:588
+olevat	mind:1667 kurb:1667 täiesti:1667 abiellumisega:1667 üsna:1667 rikas:1667
+oli	nii:224 õigus:224 liiga:224 seal:224 väga:224 see:149 hea:149 tõesti:149 suur:149 väike:149
+olid	väsinud:1429 seal:1429 su:714 sina:714 minu:714 pikad:714 õiged:714 vahemaad:714 väga:714 sõdur:714
+olime	sõbrad:2000 väga:2000 me:2000 bostonis:2000 erinevad:2000
+olin	ma:1538 väga:1538 õpetaja:769 natuke:769 noor:769 täna:769 väike:769 seal:769 terve:769 viieaastane:769
+olla	ja:1250 on:1250 start:625 armastatud:625 hea:625 et:625 minu:625 märk:625 parem:625 tõsi:625
+olnud	võimalust:769 nii:769 tema:769 kaubalaev:385 sellest:385 tarvis:385 pilvi:385 parem:385 mõtteid:385 pliiatsit:385
+olukord	läks:5000 on:5000
+olukorras	uhkusest:5000 tegema:5000
+oma	ema:256 sõpru:256 auto:256 naise:192 tuba:192 arvutit:192 vanemaid:192 laul:128 naisele:128 isa:128
+omas	silmas:10000
+ometigi	nõus:5000 ei:5000
+on	väga:364 minu:238 hea:154 kaks:154 ilus:140 see:133 mu:133 sinu:133 palju:119 siin:119
+onu	ostis:5000 on:5000
+oota	kord:1429 veidi:1429 korra:1429 natuke:1429 mind:1429 oota:1429 ainult:1429
+ootab	sind:5000 meid:5000
+ootame	veel:5000 mõnda:5000
+ootan	tema:5000 sind:5000
+ootas	mu:5000 kooli:5000
+ootasin	rohkem:5000
+ootavad	et:5000 sind:5000
+orav	on:10000
+osa	on:5000 teaduse:5000
+osanud	seda:5000 ma:5000
+oska	seda:4000 inglise:4000
+oskab	hästi:3750 päris:1250 puu:1250 selili:1250 rääkida:1250 midagi:1250
+oskad	arvutit:2857 hobusega:1429 autot:1429 lugeda:1429 öelda:1429 ujuda:1429
+oskan	prantsuse:2000 öelda:2000 joosta:2000 armastada:2000 flööti:2000
+ostan	talle:5000 sulle:5000
+ostis	mulle:2000 oma:1000 seeliku:1000 eile:1000 kana:1000 koera:1000 pätsi:1000 uue:1000 kaks:1000
+ostsid	nii:5000 koera:5000
+ostsin	selle:3636 eile:2727 leiba:1818 uue:909 on:909
+otsa	talvel:3333 saanud:3333 ronida:3333
+otsast	peale:2500 alla:2500 oli:2500 näeb:2500
+otse	piki:3333 su:3333 koju:3333
+otsib	head:3333 see:3333 sügavat:3333
+otsin	sooja:5000 lasteraamatut:5000
+otsisin	õigeid:5000 seda:5000
+otsustada	kas:10000
+otsustas	loobuda:3333 välismaal:3333 auto:3333
+otsustasid	seda:5000 õppida:5000
+otsustasin	saada:5000 sinna:5000
+paar	päeva:3333 viilu:3333 sõnumit:3333
+paistab	et:2500 see:2500 on:2500
+paistis	ta:5000 küsimus:5000
+pakk	paberit:5000 lauale:5000
+pakkus	et:5000
+pakud	välja:5000 ma:5000
+palju	see:735 raha:735 õnne:588 liha:441 õppida:294 raamatuid:294 tööd:294 aega:294 järvi:294 asju:294
+paljud	sõbrad:3333 teevad:3333 ütlesid:3333
+palk	enamasti:3333 on:3333 omast:3333
+palun	ära:1373 tule:784 sulge:392 kiirusta:392 tee:392 anna:392 vannita:392 kasutage:392 vabandust:392 kvaliteedi:196
+palusin	tal:5000
+pane	oma:2000 laps:1000 selga:1000 uksed:1000 kõik:1000 pakk:1000 kingad:1000 see:1000 tähele:1000
+pange	kingad:6667 oma:3333
+pani	kõik:2000 sulle:2000 mu:2000 oma:2000
+pannud	seda:10000
+parem	kui:6316 alusta:526 lähen:526 helistan:526 autojuht:526 käsi:526 tööle:526 on:526
+pariisi	kuid:5000 kannab:5000
+parim	sõber:2857 viis:2857 võimalus:1429 päev:1429 aeg:1429
+parkisin	teie:5000 sinu:5000
+pastakas	sai:5000 oli:5000
+pea	homme:1000 täna:1000 suu:500 on:500 minema:500 peale:500 mulle:500 vastu:500 ära:500 minu:500
+peaaegu	jõkke:2000 kõik:2000 sama:2000 valmis:2000 alati:2000
+peab	olema:3077 tegema:2308 kandma:769 kõrget:769 seda:769 selle:769 ostma:769
+pead	seda:1333 mulle:1333 reegleid:667 tuleb:667 julgustama:667 õppima:667 minema:667 palju:667 siia:667 rohkem:667
+peaks	kõik:714 tagasi:714 politseisse:714 helistama:714 tähistama:714 ära:714 muidu:714 tõesti:714 selle:714 sind:714
+peaksid	magama:1111 siit:1111 ütlema:1111 seda:1111 sa:1111 proovima:1111 selles:1111 tegema:1111 lisama:1111
+peaksime	sind:1429 tõenäoliselt:1429 sellest:1429 nüüd:1429 pidanud:1429 magama:1429
+peaksin	maksma:1667 vabandust:1667 õhtusöögiks:1667 nüüd:1667 su:1667
+peal	oli:2500 kes:2500 on:2500 võiks:2500
+peale	sinu:1053 vihane:1053 hakkama:526 allahi:526 võtta:526 jalgpalli:526 sööki:526 sulasid:526 lõunat:526 tahab:526
+pealinn	on:10000
+peame	selle:1000 laskma:1000 ainult:1000 homme:1000 seal:1000 nüüd:1000 varud:1000 ootama:1000 end:1000 leiba:1000
+pean	seda:1622 nüüd:811 õppima:541 ootama:541 minema:541 selle:541 sind:541 siin:270 sulle:270 magama:270
+peate	mulle:6000 mõlemad:2000 sisse:2000
+peavad	temast:2000 olema:2000 millessegi:2000 mõtlema:2000 mind:2000
+peeglike	peeglike:3333 seina:3333 alati:3333
+peitis	end:10000
+pensionile	jääda:10000
+peol	kaks:5000 ei:5000
+pere	on:2500 must:2500 läks:2500 ja:2500
+perekond	on:7500 elab:2500
+pese	end:3333 käed:3333 autot:3333
+pesen	selle:3333 oma:3333 hambaid:3333
+pidanud	seda:1818 pidama:909 ei:909 ütlema:909 sind:909 sulle:909 nii:909 olema:909
+pidid	otsast:3333 magamistuba:3333 nad:3333
+pidin	selle:6667
+pigem	väike:3333 armas:3333 suren:3333
+piirkond	on:5000 pühiti:5000
+piisavalt	raha:2500 hästi:833 kiire:833 süüa:833 kannatanud:833 külalisi:833 kõrgele:833 kuulnud:833 suur:833 soe:833
+pika	pilgu:3333 jutu:3333 kirja:3333
+pikim	sild:5000 jõgi:5000
+pikk	jutt:1667 nimekiri:1667 ja:1667 hall:1667 tee:1667 on:1667
+pikka	kasvu:5000 ja:5000
+pikki	halle:5000 jalutuskäike:5000
+pildi	tegi:5000 maalimise:5000
+pilt	on:5000 ei:5000
+pilvede	poole:3333 taga:3333 tagant:3333
+pime	sellepärast:2500 ta:2500 kui:2500 ilma:2500
+pirnid	on:10000
+plaanis	on:10000
+poeg	on:4000 aga:2000 saksamaal:2000
+poes	ei:5000 parandada:5000
+poest	toon:5000 välja:5000
+poisid	on:8000 ja:2000
+poiss	või:1818 ostab:909 viskab:909 ja:909 keda:909 joob:909 kukkus:909 ostis:909 klassis:909 viskas:909
+poissi	vaja:5000 on:5000
+poja	jaoks:5000
+pojale	natuke:5000 haiget:5000
+pole	veel:598 midagi:342 minu:256 kunagi:256 sellest:256 mitte:171 alati:171 kodus:171 selle:171 seda:171
+polegi	hobune:5000 kuritegu:5000
+poleks	pidanud:2222 olnud:1111 vürtsikas:1111 täna:1111 turvaline:1111 seda:1111 sõjas:1111 osanud:1111
+politsei	saabus:5000 ei:5000
+polnud	minu:1818 sinu:909 ilmselgelt:909 küll:909 kõige:909 ju:909 selles:909 aega:909 mõrvaga:909 süüdi:909
+pool	jõge:1333 neli:1333 miljonit:667 tundi:667 lauda:667 kolm:667 üheksa:667 muna:667 pätsi:667 varudest:667
+poola	keelt:4545 keel:909 teadlased:909 spetsialistid:909 saatkond:909 helilooja:909
+poole	pöörama:3333 jaapani:3333
+poolest	on:3333 isasse:3333 optimist:3333
+poolt	või:10000
+postkontor	on:10000
+praegu	üle:1053 kodus:1053 on:526 maailma:526 teed:526 elad:526 edukas:526 tegema:526 väsinud:526 toimub:526
+prantsuse	keelt:5455 keeles:909 keele:909 keel:606 veini:606 veinid:606 ja:303 kreeka:303
+president	kulutab:5000 külastas:5000
+prillid	pani:3333 maksid:3333 eest:3333
+probleem	on:6667 lahenes:1667 talle:1667
+proovi	seda:6667 uuesti:3333
+proovisin	kõike:5000 sind:5000
+pruun	hobune:5000 välja:5000
+pudel	on:5000 oli:5000
+pudelit	avada:5000 apelsinimahla:5000
+puhkes	ta:6667 nutma:3333
+punane	maja:10000
+punast	värvi:2000 särki:2000 veini:2000 mütsi:2000
+puu	all:4167 on:833 langevad:833 ei:833 mida:833 otsast:833 taha:833 otsa:833
+puudutab	see:10000
+päev	mil:2500 või:2500 pika:2500 vanni:2500
+päeva	pärast:2857 tagasi:1429 vabaks:1429 kodus:1429 kui:1429 tähistatakse:1429
+päeval	ajal:2500 kust:2500 sadas:2500 me:2500
+päike	on:2857 särab:1429 loojub:1429 paistis:1429 paistab:1429 tuli:1429
+pärast	tööd:1176 sinu:588 maha:588 muretse:588 lõunat:588 keskpäeva:588 mida:588 koosolekut:588 saan:588 muretsema:588
+pärastlõunal	teed:5000
+päris	hästi:1818 kindel:1818 ilus:909 nii:909 hea:909 aru:909 suurejooneline:909 külm:909
+pärit	eestist:2500 oled:2500 hiinast:2500
+pätsi	leiba:5000 on:5000
+pööras	oma:5000
+pühapäeviti	kodus:2500 kirikus:2500 suletud:2500 loen:2500
+püüdis	lahendada:4000 mitte:2000 rotid:2000 hiired:2000
+püüdnud	laste:5000 temaga:5000
+raamat	on:5000 kuulub:1000 pole:1000 kirjeldab:1000 see:1000 ei:1000
+raamatu	läbi:2105 lugemiseks:526 autoril:526 kirjutada:526 lõpuni:526 eest:526 kohta:526 pealkiri:526 lõpus:526 autor:526
+raamatuid	lugeda:3333 täis:1667 lugenud:1667 lugema:1667 prantsuse:1667
+raamatukogu	lähedal:3333 jääb:3333 on:3333
+raamatukokku	tagastada:10000
+raamatust	midagi:5000 poole:5000
+raamatut	sa:2667 raamatukokku:1333 aga:667 kus:667 lugeda:667 sul:667 sinult:667 lugenud:667 rebid:667 bioloogiast:667
+raha	on:1875 vaja:1250 teenida:625 riietele:625 kaasas:625 pärast:625 kaotamisest:625 sa:625 alles:625 kui:625
+rahaga	peale:5000 teha:5000
+rahva	raskused:5000 rikkust:5000
+rahvaarv	moodustab:5000 on:5000
+rahvusvaheline	puuetega:5000
+rannas	on:2500 ära:2500 ujumas:2500 oli:2500
+raske	küsimus:1818 eristada:909 tööd:909 probleem:909 vastu:909 otsus:909 leida:909 seletada:909 on:909 aitäh:909
+ratas	see:5000 on:5000
+ravimeid	täis:5000 tühja:5000
+ravimi	välja:10000
+reegleid	järgima:5000 peab:5000
+reeglit	selgitada:10000
+reis	välismaale:5000 läks:5000
+reisime	järgmisel:10000
+riided	öine:2500 said:2500 saite:2500 on:2500
+riidest	lahti:5000 kotti:5000
+riik	kuulutas:2500 saaks:2500 on:2500 maailmas:2500
+rikas	inimene:2000 ega:2000 noor:2000 siis:2000 mereandide:2000
+rivi	lõppu:6667 lõpus:3333
+rohelist	teed:10000
+rohkem	kui:2917 raha:833 naeratada:417 rõõmu:417 töötanud:417 aega:417 meelde:417 probleeme:417 meeldib:417 võiksid:417
+rohtu	kolm:5000 söögikordade:5000
+romaan	ilmub:2500 tüütab:2500 on:2500 tõlgitud:2500
+rong	läheb:6667
+rongijaama	jõudmine:5000 jõudmiseks:5000
+rooma	oli:5000 on:5000
+rootsi	keelt:3333 keel:3333 ja:3333
+räpane	raha:10000
+räägi	prantsuse:1000 inglise:750 minuga:750 eesti:500 minule:500 saksa:250 sulle:250 kindlasti:250 välja:250 mulle:250
+räägib	inglise:2727 nelja:909 perfektselt:909 vene:909 aktsendiga:909 nagu:909 prantsuse:909
+räägid	eesti:690 või:345 inimesega:345 temaga:345 saksa:345 hästi:345 poola:345 enda:345 liiga:345 hiina:345
+räägiksid	vähem:5000 ja:5000
+räägime	sellest:1000 varsti:1000 hiljem:1000 veel:1000 raamatutest:1000 kodus:1000 tihti:1000 kõik:1000
+räägin	sulle:1034 prantsuse:690 inglise:690 sellest:345 meelega:345 küll:345 tõtt:345 palju:345 su:345 eesti:345
+räägitakse	saksa:2000 inglise:2000 korea:2000
+räägite	eesti:3333 prantsuse:1667 iseendale:1667 kiiresti:1667
+räägivad	inglise:6667
+rääkida	härra:1250 sest:1250 on:1250 mis:1250 tõtt:1250 neile:1250
+rääkima	mis:10000
+rääkinud	tol:3333 ma:3333 prantsuse:3333
+rääkis	kiiresti:5000 hästi:5000
+rääkisin	rinnus:2500 sõpradega:2500 kõigiga:2500
+rõhk	alati:5000 peaaegu:5000
+sa	oled:1300 ei:953 räägid:555 tahad:399 tead:295 pead:225 saad:173 arvad:139 teed:104 näed:104
+saa	aru:1400 seda:1200 midagi:600 kunagi:400 enam:400 sind:400 sulle:400 kedagi:200 saksa:200 valesti:200
+saab	hea:1429 seda:1429 kõik:1429 otsida:714 igaüks:714 osta:714 ta:714 väga:714 ilma:714 telefoni:714
+saabus	koheselt:3333 nädal:3333
+saad	mulle:1818 meid:909 mind:909 selle:909 ukse:909 sellest:909 minust:909 aru:909 tulla:909 seda:909
+saada	arstiks:2000 ajakirjanikuks:1000 lauljaks:1000 heaks:1000 oma:1000 inglise:1000 osa:1000 head:1000
+saadik	nõudis:5000 nii:5000
+saaks	öelda:5000 euroopa:5000
+saaksid	selle:4000 mu:2000 mulle:2000 mind:2000
+saaksin	rääkida:3333 su:1667 teie:1667 veel:1667 laenata:1667
+saaksite	mulle:5000 mind:5000
+saame	sinuta:1667 tuttavaks:1667 rongis:1667 kaotada:1667 külastada:1667 hetke:1667
+saan	aru:1250 ma:1250 seda:833 selle:417 kaardiga:417 bussijaama:417 joosta:417 olid:417 raamatu:417 sellega:417
+saanud	oma:1111 kena:1111 sõba:1111 minust:1111 sõnagi:1111 läbi:1111 küsimusest:1111 sellest:1111 sügavalt:1111
+saate	meid:3333 tulla:3333
+saatsin	teile:2500 sulle:2500 emale:2500 sõnumi:2500
+saavad	vigu:2500 vene:2500 oma:2500 poisid:2500
+sadas	lund:3750 vihma:2500 läksin:1250 tugevat:1250
+sageli	kinos:2500 pargis:2500
+sai	inimelu:769 üldise:769 klaverimängija:769 pianist:769 lahingus:769 selle:769 tema:769 tühjaks:769 ajastu:769 joogi:769
+said	aru:5000 omale:5000
+sain	hakkama:1429 sõbralt:1429 pihta:1429 aidata:1429 tema:1429 hea:1429 temalt:1429
+sajab	siis:5000 lund:5000
+saksa	keelt:5000 keel:1667 keelest:833 keeles:833 poola:833
+saksamaa	ütleb:5000 vahel:5000
+saksamaal	räägitakse:2500 on:2500 tehtud:2500 teeb:2500
+saladus	see:5000 ma:5000
+sama	auto:1429 vana:1429 mõte:1429 asi:1429 lühike:1429 kõvasti:1429 mida:1429
+samu	vigu:10000
+sattus	olema:3333 autoõnnetusse:3333
+seal	on:3333 oli:741 kus:741 ei:741 lihtsalt:370 puu:370 ainult:370 läheb:370 toimub:370 taga:370
+sealt	pärit:5000 ühe:5000
+seda	teha:641 raamatut:513 tegema:385 on:321 enam:256 lauset:192 väärt:128 naist:128 ma:128 vähem:128
+see	on:3761 oli:651 ei:609 pole:231 raamat:147 maja:126 kõik:126 mida:105 naine:84 võib:84
+seemned	on:5000 ja:5000
+seetõttu	ta:2500 pidid:2500 jätsin:2500 elan:2500
+seisavad	on:5000 vaid:5000
+seisis	tee:5000 vaikselt:5000
+seisuga	on:5000 neli:5000
+seitse	kaheksa:3333 last:3333 päeva:3333
+seitsmes	riik:5000 kuu:5000
+sel	juhtuda:3333 oli:3333 ajal:3333
+selg	valutab:5000 väga:5000
+selga	vesi:2500 siis:2500 soojad:2500 proovida:2500
+selge	et:10000
+selgelt	parim:5000 mõtlemisega:5000
+seljas	on:5000 valu:5000
+selle	raamatu:968 töö:323 eest:323 ära:323 üle:323 oma:323 ettepaneku:215 tõesti:215 peale:215 kohta:215
+sellega	aidata:1818 pole:909 mitte:909 vajaduse:909 leppima:909 midagi:909 ise:909 silmas:909 teha:909 rahul:909
+selleks	et:5000 bostonisse:5000
+sellel	mehel:1111 viga:1111 nädalal:1111 päeval:1111 oli:1111 semestril:1111 nukul:1111 veebisaidil:1111
+sellele	tööle:3333 mida:3333 koerale:3333
+sellepärast	ma:5000 me:5000
+selles	raamatus:870 et:870 poes:870 koolis:870 järves:870 sõnaraamatus:435 tehases:435 päris:435 jões:435 klubis:435
+sellesse	sega:5000 sekkuda:5000
+sellest	ja:417 ka:417 talle:417 raamatust:417 naisest:417 veel:417 et:417 rääkida:417 olen:417 piisab:417
+sellise	ilmaga:5000 asja:5000
+selliseid	asju:5000 mehi:5000
+sellises	olukorras:5000
+sellist	kohta:3333 teha:3333 asja:3333
+sest	ma:1818 ta:1818 sa:909 ei:909 tema:909 nad:909 ruumi:909 selle:909 maailm:909
+siia	alla:1667 jääda:833 mõneks:833 koos:833 et:833 keldrisse:833 ja:833 tulema:833 jään:833 rongi:833
+siin	on:3095 lähedal:476 töötanud:476 ujuda:476 lõhnab:476 igal:238 olemas:238 olema:238 kas:238 läheduses:238
+siis	kui:1923 sa:1154 tõenäoliselt:769 valetamine:385 tuleb:385 lauldi:385 buss:385 näeme:385 ei:385 armasta:385
+siit	lahkuma:1667 leidma:1667 muuseum:1667 vaid:1667 garaaži:1667 on:1667
+sild	maailmas:3333 on:3333 ehitati:3333
+silma	vahele:5000 hammas:5000
+silmad	on:5000 ei:5000
+silmas	sa:5000 pead:2500 kuid:2500
+silmast	ja:10000
+sina	oled:2000 ei:1000 räägid:1000 mind:500 viimane:500 talle:500 ka:500 saad:500 esimesena:500 olid:500
+sind	enam:1136 ära:455 ka:455 väga:227 suudelda:227 oma:227 ehmatada:227 rohkem:227 häirib:227 aitama:227
+sinine	mõjub:2000 maja:2000 seljakott:2000 auto:2000
+sinised	silmad:10000
+sinna	viia:1667 lennukiga:833 veelkord:833 jala:833 sest:833 minna:833 sai:833 minema:833 läheksid:833 veel:833
+sinu	jaoks:563 oma:563 ema:563 isa:423 asemel:423 koer:423 auto:282 üle:282 sõber:282 poeg:282
+sinuga	koos:3125 rääkida:1875 kohtuda:1250 pärast:625 sellest:625 kaasa:625 üksi:625 nüüd:625 natukene:625
+sinult	oodata:3333 midagi:3333 laenutada:3333
+sinust	väga:4000 aru:2000 rääkimas:2000 targemad:2000
+sinuta	ei:5000 hakkama:5000
+sisse	minema:6667 lasevad:3333
+sobib	sulle:10000
+soe	et:3333 aga:3333 päev:3333
+sooja	saama:5000 mägedes:2500 villast:2500
+soome	keelt:3333 asub:1667 pealinn:1667 prantsuse:1667 keeles:1667
+soovid	teed:4000 veel:2000 ühte:2000 sa:2000
+sooviksin	selle:2000 teid:2000 et:2000 su:2000 kviitungit:2000
+soovin	et:8571 näha:1429
+soovitan	minna:5000 teil:5000
+soovituse	järgi:10000
+sotsiaalne	probleem:10000
+sotsiaalsed	elukad:5000 olendid:5000
+sotsiaalselt	vastuvõetav:5000 aktsepteeritav:5000
+su	ema:676 lemmik:405 sõber:405 koer:405 kõrval:270 esimene:270 õde:270 isa:270 käsi:135 karjumist:135
+suhtes	suhteliselt:3333 väga:3333
+suitsetamine	mõjutab:10000
+sul	on:5875 ei:500 läheb:250 täna:250 juba:250 poleks:125 viga:125 parem:125 pliiats:125 võib:125
+sulge	aken:3333 kõik:3333 uks:3333
+sulle	meeldib:1034 meeldivad:862 et:345 meeldis:345 oma:172 mida:172 kõik:172 helistama:172 helistada:172 head:172
+suren	nälga:5000 kui:5000
+suri	kui:2000 raamatu:2000 noorelt:2000 eile:2000 kaheksa:2000
+surid	noorelt:5000 kui:5000
+surm	on:3333 ise:3333 oli:3333
+surma	igatsevad:2500 kardavad:2500 ees:2500 on:2500
+surnud	elagu:3333 kutsutakse:3333 pärast:3333
+suu	kinni:4000 häbitu:2000 ja:2000 lahti:2000
+suuda	otsustada:2500 uskuda:2500 elada:1250 seda:1250 jaapanis:1250
+suudad	ju:5000 seda:5000
+suudan	joosta:2500 seda:2500 mäletada:2500 vaevu:2500
+suudle	mind:10000
+suur	maja:1667 tänu:1250 puu:833 valik:417 linn:417 koer:417 sotsiaalne:417 tähendus:417 palve:417 kõrv:417
+suure	vea:3333 raamatukogu:3333 lume:3333
+suured	kivid:2000 nokad:2000 tänud:2000 käed:2000 silmad:2000
+suurepärane	hääl:4000 kuulaja:2000 artikkel:2000 koht:2000
+suures	voodis:5000
+suurim	riik:5000 saar:2500
+suurt	lugu:2500 maasikat:2500 punast:2500 perekonda:2500
+suutnud	ma:5000 mu:5000
+suvel	kolm:2500 käin:2500 oli:2500 väga:2500
+sõber	on:4444 nimega:1111 ta:1111 kaasa:1111 oli:1111
+sõbrad	mu:2500 olete:2500 on:2500 austavad:2500
+sõbrale	meeldib:5000 midagi:5000
+sõbrannad	kus:5000 tahaplaanile:5000
+sõda	algas:3333 kestis:3333 vähendas:3333
+sõi	looma:2500 ära:2500 leiba:2500 õuna:2500
+sõin	lõunat:1667 ühe:1667 oma:1667 pirni:1667 juustu:1667
+sõitis	ta:5000 pikka:5000
+sõitsin	ettevaatuse:2500 ainult:2500 kooli:2500 just:2500
+sõja	ajal:5000 ohvrid:5000
+sõjas	hukkunud:5000 pole:5000
+sõltub	palk:3333 sinust:3333
+sõna	võtta:3333 tähendab:3333 ei:3333
+sõnagi	aru:5000 saksa:5000
+sõnastikku	vaja:5000 on:5000
+sõnastiku	osta:5000 alumisele:5000
+sõnu	ja:3333 tõlgendada:3333
+sõpra	peale:3333 on:3333 tulistati:3333
+sõpru	on:5000
+söö	kuni:2500 liha:2500 midagi:2500 juustu:2500
+sööb	õuna:3333 naine:1667 laps:1667 vaarika:1667 juustu:1667
+sööd	riisi:3333 hommikusööki:3333 liiga:3333
+sööme	šokolaadi:2500 täna:2500 kõigepealt:2500 riisi:2500
+söön	liha:2500 palju:2500 praegu:2500 juustu:2500
+söönud	hommikust:3333 oled:3333 ma:3333
+söövad	õunu:3333 nii:3333 rohtu:3333
+süda	on:5000 paha:2500 veritseb:2500
+sügav	see:5000 järv:5000
+sündis	kreekas:2500 ja:2500
+sündisin	siin:5000
+sünnime	kõik:10000
+süüa	lõunat:1429 korea:1429 mune:1429 teeme:1429 andnud:1429 tegema:1429 ees:1429
+ta	on:1843 ei:807 elab:269 oli:145 ütles:145 räägib:145 peab:124 tegi:124 tuli:104 läks:104
+taga	peidus:6667 metsa:1667 pole:1667
+tagant	välja:6667 järgi:3333
+tagasi	tööle:1538 puhus:769 viima:769 minema:769 mõne:769 täiesti:769 väga:769 kolmekümne:769 tulen:769 tulid:769
+taha	sinuga:769 kooli:769 et:769 piirata:385 töötada:385 sõda:385 ma:385 teada:385 rohkem:385 kas:385
+tahab	välismaal:1538 välja:1538 teda:769 saada:769 hakata:769 klaasitäit:769 õppida:769 poola:769 teada:769 õnnelik:769
+tahad	midagi:1429 olla:952 seda:952 et:952 mängida:476 jalutama:476 meiega:476 elada:476 arsti:476 minna:476
+tahaks	proovida:5000 puhkusele:5000
+tahaksin	teada:2000 sind:667 magada:667 klaasikest:667 süüa:667 laenata:667 kiiremini:667 saada:667 külastada:667 teda:667
+tahame	seda:3333 sinuga:3333
+tahan	saada:506 et:506 sind:380 ka:380 elada:380 koju:253 minna:253 teda:253 raamatut:253 sinna:253
+tahate	elada:2500 midagi:2500 arsti:2500 minna:2500
+tahavad	sinuga:6667 meid:3333
+tahtis	paar:2500 temaga:2500 sinuga:2500 seda:2500
+tahtnud	sind:1250 teda:1250 midagi:1250 et:1250 minna:1250 kunagi:1250 rääkida:1250 enam:1250
+tahtsin	temaga:2000 ainult:2000 sulle:1000 nagu:1000 sinuga:1000 minna:1000 talle:1000 lihtsalt:1000
+tal	on:6977 ei:698 oli:465 oleks:233 oma:233 kirjast:233 olid:233 käest:233 lihtsalt:233 seljas:233
+talle	meeldib:1778 et:1556 ei:1111 mida:444 kella:222 kui:222 meeldivad:222 pakkuda:222 igal:222 homme:222
+talt	küsimuse:5000 abi:5000
+talu	kui:3333 kuumust:3333 siseruumis:3333
+talvel	kallid:5000 sajab:5000
+tappis	karu:2500 sinu:2500 mu:2500
+tark	poiss:2500 nagu:2500 koer:2500 õde:2500
+tarkvara	uusimale:10000
+tass	kohvi:5000 on:5000
+tavaliselt	ma:3333 koju:3333 teen:3333
+te	olete:1667 ei:1026 räägite:769 tahate:513 teete:385 peate:385 kõik:256 teate:256 saate:256 selle:256
+tea	mida:1429 kus:1143 kas:1143 midagi:857 tema:571 mis:571 kes:571 kuidas:571 loodan:286 seda:286
+teab	kuidas:2500 kõike:2500 tõde:2500
+tead	et:2000 kes:1000 miks:1000 kedagi:500 mind:500 seda:500 milline:500 mida:500 kui:500 mis:500
+teada	kas:2000 mis:2000 teie:1000 saaks:1000 fakte:1000 kust:1000 on:1000 miks:1000
+teadnud	seda:4444 et:3333 mida:1111 kuidas:1111
+teadsime	seda:10000
+teadsin	et:5000 enne:5000
+teame	seda:3333 miks:3333 et:3333
+tean	et:5667 mida:1000 millest:667 tüdrukut:333 kus:333 milles:333 kuidas:333 kõike:333 neid:333 kes:333
+teate	kes:5000 mis:2500 bostonist:2500
+teavad	neile:1429 austavad:1429 sind:1429 kõike:1429 seda:1429 kui:1429
+teda	väga:952 teavad:952 suudelda:476 ohu:476 ära:476 peol:476 tappa:476 ikka:476 kiusatakse:476 vaatama:476
+tee	seda:2857 sulle:952 on:952 ääres:476 nii:476 ära:476 rohkem:476 lahti:476 kiiremini:476 kahte:476
+teeb	imesid:909 tugevaks:909 paksuks:909 isale:909 oma:909 meist:909 asja:909 selle:909 tööd:909 palju:909
+teed	või:2500 siin:833 mööda:833 ja:833 juua:833 homme:833 seda:833 edasi:833 kohvile:833 soovite:833
+teel	olnud:5000
+teeme	nii:2000 ainult:2000 siin:2000 oma:2000
+teen	seda:5833 selle:1667 mida:833 kõik:833 vea:833
+teevad	mind:5000 seda:5000
+tegelikult	tahavad:5000 ka:5000
+tegema	pean:6667 nii:3333
+tegi	kooki:1667 kõik:833 kohutava:833 kohvimasina:833 suure:833 seda:833 su:833 häiris:833 masin:833 talle:833
+tegid	taustauuringu:2500 targa:2500 juba:2500 pilte:2500
+tegin	seda:3750 nalja:1250 kohvi:1250 selle:1250 õhtusööki:1250 akna:1250
+tegutses	teie:5000 sinu:5000
+teha	kui:1111 siis:1111 saaksin:1111 kahte:1111 saame:1111 saaksime:1111 midagi:1111 kas:1111 samu:1111
+tehtud	on:3333
+teid	ette:2000 sellega:2000 solvasin:2000 ära:2000 kutsuti:2000
+teie	maja:500 sõber:500 oma:500 otsusest:250 kleit:250 vanaema:250 mu:250 abi:250 koeral:250 küla:250
+teiega	koos:5000 uuesti:5000
+teil	on:6842 kõigil:526 täna:526 seal:526 õlut:526 kauem:526 midagi:526
+teile	meeldib:1667 meeldivad:1667 pakkusid:833 ei:833 selle:833 neist:833 ravimi:833 meeldis:833 reeglit:833
+teine	ei:2857 korrus:714 on:714 ainult:714 asi:714 arvamus:714 polnud:714 peol:714 pole:714 nägi:714
+teinud	oled:3750 seda:2500 ei:1250 sinu:1250 midagi:1250
+teisel	pool:10000
+teisi	keeli:5000 hobisid:5000
+teist	jumalat:2000 valikut:2000 pole:2000 väga:2000 valetab:2000
+teiste	edust:5000 inimeste:5000
+telefon	on:5000 heliseb:5000
+tema	on:946 ema:405 isa:270 tunneb:270 käitumine:270 maja:270 perekonnanime:270 oma:270 hoolimatu:135 plaan:135
+temaga	olla:1538 ainult:769 korra:769 kord:769 ette:769 tema:769 juba:769 kunagi:769 kohtuda:769 prantsuse:769
+temalt	ta:3333 seda:3333 raha:3333
+temast	sai:3333 saab:2222 oli:1111 suurt:1111 aastat:1111 arvad:1111
+tere	õhtust:1200 hommikust:1200 tulemast:800 päevast:800 kas:800 maailm:400 kõigile:400 mida:400 kuidas:400 kirbukott:400
+terve	päeva:4000 pere:2000 öö:2000 elu:2000
+tervita	oma:7500
+tihti	muusika:1111 sa:1111 bussid:1111 ära:1111 väljas:1111 siin:1111 bostonis:1111 ilmast:1111 rannas:1111
+toas	on:3333 tekkinud:1667 kedagi:1667 muusikat:1667 pole:1667
+tohi	püüda:6667 neid:3333
+tohin	ma:5000 küsimuse:5000
+toidu	eest:5000 suhtes:5000
+toimi	enam:5000 sedasi:5000
+toimub	midagi:5000
+toit	on:3333 oli:3333 talle:3333
+toitu	mis:3333 igatsema:3333 tellida:3333
+tol	hetkel:10000
+tooli	peal:10000
+toomas	on:3125 ei:2500 jookseb:625 oskab:625 pani:625 kutsus:625 tuleb:625 tahab:625 aega:625
+tore	elu:5000 daam:5000
+tuba	on:7500 oli:1250 koristada:1250
+tubli	kass:5000 koer:5000
+tugev	loom:2500 kui:2500 et:2500 tuul:2500
+tugevam	kui:10000
+tugevat	valu:5000 vihma:5000
+tule	siia:2667 mind:1333 pühapäeval:667 sisse:667 minu:667 minuga:667 laua:667 kolme:667 täna:667 eest:667
+tuleb	seda:769 tõsiselt:769 leppida:769 arvatavasti:769 sul:769 maailma:769 ta:769 välja:769 täna:769 tavaliselt:769
+tuled	homme:5000 minuga:5000
+tulen	tagasi:5714 koju:1429 üksi:1429 kohe:1429
+tulevad	tagasi:3333 lapsed:3333 siia:3333
+tulevikku	suunatud:5000 ei:5000
+tuli	kardina:1667 selleks:833 koju:833 teda:833 eile:833 pilvede:833 kirjutuslaua:833 otsekohe:833 üllatusena:833 välja:833
+tulid	ka:3333 toast:3333 olin:3333
+tulin	siia:10000
+tundi	tagasi:4000 ööpäevas:2000 hilinesid:2000 on:2000
+tundsin	ta:5000 end:2500 õlas:2500
+tundub	et:8571 liiga:1429
+tundus	jõgi:2500 teisest:2500 kena:2500 siiras:2500
+tunne	mind:2500 ennast:1250 sind:1250 seda:1250 meist:1250 oleks:1250
+tunneb	ja:6667 hästi:3333
+tunned	seda:4000 ennast:2000 teda:2000
+tunnen	seda:2500 kaasa:1250 ennast:1250 end:1250 oma:1250 head:1250 kergendust:1250
+tunnevad	ennast:5000 sind:5000
+tunni	pärast:6667 lõpus:3333
+tuul	pani:2500 on:2500 vaibus:2500
+tähestik	koosneb:5000 kirjutatakse:5000
+tähtsam	on:5000 nad:5000
+täielikult	jäätunud:10000
+täiesti	uskumatu:1250 punane:1250 tavalised:1250 korras:1250 vale:1250 ükskõik:1250 loogiline:1250 hull:1250
+täis	kõhuga:3333 pettumusi:3333
+täna	on:3091 õhtul:1091 ei:545 koju:364 pärastlõunal:364 õppima:364 koolis:364 või:182 tegin:182 külastasin:182
+tänan	väga:5714 sind:1429 küsimast:1429 et:1429
+tänava	lõpus:5000 vasakul:5000
+tänaval	enne:5000 elasid:5000
+tänu	sinu:3333 väärt:3333 söögi:3333
+täpselt	see:3333 tema:3333 nii:3333
+tõeliselt	hea:5000 kaunis:5000
+tõelist	sõpra:6667 armastust:3333
+tõenäoliselt	ma:1111 see:1111 väga:1111 ameeriklased:1111 kuulsaks:1111 sa:1111 magan:1111 jätavad:1111
+tõesti	ei:1250 haigeks:625 kohutav:625 armastasid:625 teadus:625 ära:625 uurima:625 nii:625 väga:625 välja:625
+tõi	kaasa:5000 mulle:5000
+tõin	raamatu:5000 talle:5000
+tõlge	on:5000 valmib:5000
+tõmbas	voodi:5000 ta:5000
+tõsine	olukord:10000
+tõttu	ei:2000 on:2000 blokeeritud:2000 suletud:2000 kooli:2000
+tõuse	üles:5000
+töö	kaunistab:1667 ära:1667 kell:1667 juba:1667 mis:1667 juures:1667
+tööd	läksime:909 tuleb:909 leida:909 mida:909 tehtud:909 poodi:909 teha:909 et:909 tegema:909 tegemas:909
+tööle	ei:2500 väga:2500 minema:2500 tagasi:2500
+töölt	pensionile:10000
+töötab	ikka:1667 siin:833 hästi:833 tehases:833 pangas:833 kõvasti:833 ööpäevaringselt:833 nii:833 sama:833 lennujaamas:833
+töötajad	streigivad:5000 ei:5000
+töötan	nüüd:3333 tema:1667 lennujaamas:1667 ma:1667
+töötanud	oleksin:3333 noorena:3333 kümme:3333
+töötas	terve:5000
+töötasin	selles:5000 kogu:5000
+töötavad	koos:3333
+tüdruk	on:4444 andis:1111 minu:1111 kandis:1111 kirjutab:1111 läks:1111
+tüdruksõber	on:10000
+tüdrukud	on:2000 ja:2000 naersid:2000 hakkasid:2000 tantsisid:2000
+tühi	koor:5000 on:5000
+tühistasin	kohtumise:5000 oma:5000
+tütar	on:5000 õpib:5000
+tüütab	mind:10000
+tšehhi	keel:5000
+ujub	väga:3333 jões:3333 vee:3333
+ujuda	üle:5000 ei:5000
+ujuma	minna:10000
+uks	on:3333 lahti:3333 väljastpoolt:3333
+ukse	taga:5000 kinni:1667 taha:1667 mulle:1667
+uksed	on:5000 lukku:5000
+umbes	miljonit:2857 poole:1429 pool:1429 kümme:1429 kolmsada:1429 minutit:1429
+unusta	oma:3333 kunagi:1667 ära:1667 raamatut:1667 et:1667
+unustas	oma:3333 lampi:3333 kuhu:3333
+unustasid	mune:3333 ta:3333 midagi:3333
+unustasin	oma:3333 mängu:3333
+unustasite	mune:5000 ta:5000
+usalda	sind:6667 enam:3333
+uskuda	et:10000
+usu	et:5455 mind:909 seda:909 oma:909 kedagi:909 sind:909
+usud	mind:5000
+usun	et:10000
+uue	maja:2000 kleidi:1000 valitsuse:1000 dimensiooni:1000 teleka:1000 kooliga:1000 särgi:1000 korteri:1000 kõvaketta:1000
+uuendasin	tarkvara:10000
+uuesti	proovima:2500 sekundi:2500 mida:2500 kohtuda:2500
+uurima	mis:10000
+uus	õpetaja:2857 romaan:1429 ja:1429 müts:1429
+uusi	ettepanekuid:3333 kingi:3333 nakatumise:3333
+uut	aastat:2500 ülikonda:1250 autot:1250 laulu:1250
+vaal	on:6000 ei:2000 pole:2000
+vaata	seda:2727 mis:1818 neid:909 kuud:909 sõnavara:909 palk:909 kuhu:909
+vaatab	toomas:3333 televiisorit:3333 nüüd:3333
+vaatame	mis:5000 tema:2500 neid:2500
+vaatas	teda:5000 üle:5000
+vaatasin	telekat:5000 eile:5000
+vaba	lauda:3333 iste:3333 päev:3333
+vabalt	ringi:5000 osaleda:5000
+vabandage	mis:5000 mind:5000
+vabandust	ma:4615 kui:1538 millegi:769 see:769 et:769 paluma:769 aga:769
+vabariigi	ametlik:5000 pealinn:5000
+vaevu	oma:5000 rongile:5000
+vahel	minna:5000 peale:5000
+vahet	kas:3333 pole:3333 seal:3333
+vahetasid	süsteemi:5000 riideid:5000
+vaid	vene:1818 imetaja:1818 teine:909 proovinud:909 oleksid:909 siis:909 miili:909 politseinikud:909 demokraatliku:909
+vait	jääda:5000 ja:5000
+vaja	on:1304 visadust:435 kasutada:435 raha:435 magada:435 klientidele:435 veini:435 voodit:435 minna:435 su:435
+vajab	tegemist:2500 uusi:2500 andekaid:2500 advokaati:2500
+vajame	õnnelik:2000 lauseid:2000 mõistlikku:2000 rohkem:2000 kirurgi:2000
+vajan	teie:2000 klaviatuuri:2000 aega:2000 juristi:2000 jahu:2000
+vale	arusaamine:3333 aadress:3333 nõu:3333
+valel	korrusel:6667 on:3333
+valge	kass:5714 hobune:1429 või:1429 päikesevari:1429
+valitseb	maailma:5000
+valmis	siit:1667 olla:1667 minema:1667 ei:1667 toomas:1667
+valmistatud	jaapanis:5000 koreas:5000
+vana	sa:2000 on:1333 ta:1333 teie:667 naine:667 maja:667 sõber:667 kui:667 su:667 ma:667
+vanad	olid:5000 karud:5000
+vanade	raamatute:5000 kommete:5000
+vanaisa	kalliks:2500 on:2500 suri:2500 loeb:2500
+vanas	lossis:5000 majas:5000
+vanem	vend:5000 kui:2500 inimene:2500
+vanemad	elavad:2222 tegelevad:1111 lennuõnnetuses:1111 olid:1111 läksid:1111 saatsid:1111 surid:1111 aitasid:1111
+vanemaid	kohtlevad:5000 nägid:5000
+vanemaks	ma:10000
+vannita	lapsed:10000
+vara	koju:2500 sest:2500 magama:2500 on:2500
+varakult	üles:10000
+varastas	mu:10000
+varastati	eile:10000
+varem	me:2222 rääkima:2222 tennist:1111 juhtunud:1111 luges:1111 olid:1111 või:1111
+varsti	saab:5000 muudame:5000
+varud	ei:5000 üle:5000
+vasakul	küljel:5000 on:5000
+vastab	tere:3333 teie:3333 igale:3333
+vastu	on:1429 panna:1429 võetud:1429 vimma:1429 allergiline:1429 puud:1429 midagi:1429
+vee	ära:6667 all:3333
+veel	on:345 siin:345 palju:345 valmis:345 külalisi:172 õlut:172 maksad:172 magada:172 tahavad:172 tahtsid:172
+veelgi	tugevam:5000
+veelkord	minna:5000 ei:5000
+veerand	üheksa:5000 kümme:5000
+veeta	ei:6667 sureksime:3333
+veetsin	eelmisel:5000 seal:5000
+veidi	valjemaks:3333 rohkem:3333
+vein	on:5000 see:5000
+vend	on:3333 elab:1667 tahab:1667 andis:833 ja:833 vaatab:833 tegeles:833
+venda	ja:5000 surid:5000
+vene	keel:3000 keele:3000 keelt:2000 keelest:1000 luuletaja:1000
+venna	loomaaeda:3333 silmas:3333 silmast:3333
+vennad	on:5000 surid:5000
+vesi	on:6250 seal:2500 ja:1250
+vett	jood:5000 ei:5000
+viga	on:10000
+vigu	teha:5000 ikka:5000
+vihane	olema:5000 oled:5000
+vihkab	ämblikke:5000 mind:5000
+vihkad	mind:5000 teda:5000
+vihkan	sind:833 prantsuse:833 selliseid:833 sinusuguseid:833 oma:833 keemiat:833 inglise:833 kõike:833 talve:833 metrooga:833
+vihkavad	mind:10000
+vihm	oli:5000 lakkas:5000
+vihma	sajab:6000 seetõttu:2000 käes:2000
+vihmavari	see:5000 on:5000
+vihmavarju	mille:3333 kaasa:3333 leidsid:3333
+vihmavesi	on:10000
+viies	keeles:5000 kuu:5000
+viimane	aste:1429 päev:1429 inimene:1429 kes:1429 stseen:1429 rong:1429 mäng:1429
+viimati	käisid:5000 nii:5000
+viin	su:6667 oma:3333
+viis	kuus:714 sõnaraamatut:714 venda:714 reisimiseks:714 elada:714 su:714 kassi:714 uute:714 aastat:714 nagu:714
+viiskümmend	osariiki:2500 liiget:2500 meetrit:2500 aastat:2500
+viska	oma:5000 seda:5000
+vist	teooria:5000 väga:5000
+voodi	on:5000 alt:5000
+voodisse	pead:5000 jääda:5000
+voolab	läbi:6667 kiiresti:3333
+väed	olid:10000
+väga	hea:826 hästi:744 ilus:496 lihtne:413 suur:331 väsinud:331 head:331 pikk:248 tundlik:165 väike:165
+vähe	aega:6667 ja:3333
+vähem	ma:3333 on:1667 ja:1667 räägiksid:1667 uhkust:1667
+väike	tüdruk:2000 laud:1000 pudel:1000 raamat:1000 mees:1000 koer:1000 poiss:1000 must:1000
+väiksem	puu:5000 kui:5000
+välismaal	õppida:6667 käid:1111 õppima:1111 veeta:1111
+välja	arvatud:1111 minna:1111 kirjutanud:1111 kompromissile:556 selgitada:556 lülitada:556 uue:556 ilmud:556 hüppamast:556 teeninud:556
+väljas	jalutamas:2500 söömas:2500 aga:2500 on:2500
+väljub	iga:6667 neljakümne:3333
+värvi	see:3333 õunad:3333 linnud:3333
+väsinud	ja:4286 välja:1429 praegu:1429 oled:1429 olla:1429
+väsisid	ära:5000 raha:5000
+väärt	veelgi:5000 seda:5000
+või	mitte:1250 kohvi:938 vastu:625 olla:625 mina:625 tüdruk:625 homme:312 mära:312 must:312 vanem:312
+võib	olla:5000 viia:833 joosta:833 vahel:833 see:833 imelikult:833
+võib-olla	andsin:3333 keegi:3333 tuleb:3333
+võid	selle:1667 rahuneda:1667 alustada:1667 meie:1667 lõpetada:1667 nüüd:1667
+võiks	isegi:5000 öelda:2500 üsna:2500
+võiksid	korraks:2500 sa:2500 olla:2500 seda:2500
+võiksin	akna:2500 sulle:2500 sinuga:2500 teha:2500
+võimalik	on:5000 elada:5000
+võimalus	raha:5000 võita:5000
+võimalust	sinuga:5000 seda:5000
+võime	seda:4000 näha:2000 me:2000 siin:2000
+võin	su:2222 oma:1111 sinna:1111 proovida:1111 alkoholi:1111 selle:1111 hetkeks:1111 seda:1111
+võite	koju:3333 alustada:3333 lõpetada:3333
+võitis	loteriiga:2500 matši:2500 jälle:2500 täna:2500
+võivad	visata:5000 valetada:5000
+võta	see:1765 oma:1765 meiega:588 paar:588 mul:588 juurde:588 seda:588 ennast:588 kingad:588 kõik:588
+võtab	aega:6667 iga:3333
+võtan	oma:4000 esimese:2000 vihmavarju:2000 kõik:2000
+võtke	kingad:2857 riidest:1429 rohtu:1429 prillid:1429 liiga:1429 mida:1429
+võtmed	on:5000 panin:5000
+võtnud	seda:10000
+võtsin	ja:3333 selle:3333 just:3333
+võttis	meid:2000 meie:2000 enda:2000 sule:2000
+ära	unusta:676 minu:405 oleme:270 seisa:270 lõpetama:270 ole:270 tegema:135 noid:135 rääkisin:135 enam:135
+ärkas	üles:6667 alarmi:3333
+õde	on:5556 ei:1111 eelistab:1111 nad:1111 ta:1111
+õhk	on:10000
+õhtuks	sööme:5000 kohtumine:5000
+õhtul	plaanis:1429 välja:1429 kodus:1429 öötaevas:714 läheb:714 malet:714 ära:714 nii:714 ei:714
+õhtust	maavärinat:5000
+õhtusöögiks	valmis:5000 midagi:5000
+õhtusööki	serveeritakse:3333 teha:3333 samal:3333
+õigeaegselt	mõtlesin:5000 valmis:5000
+õigus	vabalt:3333 elada:3333 õiglaselt:3333
+õigust	seda:10000
+õlut	on:6667 jood:3333
+õnne	sünnipäevaks:4000 täis:2000 kätte:2000 saladus:2000
+õnnelik	olemiseks:2000 või:2000 kui:2000 et:2000 olla:2000
+õpetab	inglise:5000
+õpetaja	on:3000 soovitas:1000 sõna:1000 julgustas:1000 vastab:1000 tänaseks:1000 ja:1000 kui:1000
+õpi	lugemist:2000 inglise:2000 oma:2000 luuletus:2000 kõndima:2000
+õpib	poola:2500 välismaal:2500 hiina:2500 saksa:2500
+õpid	poola:5000 inglise:5000
+õpilased	ei:5000 on:5000
+õpin	inglise:667 tihti:667 välismaal:667 kahte:667 midagi:667 eesti:667
+õppida	eesti:2000 inglise:2000 kuidas:2000
+õppima	hakkasid:5000
+õppimine	pole:5000 keerulisem:5000
+õppinud	väga:6667 kui:3333
+õppisime	vägivalda:5000 koolis:5000
+õppisin	sellest:5000 seda:5000
+õun	on:7500 kukkus:2500
+õunad	on:5000 juba:2500 või:2500
+öelda	et:10000
+öelge	talle:10000
+öelnud	tere:5000 et:5000
+öö	laseb:2500 aega:2500 läbi:2500 sõbra:2500
+ööd	kõige:2500 kõigile:2500 ema:2500
+öösel	hästi:5000 me:1667 väga:1667 tungis:1667
+ühe	firmaga:714 kivi:714 õlu:714 hea:714 tassikese:714 juustuburgeri:714 silma:714 juudi:714 loo:714 partii:714
+üheksa	kümme:2000 välja:2000 osa:2000 elu:2000
+ühel	päeval:3333 tänaval:3333 ajal:3333
+ühendriigid	koosnevad:5000 on:5000
+ühendriikides	räägitakse:3333 senaator:3333 on:3333
+ühte	muusikapala:2500 teenet:2500 kassi:2500 neist:2500
+ühtegi	tõelist:4000 ei:2000 pliiatsit:2000 tundi:2000
+üks	suur:952 mu:952 kaks:476 on:476 palve:476 viis:476 lastest:476 maasikas:476 tekk:476 maailma:476
+üksi	kodus:1429 rääkida:1429 minna:1429 elad:1429 elanud:1429 teha:1429 olla:1429
+ükskõik	kes:5000 mis:5000
+üldse	teate:2500 usaldada:1250 võimalik:1250 üllatunud:1250 raha:1250 tead:1250 mis:1250
+üle	jõe:1481 uhked:741 kesköö:370 kahekümne:370 uhke:370 viiekümne:370 mis:370 väga:370 nalja:370 saada:370
+üles	tõusma:3077 tõusnud:769 minema:769 leida:769 äratasin:769 liiga:769 seitse:769 kell:769 osakas:769 streikima:769
+ülikooli	neli:5000 või:5000
+ümber	järve:5000 laua:5000
+üpris	uus:5000 selge:5000
+ürita	laiselda:5000 natuke:5000
+üritan	natuke:2500 seda:2500 artiklit:2500 ta:2500
+üsna	puhevil:2000 palju:2000 ootamatu:2000 entusiastlik:2000 külm:2000
+ütle	talle:3846 mulle:2308 tõtt:769 siis:769 midagi:769 mu:769
+ütleb	aitäh:5000 koerale:5000
+ütled	oma:5000 kuidas:5000
+ütlema	jah:3333 mida:3333 peaksin:3333
+ütlen	sulle:5000
+ütles	et:5714 mulle:3571 õpetaja:714
+ütlesid	et:5000 mulle:2500 jah:2500
+ütlesin	sulle:3333 talle:1667 neile:1667 midagi:1667
+ütlevad	talle:6667 et:3333
+šokolaadi	ära:5000 eest:5000
+<s> anna	mulle:4000 talle:2000
+<s> arst	on:3333
+<s> ei	ole:2000 see:2000 tea:1333 või:1333 ei:1333
+<s> eile	sadas:2857
+<s> elu	on:5714 pole:2857
+<s> ema	ostis:2857
+<s> head	ööd:3333 aega:1667 uut:1667
+<s> hei	kus:3333
+<s> homme	on:6250 ma:2500
+<s> isa	on:2308 ostis:1538
+<s> jah	see:2500
+<s> kas	sa:4078 ma:806 see:714 sul:668 te:461
+<s> kass	on:2000 magab:1333 püüdis:1333 joob:1333
+<s> keegi	ei:4762 teine:2381 on:952
+<s> kell	on:10000
+<s> kes	on:1562 see:1250 seda:625 selle:469 te:312 need:312
+<s> koer	on:1667 sööb:1250 magab:1250 haukus:833
+<s> kuhu	see:2308 sa:2308 nad:1538 te:1538
+<s> kui	palju:1282 kaua:1282 sa:1154 vana:1026 tihti:513 me:385 ma:385 kaugel:385
+<s> kuidas	see:2093 sa:1395 te:698 su:698 sul:465 ma:465 teil:465 teie:465
+<s> kuigi	mulle:3333
+<s> kuna	sa:5000
+<s> kus	on:2687 sa:1493 mu:1045 su:597 asub:448 ta:448 see:448
+<s> kust	sa:5000 te:2500
+<s> kuu	on:3333
+<s> kõik	on:1765 inimesed:588
+<s> ma	ei:2203 olen:1014 tahan:709 tean:316 pean:316
+<s> maja	on:3750
+<s> me	ei:1181 oleme:866 elame:787 räägime:394 peaksime:315 peame:315 kõik:315 olime:315
+<s> mees	on:6667
+<s> meie	kool:1875
+<s> meil	on:6667 pole:1250 ei:833
+<s> mida	sa:3793 nad:690 see:517 ma:517 me:517 te:517 teha:345 vanemaks:345
+<s> miks	sa:5479 ma:959 see:548
+<s> millal	sa:4500 see:1500 on:1000 te:1000
+<s> milline	on:3000
+<s> millist	raamatut:7143
+<s> mina	ei:2800 olen:2000 ka:800 räägin:800
+<s> minu	isa:1447 ema:1184 nimi:921 maja:921
+<s> mis	on:2121 sa:758 sul:455 värvi:455 ma:455 see:455 kell:455 filmist:303
+<s> mitte	keegi:4286
+<s> mitu	hammast:2222
+<s> mu	isa:1500 emakeel:1375 vend:625 naine:375 ema:375 vanemad:375
+<s> mul	on:7538 ei:1154 pole:1000
+<s> mulle	meeldib:6000 ei:2000 meeldivad:1091
+<s> mõned	inimesed:7143
+<s> nad	ei:1398 on:1290 elavad:323
+<s> need	on:2778 pirnid:1111
+<s> nüüd	ma:2000 on:2000
+<s> oled	sa:10000
+<s> olen	kindel:1429 juba:714
+<s> oli	pime:2857
+<s> on	see:3636
+<s> palun	ära:1489 tule:851 sulge:426 kiirusta:426 tee:426 vannita:426 kasutage:426 vabandust:426
+<s> räägi	minule:1818
+<s> sa	ei:2361 oled:2153 pead:903 tead:417 räägid:347
+<s> seal	ei:3333
+<s> seda	on:3750
+<s> see	on:4539 ei:780 oli:709
+<s> selle	raamatu:3000
+<s> selles	järves:1818
+<s> siin	on:6923 lõhnab:1538
+<s> sina	oled:3750
+<s> sinu	asemel:1333 ema:1333
+<s> sul	on:6087 ei:1304
+<s> ta	on:1781 ei:877 elab:356
+<s> tal	on:7879 ei:909
+<s> talle	meeldib:8333
+<s> te	ei:2727 olete:2727 peate:1364 räägite:909
+<s> tee	seda:2857
+<s> tema	on:1500 käitumine:500 ema:500
+<s> temast	sai:5000 saab:3333
+<s> tere	õhtust:1364 hommikust:1364 tulemast:909 päevast:909 kas:909
+<s> thomas	ei:4000 ütles:2000
+<s> tom	on:1579 ei:1053 ütles:526 ja:526 pole:526
+<s> tomi	käed:1429 ema:1429
+<s> tomil	on:7143 oli:1429 ja:714
+<s> tomile	meeldib:5455 ei:2727
+<s> toomas	on:3333 ei:2667
+<s> tule	siia:3000
+<s> täna	on:6364 ei:1364
+<s> tänan	väga:5714
+<s> vaata	seda:2222 mis:2222
+<s> vabandust	ma:6667
+<s> võta	see:2000 oma:2000
+<s> ära	unusta:1220 minu:732 ole:488
+<s> ütle	mulle:3750 talle:3750
+aga ma	ei:8571
+arvan et	me:2609 ma:1304 tal:870 sa:870
+ei karda	midagi:4286
+ei meeldi	mulle:833
+ei mäleta	kuidas:3333
+ei ole	mu:362 midagi:362
+ei olnud	nii:1250
+ei pea	homme:1429 täna:1429
+ei räägi	prantsuse:1429 inglise:1071 eesti:714 minuga:714
+ei saa	aru:1429 seda:1224 midagi:612 kunagi:408 enam:408 sind:408 sulle:408
+ei suuda	otsustada:2500 uskuda:2500
+ei taha	sinuga:769 kooli:769 et:769
+ei tea	mida:1429 kus:1143 kas:1143 midagi:857 tema:571 mis:571 kes:571 kuidas:571
+ei teadnud	seda:4444 et:3333
+ei tunne	mind:3333
+ei usu	et:6000
+ema on	siin:1538
+emakeel on	mandariini:1667
+et ma	ei:2571 olen:2286 seda:857 oleksin:571 sind:571 joon:571
+et me	peaks:7143
+et mul	on:5714
+et on	aeg:5000
+et sa	oled:1667 ei:1111 tahad:556 eksiks:556 saad:556 vihkad:556
+et see	on:1875 võib:1250
+et ta	ei:3333 on:2000
+hea meel	et:7143
+isa on	hea:2308 advokaat:1538 väga:1538
+ja ma	tahan:6667
+kas ma	saan:1750 olen:1500 võin:1500 saaksin:1250 võiksin:500 pean:500 pole:500 näen:500
+kas sa	oled:1484 räägid:1154 tahad:714 ei:495 saad:440 tead:440
+kas see	on:6667 oli:909 töötab:606
+kas sul	on:7586
+kas sulle	meeldivad:4545 meeldib:3636
+kas ta	on:3571 räägib:1429 kasutab:1429
+kas te	räägite:1429 olete:1429 tahate:1429 üldse:952
+kas teil	on:7500
+kass on	must:2857
+keegi ei	tea:1765 taha:1176 mäleta:1176
+keegi teine	ei:4444
+keel on	mu:6111
+kell on	pool:3000 veerand:1000
+kes on	parem:1538 see:1538
+kes see	on:4000
+kindel et	sa:3333
+koer on	valge:2000 surnud:2000
+kui kaua	oled:2000 võtab:2000 see:2000
+kui palju	see:3333
+kui sa	tahad:1111 räägid:1111
+kui vana	sa:3000 on:2000 ta:2000
+kus on	lähim:1429 minu:952 vesi:952
+kus sa	olid:1667 oled:1667
+liiga palju	liha:3333
+ma annan	sulle:6667
+ma armastan	sind:1600 seda:800
+ma arvan	et:10000
+ma arvasin	et:8333
+ma ei	saa:1139 tea:1097 ole:928 taha:802 räägi:759
+ma joon	selle:2500 ainult:2500
+ma lähen	homme:1250 nüüd:1250
+ma näen	et:2857
+ma nägin	koera:2500
+ma oleksin	pidanud:5714
+ma olen	väga:424 valmis:424
+ma olin	väga:2500
+ma ostsin	eile:3750 selle:2500
+ma pean	seda:1667 nüüd:833 õppima:556 ootama:556 minema:556 sind:556
+ma pole	veel:1500 sellest:1000
+ma räägin	sulle:1250 prantsuse:833 inglise:833
+ma saaksin	rääkida:3333
+ma saan	seda:1176
+ma tahan	saada:563 et:563 sind:423
+ma tahtsin	temaga:3333 ainult:3333
+ma tean	et:5357 mida:1071 millest:714
+ma teen	seda:4286 selle:2857
+ma tunnen	seda:2857
+ma võin	su:2222
+ma ütlesin	sulle:3333
+maja on	suur:1333
+me ei	saa:3333 vaja:2000 ole:1333
+meeldib see	plaan:2500
+meil on	vaja:1111
+mida ma	tean:1667
+mida nad	tahavad:2857
+mida sa	teed:909 mõtled:909 tahad:909 veel:606 tegid:606
+mida ta	peab:4286
+miks ma	peaksin:3750
+miks sa	nii:952 ei:714 seda:714 õpid:476
+mina ei	usu:2857 tea:2857
+minu ema	on:5556
+minu isa	on:4545
+minu maja	on:4444 asub:2222
+minu nimi	on:10000
+mis ma	tegema:2857
+mis on	su:3125 teie:1250
+mis see	on:6250
+mitte keegi	ei:8333
+mu emakeel	on:8182 ei:1818
+mu isa	on:2143
+mul ei	ole:8750 olnud:1250
+mul on	kaks:1509 kolm:849 vaja:566 hea:566 palju:472
+mul pole	veel:1429 selle:1429
+mulle ei	meeldi:8333
+mulle meeldib	see:1515 su:909 tema:606
+nad ei	teadnud:1429
+nad on	ka:1333
+naine on	rase:3333
+need on	minu:2500 sinu:2500 kõik:2500
+oled sa	veel:2000 siin:2000
+on hea	meel:3158 inimene:1053
+on ikka	veel:5000
+on ilus	ilm:1538
+on kaks	last:909 tütart:909
+on kolm	last:1667
+on kõik	mida:2500
+on liiga	väike:2222 kallis:2222
+on meie	jaoks:2222
+on minu	oma:1765 raamat:588 õde:588 sõbrad:588 lemmik:588
+on mu	emakeel:5789
+on oma	ema:2222
+on palju	raha:1176 järvi:1176
+on parem	kui:8571
+on see	mille:1111 tõsi:1111
+on selle	kohta:3333
+on sinu	auto:1053 oma:1053 jaoks:1053 koer:1053
+on su	lemmik:2727
+on suur	maja:3750
+on väga	ilus:1154 hea:1154 suur:769 lihtne:577 pikk:577 tundlik:385 head:385 maitsev:385
+on üks	mu:2500
+parem kui	mitte:2500
+pean seda	tegema:3333
+prantsuse keelt	väga:2500
+sa arvad	et:8750
+sa ei	pea:1455 saa:1091 ole:909 tea:545 karda:364 taha:364 peaks:364
+sa näed	seda:3333
+sa oled	väga:735
+sa pead	seda:1538 mulle:1538
+sa saad	mulle:2000
+sa tahad	midagi:1579 olla:1053
+sa tead	et:2500 miks:1250
+see ei	ole:6897 olnud:1034
+see kõik	oli:3333
+see maja	on:5000
+see oli	väga:1071 minu:714 tema:714 liiga:714 päris:714
+see on	minu:723 väga:542 sinu:542 huvitav:361 kõik:301
+see pole	minu:1818
+see raamat	on:3333
+selle raamatu	läbi:2500
+siin on	minu:2500 see:1667 sinu:1667
+soovin et	sa:5000
+sul on	väga:455 õigus:455
+ta ei	ole:2051 saanud:769 tahtnud:513 saa:513 räägi:513 tunne:513 oska:513
+ta on	väga:595 minust:476 oma:357 juba:357 haige:357
+ta peab	tegema:5000
+ta tegi	kooki:3333
+ta ütles	mulle:5000 et:5000
+tal on	rohkem:667 kolm:667 koer:667 kaks:667
+talle et	ma:7143
+te olete	koos:2727 selle:1818
+tean et	sa:2941 mul:1176 see:1176 ma:1176
+tom ei	tahtnud:3333
+tom on	peaaegu:2000
+tomil on	kõrini:909
+täna õhtul	plaanis:3333 välja:3333
+vabandust ma	ei:5000
+ütles et	ta:3750 on:2500

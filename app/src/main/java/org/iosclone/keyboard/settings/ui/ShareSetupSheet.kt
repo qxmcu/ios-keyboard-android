@@ -46,33 +46,13 @@ object SharedSetupStart { @Volatile var pendingCode: String? = null }
  * Share My Setup (1.6.0): what goes into the link, what never does, and Copy / Share.
  */
 @Composable
-fun ShareSetupSheet(summary: ShareSetup.Summary, onCopy: () -> Unit, onShare: () -> Unit, onDone: () -> Unit) = CompactDialogText {
+fun ShareSetupSheet(summary: ShareSetup.Summary, onCopy: () -> Unit, onShare: () -> Unit, onDone: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val appear by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "share")
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * appear))
-            .tapOutsideToClose { onDone() }
-    ) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).systemBarsPadding()
-                .padding(12.dp).widthIn(max = 420.dp).fillMaxWidth()
-                .alpha(appear)
-                .clip(RoundedCornerShape(28.dp))
-                .background(glassCard(dark).copy(alpha = if (dark) 0.98f else 0.985f))
-                .border(0.8.dp, glassEdge(dark), RoundedCornerShape(28.dp))
-                .keepTapsInside()
-                .padding(20.dp)
-        ) {
-            Text(tr("Share My Setup"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = text)
-            Spacer(Modifier.height(4.dp))
-            Text(tr("One link with your keyboard's look and layout. Anyone with iOS Keyboard can open it and use the same setup."), fontSize = 14.sp, color = sub)
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(glassCapsule(dark)).padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    GlassSheet("Share My Setup", onDone, subtitle = "One link with your keyboard's look and layout. Anyone with iOS Keyboard can open it and use the same setup.", tag = "share_sheet") {
+            Column(Modifier.fillMaxWidth().glassInset().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Line(true, tr(if (summary.customLook) "Custom theme and colours" else "Theme (iOS look)"), text)
                 Line(true, tr("Settings: {0} (layout, rows, sounds, haptics, fonts, size)").replace("{0}", summary.settings.toString()), text)
                 if (summary.layouts > 0) Line(true, tr("Custom layouts: {0}").replace("{0}", summary.layouts.toString()), text)
@@ -82,21 +62,21 @@ fun ShareSetupSheet(summary: ShareSetup.Summary, onCopy: () -> Unit, onShare: ()
                 Line(false, tr("Never included: API keys, learned words, clipboard, text replacements"), sub)
             }
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassCapsuleButton("Copy Link", onCopy, Modifier.weight(1f))
-                GlassCapsuleButton("Share…", onShare, Modifier.weight(1f), prominent = true)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassWideButton("Copy Link", onCopy, Modifier.weight(1f))
+                GlassWideButton("Share…", onShare, Modifier.weight(1f), GlassTone.PROMINENT)
             }
-        }
     }
 }
 
 @Composable
 private fun Line(included: Boolean, label: String, color: Color) {
+    val dark = isSystemInDarkTheme()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(20.dp).clip(CircleShape).background(if (included) Color(0xFF34C759) else Color(0xFF8E8E93).copy(alpha = 0.35f)),
-            contentAlignment = Alignment.Center) {
-            Text(if (included) "✓" else "–", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        if (included) GlassCheck(true)
+        else Box(Modifier.size(24.dp).glassButtonFace(dark, CircleShape), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(org.iosclone.keyboard.R.drawable.ic_set_close), null, tint = iosSecondary(dark), modifier = Modifier.size(13.dp))
         }
-        Text(label, fontSize = 14.sp, color = color, modifier = Modifier.padding(start = 10.dp))
+        Text(label, fontSize = 15.sp, color = color, modifier = Modifier.padding(start = 12.dp))
     }
 }

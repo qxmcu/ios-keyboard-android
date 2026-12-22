@@ -48,6 +48,10 @@ class EmojiPickerView @JvmOverloads constructor(
     var onSearchRequested: (() -> Unit)? = null
     var onSearchClosed: (() -> Unit)? = null
     var onRecentsChanged: ((List<String>) -> Unit)? = null
+    /** GIF page (only when GIFs are on in Settings). */
+    var onGifClicked: (() -> Unit)? = null
+    var showGif: Boolean = false
+        set(value) { field = value; gifBtn.visibility = if (value) View.VISIBLE else View.GONE }
 
     private val d = resources.displayMetrics.density
     private val searchPill: LinearLayout
@@ -59,6 +63,7 @@ class EmojiPickerView @JvmOverloads constructor(
     private val resultsManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
     private val categoryBar: LinearLayout
     private val backToAlphaBtn: TextView
+    private val gifBtn: TextView
     private val backspaceBtn: ImageView
     private val bottomBar: LinearLayout
     private val globeIconView: ImageView
@@ -86,11 +91,23 @@ class EmojiPickerView @JvmOverloads constructor(
 
     /** Bottom bar (globe / mic) visibility and the space reserved under it for the nav bar. */
     var showMic = true
-        set(v) { field = v; micIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE }
+        set(v) {
+            field = v
+            micIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE
+            updateBottomBar()
+        }
 
     /** iOS: with one keyboard the globe would just repeat ABC, so only ABC is shown. */
     var showGlobe: Boolean = true
-        set(v) { field = v; globeIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE }
+        set(v) {
+            field = v
+            globeIconView.visibility = if (v) View.VISIBLE else View.INVISIBLE
+            updateBottomBar()
+        }
+
+    private fun updateBottomBar() {
+        bottomBar.visibility = if (!isSearching && (showGlobe || showMic)) View.VISIBLE else View.GONE
+    }
 
     init {
         EmojiData.init(context)
@@ -195,6 +212,18 @@ class EmojiPickerView @JvmOverloads constructor(
             setOnClickListener { onBackToAlphaClicked?.invoke() }
         }
         categoryBar.addView(backToAlphaBtn)
+        gifBtn = TextView(context).apply {
+            text = tr("GIF")
+            textSize = 12f
+            gravity = Gravity.CENTER
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, (24 * d).toInt()).apply { marginEnd = (4 * d).toInt() }
+            setPadding((6 * d).toInt(), 0, (6 * d).toInt(), 0)
+            contentDescription = tr("GIFs")
+            visibility = View.GONE
+            setOnClickListener { onGifClicked?.invoke() }
+        }
+        categoryBar.addView(gifBtn)
         for (cat in barCategories) {
             val iv = ImageView(context).apply {
                 layoutParams = LayoutParams(0, (30 * d).toInt(), 1f)
@@ -358,7 +387,7 @@ class EmojiPickerView @JvmOverloads constructor(
         recyclerView.layoutManager = gridManager
         sectionTitle.visibility = View.VISIBLE
         categoryBar.visibility = View.VISIBLE
-        bottomBar.visibility = View.VISIBLE
+        updateBottomBar()
         searchClose.visibility = View.GONE
         updateSearchField()
         rebuildBrowseList()
@@ -513,10 +542,7 @@ class EmojiPickerView @JvmOverloads constructor(
                 val padH = (16 * density).toInt()
                 val padV = (8 * density).toInt()
                 setPadding(padH, padV, padH, padV)
-                background = GradientDrawable().apply {
-                    setColor(currentTheme.accentBlue)
-                    cornerRadius = 19f * density
-                }
+                background = GlassFace(currentTheme.accentBlue, currentTheme.isDark, density)
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, (38 * density).toInt())
                 isClickable = true
                 isFocusable = true
@@ -542,10 +568,7 @@ class EmojiPickerView @JvmOverloads constructor(
                 val padH = (16 * density).toInt()
                 val padV = (8 * density).toInt()
                 setPadding(padH, padV, padH, padV)
-                background = GradientDrawable().apply {
-                    setColor(currentTheme.accentBlue)
-                    cornerRadius = 19f * density
-                }
+                background = GlassFace(currentTheme.accentBlue, currentTheme.isDark, density)
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, (38 * density).toInt()).apply {
                     bottomMargin = (8 * density).toInt()
                 }
@@ -604,6 +627,11 @@ class EmojiPickerView @JvmOverloads constructor(
         sectionTitle.setTextColor(theme.textSecondary)
         searchClose.setTextColor(theme.accentBlue)
         backToAlphaBtn.setTextColor(theme.textPrimary)
+        gifBtn.setTextColor(theme.textSecondary)
+        gifBtn.background = GradientDrawable().apply {
+            setStroke((1.3f * d).toInt().coerceAtLeast(1), theme.textSecondary)
+            cornerRadius = 5f * d
+        }
         backspaceBtn.setColorFilter(theme.textPrimary)
         globeIconView.setColorFilter(theme.bottomIcon)
         micIconView.setColorFilter(theme.bottomIcon)

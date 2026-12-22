@@ -80,6 +80,138 @@ object ImportedDictionaries {
         return best.size
     }
 
+    /** What a file holds, before anything is saved (the preview sheet). */
+    data class Parsed(
+        val words: LinkedHashMap<String, Int>,
+        /** Lines left out, by reason: "empty", "comment", "too long", "not letters". */
+        val skipped: Map<String, Int>,
+        /** Gboard shortcuts (shortcut → word), for Text Replacement. */
+        val shortcuts: List<Pair<String, String>>,
+        /** "text", "csv", "gboard" or "json". */
+        val format: String,
+    )
+
+    /** Why a line can't be used, or null when it holds a word. */
+    private fun skipReason(raw: String): String {
+        val line = raw.trim().removePrefix("\uFEFF")
+        if (line.isEmpty()) return "empty"
+        if (line.startsWith("#") || line.startsWith("//") || line.startsWith("dictionary=") || line.startsWith("shortcut=") ||
+            line.startsWith("bigram=")) return "comment"
+        val word = if (line.startsWith("word=")) line.substringAfter("word=").substringBefore(',')
+            else line.substringBefore('\t').substringBefore(' ').substringBefore(',').substringBefore(';')
+        return if (word.trim().length > 48) "too long" else "not letters"
+    }
+
+    /**
+     * Reads a picked file: a plain or counted list, CSV ("word,count", header skipped),
+     * Gboard's personal dictionary export (a ZIP with dictionary.txt) or this keyboard's own
+     * learned-words JSON.
+     */
+    fun parse(bytes: ByteArray): Parsed {
+        val words = LinkedHashMap<String, Int>()
+        val skipped = LinkedHashMap<String, Int>()
+        val shortcuts = ArrayList<Pair<String, String>>()
+        fun put(w: String, f: Int) { if (words.size < MAX_WORDS || w in words) words[w] = maxOf(words[w] ?: 0, f) }
+        fun skip(reason: String) { skipped[reason] = (skipped[reason] ?: 0) + 1 }
+        // Gboard: a ZIP holding dictionary.txt ("word<TAB>shortcut<TAB>locale").
+        if (bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) {
+            var text: String? = null
+            try {
+                java.util.zip.ZipInputStream(bytes.inputStream()).use { z ->
+                    while (true) {
+                        val e = z.nextEntry ?: break
+                        if (!e.isDirectory && e.name.substringAfterLast('/').endsWith(".txt")) { text = z.readBytes().toString(Charsets.UTF_8); break }
+                    }
+                }
+            } catch (_: Exception) {}
+            for (l in text.orEmpty().lines()) {
+                val t = l.trim()
+                if (t.isEmpty()) { skip("empty"); continue }
+                if (t.startsWith("#")) { skip("comment"); continue }
+                val cols = l.split('\t')
+                val w = clean(cols[0])
+                if (w == null) { skip(skipReason(cols[0])); continue }
+                put(w, 128)
+                val sc = cols.getOrNull(1)?.trim().orEmpty()
+                if (sc.isNotEmpty()) shortcuts += sc to cols[0].trim()
+            }
+            return Parsed(words, skipped, shortcuts, "gboard")
+        }
+        val text = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
+        // This keyboard's learned-words export: {"user_words":[{"word":…,"freq":…}]}.
+        if (text.trimStart().startsWith("{")) {
+            try {
+                val arr = org.json.JSONObject(text).optJSONArray("user_words")
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        val o = arr.optJSONObject(i) ?: continue
+                        val w = clean(o.optString("word"))
+                        if (w == null) skip("not letters") else put(w, o.optInt("freq", 128).coerceIn(1, 255))
+                    }
+                    return Parsed(words, skipped, shortcuts, "json")
+                }
+            } catch (_: Exception) {}
+        }
+        val lines = text.lines()
+        val first = lines.firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+        val csv = first.count { it == ',' } >= 1 && !first.startsWith("word=")
+        lines.forEachIndexed { i, l ->
+            // CSV header ("word,count", "Word,Frequency"…): its second field isn't a number.
+            if (csv && l.trim() == first && i == lines.indexOfFirst { it.isNotBlank() } &&
+                first.substringAfter(',').trim().takeWhile { it != ',' }.toLongOrNull() == null &&
+                first.substringAfter(',').isNotBlank()) { skip("comment"); return@forEachIndexed }
+            if (i == lines.lastIndex && l.isEmpty()) return@forEachIndexed
+            val parsed = parseLine(l)
+            if (parsed == null) skip(skipReason(l)) else put(parsed.first, parsed.second)
+        }
+        return Parsed(words, skipped, shortcuts, if (csv) "csv" else "text")
+    }
+
+    /** Saves [words] as [language]'s list: added to the list there (keeping the higher count) or replacing it. */
+    fun save(context: Context, language: LanguageLayout, words: Map<String, Int>, merge: Boolean): Int {
+        val counts = LinkedHashMap<String, Long>()
+        if (merge) counts.putAll(words(context, language))
+        for ((w, f) in words) counts[w] = maxOf(counts[w] ?: 0L, countFor(f))
+        return writeCounts(context, language, counts)
+    }
+
+    private fun writeCounts(context: Context, language: LanguageLayout, counts: Map<String, Long>): Int {
+        if (counts.isEmpty()) { delete(context, language); return 0 }
+        dir(context).mkdirs()
+        val tmp = File(dir(context), language.name + ".tmp")
+        tmp.bufferedWriter().use { out ->
+            for ((w, c) in counts.entries.sortedByDescending { it.value }.take(MAX_WORDS)) { out.write(w); out.write("\t"); out.write(c.toString()); out.write("\n") }
+        }
+        val dest = file(context, language)
+        dest.delete()
+        if (!tmp.renameTo(dest)) { tmp.copyTo(dest, overwrite = true); tmp.delete() }
+        return minOf(counts.size, MAX_WORDS)
+    }
+
+    /** The list's words, most common first (the Word List editor). */
+    fun wordList(context: Context, language: LanguageLayout): List<String> {
+        val f = file(context, language)
+        if (!f.isFile) return emptyList()
+        return try { f.useLines { l -> l.mapNotNull { it.substringBefore('\t').takeIf { w -> w.isNotEmpty() } }.toList() } } catch (_: Exception) { emptyList() }
+    }
+
+    /** Adds one word (false when it isn't a word). */
+    fun addWord(context: Context, language: LanguageLayout, word: String): Boolean {
+        val w = clean(word) ?: return false
+        val counts = LinkedHashMap(words(context, language))
+        counts[w] = maxOf(counts[w] ?: 0L, countFor(128))
+        writeCounts(context, language, counts)
+        return true
+    }
+
+    fun removeWord(context: Context, language: LanguageLayout, word: String) {
+        val counts = LinkedHashMap(words(context, language))
+        if (counts.remove(word) != null) writeCounts(context, language, counts)
+    }
+
+    /** One word per line, for sharing. */
+    fun exportText(context: Context, language: LanguageLayout): String = wordList(context, language).joinToString("\n", postfix = "\n")
+
     /** Frequency 1..255 → a corpus-like count (a list word ranks like a fairly common word). */
     fun countFor(freq: Int): Long = 20_000L + freq.coerceIn(1, 255) * 1_500L
 

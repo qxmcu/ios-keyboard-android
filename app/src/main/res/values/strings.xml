@@ -7,10 +7,15 @@
     <!-- Subtypes -->
     <string name="subtype_en_us">English (US)</string>
     <string name="subtype_es_es">Spanish (Español)</string>
+    <string name="subtype_en_gb">English (UK)</string>
+    <string name="subtype_es_419">Spanish (Latin America)</string>
     <string name="subtype_fr_fr">French (Français)</string>
     <string name="subtype_de_de">German (Deutsch)</string>
     <string name="subtype_ru_ru">Russian (Русский)</string>
     <string name="subtype_ar">Arabic (العربية)</string>
+    <string name="subtype_vi">Vietnamese (Tiếng Việt)</string>
+    <string name="subtype_fa">Persian (فارسی)</string>
+    <string name="subtype_pt_br">Português (Brasil)</string>
 
     <!-- Settings Sections -->
     <string name="section_activation">Activation</string>

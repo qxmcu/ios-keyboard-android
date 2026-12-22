@@ -14,7 +14,7 @@ class AlphabetCoverageTest {
         LanguageLayout.CYRILLIC to "ru", LanguageLayout.ITALIAN to "it", LanguageLayout.PORTUGUESE to "pt", LanguageLayout.DUTCH to "nl",
         LanguageLayout.POLISH to "pl", LanguageLayout.SWEDISH to "sv", LanguageLayout.NORWEGIAN to "no", LanguageLayout.DANISH to "da",
         LanguageLayout.TURKISH to "tr", LanguageLayout.INDONESIAN to "id", LanguageLayout.UKRAINIAN to "uk"
-    )
+    ) + org.iosclone.keyboard.layout.ImportedLayouts.specs.mapValues { it.value.code }
 
     /** Arabic, Hindi, Thai, Korean have no word list: check their full alphabets. */
     private val alphabets = mapOf(
@@ -40,9 +40,15 @@ class AlphabetCoverageTest {
         val missing = ArrayList<String>()
         for ((lang, code) in files) {
             // Words of this language's script only (subtitle lists contain some English, and Russian in Ukrainian).
-            val cyr = lang == LanguageLayout.CYRILLIC || lang == LanguageLayout.UKRAINIAN
-            val chars = (File(System.getProperty("packs.dir"), "dictionaries/${code}_words.txt").takeIf { it.isFile } ?: File("src/main/assets/dictionaries/${code}_words.txt")).readLines().take(3000)
+            val cyr = lang == LanguageLayout.CYRILLIC || lang == LanguageLayout.UKRAINIAN ||
+                lang == LanguageLayout.BULGARIAN || lang == LanguageLayout.MACEDONIAN || lang == LanguageLayout.KAZAKH
+            val src = File(System.getProperty("packs.dir"), "dictionaries/${code}_words.txt").takeIf { it.isFile } ?: File("src/main/assets/dictionaries/${code}_words.txt")
+            if (!src.isFile) { missing += "$lang: no word list"; continue }
+            // A 1.7.0 keyboard: only words written in that keyboard's script.
+            val script = org.iosclone.keyboard.layout.ImportedLayouts.specs[lang]?.let { Character.UnicodeScript.of(it.rows.joinToString("").first { c -> c.isLetter() }.code) }
+            val chars = src.readLines().take(3000)
                 .map { it.substringBefore('\t') }
+                .filter { w -> script == null || w.filter { it.isLetter() }.all { Character.UnicodeScript.of(it.code) == script } }
                 .filter { w -> if (cyr) w.all { it in '\u0400'..'\u04FF' } else w.none { it in '\u0400'..'\u04FF' } }
                 .filter { w -> lang != LanguageLayout.UKRAINIAN || w.none { it in "ъыэё" } }
                 .filter { w -> lang != LanguageLayout.CYRILLIC || w.all { it in "абвгдеёжзийклмнопрстуфхцчшщъыьэюя-" } }

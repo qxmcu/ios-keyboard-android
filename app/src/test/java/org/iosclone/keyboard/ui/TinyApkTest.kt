@@ -71,6 +71,51 @@ class TinyApkTest {
         assertTrue(what, cond())
     }
 
+    /** Updating from 1.6.3: lists it downloaded are replaced by this version's, once, on Wi-Fi. */
+    @Test fun oldDownloadsAreRefreshedAfterAnUpdate() {
+        val prefs = org.iosclone.keyboard.settings.KeyboardPreferences(ctx).apply { packsCheckedFor = "" }
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        fun wifi(on: Boolean) = Shadows.shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+            .also { if (on) Shadows.shadowOf(it).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                    else Shadows.shadowOf(it).removeCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED) })
+        val ru = "dictionaries/ru_words.txt"; val de = "dictionaries/de_words.txt"
+        val dir = File(ctx.filesDir, "packs/dictionaries").apply { mkdirs() }
+        File(dir, "ru_words.txt").writeBytes(File("../packs/$ru").readBytes())
+        assertTrue(Packs.downloadNow(ctx, de))
+        fetched.clear()
+        assertEquals("only the old one", listOf(ru), Packs.outdated(ctx))
+        val good = Packs.fetchForTest
+        wifi(false); Packs.forgetRefreshForTest()
+        Packs.refreshAfterUpdate(ctx, prefs); Thread.sleep(200)
+        assertTrue("never on mobile data", fetched.isEmpty())
+        wifi(true)
+        // No answer: the old list stays in use and it tries again later.
+        Packs.fetchForTest = { null }; Packs.forgetRefreshForTest()
+        Packs.refreshAfterUpdate(ctx, prefs); Thread.sleep(300)
+        assertEquals("", prefs.packsCheckedFor)
+        assertTrue(Packs.file(ctx, ru)!!.length() > 0)
+        Packs.fetchForTest = good; Packs.forgetRefreshForTest()
+        val changed = ArrayList<String>()
+        Packs.refreshAfterUpdate(ctx, prefs) { changed += it }
+        waitFor("refreshed") { prefs.packsCheckedFor.isNotEmpty() && changed.isNotEmpty() }
+        assertEquals(listOf(ru), changed)
+        assertEquals("nothing else is downloaded", listOf(ru), fetched.toList())
+        assertEquals(File(repoPacks, ru).length(), Packs.file(ctx, ru)!!.length())
+        fetched.clear(); Packs.forgetRefreshForTest()
+        Packs.refreshAfterUpdate(ctx, prefs); Thread.sleep(200)
+        assertTrue("checked once per version", fetched.isEmpty())
+    }
+
+    /** 1.6.x checks what it downloads from packs/ against its own list: that folder must never change. */
+    @Test fun theFolderOldVersionsReadIsUntouched() {
+        val index = org.json.JSONObject(File("../packs/index.json").readText())
+        for (k in index.keys()) {
+            val sha = java.security.MessageDigest.getInstance("SHA-256").digest(File("../packs/$k").readBytes()).joinToString("") { "%02x".format(it) }
+            assertEquals(k, index.getJSONObject(k).getString("sha256"), sha)
+        }
+        assertEquals("files in 1.6.3", 33, index.length())
+    }
+
     @Test fun apkHasNoOptionalFiles() {
         val assets = ctx.assets.list("dictionaries")!!.toList()
         assertTrue("only English is built in: $assets", assets.all { it.startsWith("en_") })
@@ -113,7 +158,8 @@ class TinyApkTest {
         waitFor("card goes away") { !o.isShowing }
         waitFor("Spanish dictionary loaded") { h.service.dictionaryReadyForTest() }
         h.settle()
-        assertEquals(setOf("dictionaries/es_words.txt", "dictionaries/es_ngrams.txt"), fetched.toSet())
+        // 1.7.0: the small accented-names list comes with the word list.
+        assertEquals(setOf("dictionaries/es_words.txt", "dictionaries/es_ngrams.txt", "dictionaries/es_case.txt"), fetched.toSet())
         h.tapType("gracias "); h.idle(200)
         assertTrue(h.text, h.text.lowercase().endsWith("gracias "))
         val next = h.suggestions
@@ -217,7 +263,7 @@ class TinyApkTest {
         org.iosclone.keyboard.i18n.I18n.load(ctx, "en")
         compose.setContent { IOSSettingsTheme { IOSSettingsScreen(prefs) } }
         compose.waitForIdle()
-        compose.inTabs("iOS Emoji in Keyboard").scrollAndTap()
+        compose.onSomePage("iOS Emoji in Keyboard").scrollAndTap()
         compose.waitForIdle()
         assertTrue(prefs.iosEmojiFont)
         waitFor("font downloaded from Settings") { Packs.file(ctx, Packs.EMOJI_FONT) != null }
@@ -235,7 +281,7 @@ class TinyApkTest {
         org.iosclone.keyboard.i18n.I18n.load(ctx, "en")
         compose.setContent { IOSSettingsTheme { IOSSettingsScreen(prefs) } }
         compose.waitForIdle()
-        compose.inTabs("Downloaded Languages").scrollAndTap()
+        compose.onSomePage("Downloaded Languages").scrollAndTap()
         compose.waitForIdle()
         compose.onNodeWithText(LanguageLayout.QWERTZ.shortName).assertExists()
         compose.onNodeWithText(LanguageLayout.SPANISH.shortName).assertExists()

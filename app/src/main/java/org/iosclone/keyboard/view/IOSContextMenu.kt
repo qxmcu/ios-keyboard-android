@@ -30,6 +30,10 @@ class IOSContextMenu(
     private val items = mutableListOf<Item>()
     private val iconItems = mutableListOf<IconItem>()
     private var popup: PopupWindow? = null
+    /** Each row / icon button with its action and resting background (hold-and-slide). */
+    private class Target(val view: View, val selected: Boolean, val action: () -> Unit)
+    private val targets = mutableListOf<Target>()
+    private var highlighted: Target? = null
     private val d = context.resources.displayMetrics.density
 
     fun item(title: String, selected: Boolean = false, action: () -> Unit) = apply { items += Item(title, selected, action) }
@@ -44,23 +48,20 @@ class IOSContextMenu(
         val panelColor = if (theme.isDark) 0xFC2C2C2E.toInt() else 0xFCFFFFFF.toInt()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                setColor(panelColor)
-                cornerRadius = 26f * d
-                setStroke(maxOf(1, (0.7f * d).toInt()), if (theme.isDark) 0x29FFFFFF else 0x14000000)
-            }
+            background = GlassFace(panelColor, theme.isDark, d, 26f * d, depth = 0.35f)
             elevation = 18f * d
             val p = (8 * d).toInt()
             setPadding(p, p, p, p)
         }
-        for (it in items) root.addView(row(it))
+        targets.clear(); highlighted = null
+        for (it in items) root.addView(row(it).also { v -> targets += Target(v, it.selected, it.action) })
         if (iconItems.isNotEmpty()) {
             val bar = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (54 * d).toInt())
             }
-            for (ic in iconItems) bar.addView(iconButton(ic))
+            for (ic in iconItems) bar.addView(iconButton(ic).also { v -> targets += Target(v, ic.selected, ic.action) })
             root.addView(bar)
         }
         return root
@@ -137,6 +138,36 @@ class IOSContextMenu(
         } catch (_: Exception) {
         }
     }
+
+    /**
+     * Hold and slide (iOS): the finger that opened the menu moves over it; the item under
+     * the point (screen coordinates) gets the pressed look. True when the item changed.
+     */
+    fun highlightAt(rawX: Float, rawY: Float): Boolean {
+        if (!isShowing) return false
+        val loc = IntArray(2)
+        val hit = targets.firstOrNull { t ->
+            t.view.getLocationOnScreen(loc)
+            t.view.width > 0 && rawX >= loc[0] && rawX < loc[0] + t.view.width && rawY >= loc[1] && rawY < loc[1] + t.view.height
+        }
+        if (hit === highlighted) return false
+        highlighted?.let { it.view.background = pill(it.selected) }
+        highlighted = hit
+        hit?.view?.background = pill(true)
+        return true
+    }
+
+    /** Lifting the finger: runs the highlighted item. False (menu stays open) when none is. */
+    fun commitHighlighted(): Boolean {
+        val t = highlighted ?: return false
+        highlighted = null
+        popup?.dismiss()
+        t.action()
+        return true
+    }
+
+    fun highlightedIndexForTest(): Int = targets.indexOf(highlighted)
+    fun targetViewsForTest(): List<View> = targets.map { it.view }
 
     /** The popup itself, for tests. */
     fun popupForTest(): PopupWindow? = popup

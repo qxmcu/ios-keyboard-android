@@ -37,20 +37,20 @@ class SettingsGlassTest {
         org.iosclone.keyboard.i18n.I18n.load(ctx, "en")
     }
 
-    @Test fun tabBar_opensEachCategory() {
+    @Test fun rowsOpenTheirPages() {
         val prefs = KeyboardPreferences(ctx)
         compose.setContent { IOSSettingsTheme { IOSSettingsScreen(prefs) } }
         compose.waitForIdle()
-        compose.onNodeWithTag("tabBar").assertIsDisplayed()
+        compose.onNodeWithTag("page_HOME").assertIsDisplayed()
         for ((tab, rowInside) in listOf(
-            org.iosclone.keyboard.settings.ui.SettingsTab.LANGUAGES to "Translate Button",
-            org.iosclone.keyboard.settings.ui.SettingsTab.ABOUT to "Automatic Updates",
-            org.iosclone.keyboard.settings.ui.SettingsTab.KEYBOARD to "Theme",
-            org.iosclone.keyboard.settings.ui.SettingsTab.TOOLS to "iOS Emoji in Keyboard",
-            org.iosclone.keyboard.settings.ui.SettingsTab.TYPING to "Auto-Correction",
-            org.iosclone.keyboard.settings.ui.SettingsTab.LANGUAGES to "Downloaded Languages"
+            org.iosclone.keyboard.settings.ui.SettingsPage.TRANSLATE to "Translate Button",
+            org.iosclone.keyboard.settings.ui.SettingsPage.UPDATE to "Automatic Updates",
+            org.iosclone.keyboard.settings.ui.SettingsPage.LOOK to "Theme",
+            org.iosclone.keyboard.settings.ui.SettingsPage.EMOJI to "iOS Emoji in Keyboard",
+            org.iosclone.keyboard.settings.ui.SettingsPage.TYPING to "Auto-Correction",
+            org.iosclone.keyboard.settings.ui.SettingsPage.LANGUAGES to "Downloaded Languages"
         )) {
-            compose.openTab(tab)
+            compose.openPage(tab)
             compose.onNodeWithTag("page_" + tab.name).assertIsDisplayed()
             compose.onNodeWithText(rowInside).performScrollTo().assertIsDisplayed()
         }
@@ -62,7 +62,7 @@ class SettingsGlassTest {
         prefs.translationEnabled = true
         compose.setContent { IOSSettingsTheme { IOSSettingsScreen(prefs) } }
         compose.waitForIdle()
-        compose.inTabs("Translate Button").scrollAndTap()
+        compose.onSomePage("Translate Button").scrollAndTap()
         compose.waitForIdle()
         assertEquals(!before, prefs.translateKey)
         compose.onNodeWithText("Translate Button").scrollAndTap()
@@ -76,7 +76,7 @@ class SettingsGlassTest {
         val prefs = KeyboardPreferences(ctx)
         compose.setContent { IOSSettingsTheme { IOSSettingsScreen(prefs) } }
         compose.waitForIdle()
-        compose.inTabs("Key Font").scrollAndTap(); compose.waitForIdle()
+        compose.onSomePage("Key Font").scrollAndTap(); compose.waitForIdle()
         // Each font row is its own control (not merged into one big button).
         compose.onNodeWithTag("font_serif").assertIsDisplayed()
         compose.onNodeWithTag("fontList").assertExists()

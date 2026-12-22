@@ -189,7 +189,7 @@ Otwórz fork
 Informacje prawne
 Niepowiązane z Apple Inc.
 Zastrzeżenie
-iOS Keyboard na Androida to niezależny, nieoficjalny projekt open source. Nie jest tworzony, popierany ani sponsorowany przez Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence i Liquid Glass to znaki towarowe Apple Inc., używane tylko do opisania stylu, którym inspiruje się ta klawiatura.\n\nKod, ikony i okrągły symbol Narzędzi pisania to oryginalna praca, nie zasoby Apple. Narzędzia pisania używają Twojego klucza Google Gemini i nie są Apple Intelligence.\n\nUdostępniane w stanie, w jakim są, bez gwarancji (Licencja Apache 2.0).
+iOS Keyboard na Androida to niezależny, nieoficjalny projekt open source. Nie jest tworzony, popierany ani sponsorowany przez Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence i Liquid Glass to znaki towarowe Apple Inc., używane tylko do opisania stylu, którym inspiruje się ta klawiatura.\n\nKod, ikony i okrągły symbol Narzędzi pisania to oryginalna praca, nie zasoby Apple. Narzędzia pisania używają Twojego klucza Google Gemini i nie są Apple Intelligence.\n\nUdostępniane w stanie, w jakim są, bez gwarancji (GNU GPL 3.0).
 Pełny tekst
 Wersja
 Licencja open source
@@ -747,3 +747,149 @@ Cyfry i symbole na literach
 Jedno dotknięcie: przytrzymaj q–p dla 1–0, a inne litery dla symboli jak @ # & ( ) ! ?, dymki po 200 ms
 Cyfry i symbole są teraz na klawiszach liter
 Opóźnienie dymków
+Przesuń w dół, aby zamknąć
+Przeciągnij w dół od paska podpowiedzi, aby ukryć klawiaturę. Bez pisania gestem także od klawisza litery
+Pokazuj Wklej przez dwie minuty po skopiowaniu, także obok autouzupełniania.
+Połysk u góry
+Lekkie przejście za paskiem podpowiedzi
+Po lewej od podpowiedzi
+Po prawej od podpowiedzi
+Narzędzia pisania widać tylko, gdy są włączone
+⋮ Pasek narzędzi
+Zachowuj do
+Nieprzypięte elementy w historii. Zdjęcia: do 30
+Wietnamski
+Metoda pisania
+Telex: aa → â, dd → đ, s f r x j dla tonów. VNI: cyfry 1–9.
+VNI
+Telex
+Położenie tonu
+Klasyczne (hòa)
+Nowoczesne (hoà)
+Angielskie słowa zostają, jak wpisano
+pass, test i boss zostają po angielsku po skończeniu słowa
+Perski
+Cyfry perskie
+۱۲۳ na stronie cyfr, 123 po przytrzymaniu
+Wklej kod
+Ta aplikacja nie przyjmuje zdjęć z klawiatur. Skopiowano: przytrzymaj pole tekstowe i dotknij Wklej.
+Nic tu nie ma
+Zdjęcie
+Przenieś na górę
+Wszystko
+Przypięte
+Linki
+E-maile
+Kody
+Liczby
+Zdjęcia
+Łagodna korekta (PT-BR)
+Zostawia slang i skróty. Niepewne zmiany tylko podpowiada, bez zamiany słów.
+Pokaż rząd skrótów pod spacją
+Klawisz zmiany języka
+Możesz też przytrzymać klawisz emoji, aby wybrać język
+Pokaż skrót do dyktowania
+To, co piszesz, nauczone słowa i historia schowka zostają na Twoim telefonie. Żadnych statystyk ani śledzenia. Jedyne opcjonalne funkcje sieciowe to Narzędzia pisania (Gemini, z Twoim kluczem), GIF-y (GIPHY, z Twoim kluczem; to, co wpiszesz w wyszukiwarce GIF, trafia do GIPHY), jednorazowe pobieranie języków do tłumaczenia i sprawdzanie aktualizacji — każdą można wyłączyć.
+PG
+PG-13
+PG-13
+Zdobądź darmowy klucz GIPHY
+1. Dotknij Otwórz GIPHY Developers i zarejestruj się (za darmo).\n2. Dotknij Create an API Key, wybierz API, nadaj dowolną nazwę (np. „Moja klawiatura”) i wybierz Android.\n3. Skopiuj klucz, wróć i wklej go poniżej.\n\nDarmowe klucze pozwalają na 100 wyszukiwań na godzinę. Wyszukiwania trafiają z telefonu prosto do GIPHY.
+Wklej swój klucz GIPHY
+Otwórz GIPHY Developers
+GIF-y
+Szukaj w GIPHY na stronie emoji, z własnym darmowym kluczem
+Usługa GIF
+GIPHY
+Sprawdź klucz
+Klucz działa
+Kategoria treści
+Ta aplikacja nie przyjmuje GIF-ów z klawiatury. Dotknij tutaj, aby wstawić link.
+Dodaj własny darmowy klucz GIF w Ustawienia › GIF-y.
+Szukaj w GIPHY
+Szukaj GIF-ów
+Nie znaleziono GIF-ów
+GIF
+Twój klucz GIF nie działa. Sprawdź go w Ustawienia › GIF-y.
+Wykorzystano darmowe wyszukiwania w tej godzinie. Spróbuj później.
+Brak połączenia z internetem.
+Nie udało się wczytać GIF-ów. Spróbuj później.
+Rozwinięte
+Zwinięte
+Edytuj słowa…
+Eksportuj…
+Usuń listę
+komentarze lub nagłówki
+za długie
+nie są słowami
+Nowe dla klawiatury: {0}
+Pominięte wiersze: {0}
+{0} skrótów trafi do Zastępowania tekstu
+Dodaj do swojej listy
+Zastąp swoją listę
+Dodaj słowo…
+Słowo
+Dodaj
+Szukaj
+Region
+Wielka Brytania daje £ na stronie 123, a $ po przytrzymaniu
+Wielka Brytania (£)
+USA ($)
+Gesty
+Zaawansowane
+Schowek – zaawansowane
+To, co piszesz, nauczone słowa i historia schowka zostają na Twoim telefonie. Żadnych statystyk ani śledzenia. Jedyne opcjonalne funkcje sieciowe to Narzędzia pisania (Gemini, z Twoim kluczem), GIF-y (GIPHY/KLIPY, z Twoim kluczem; to, co wpiszesz w wyszukiwarce GIF, trafia do GIPHY/KLIPY), jednorazowe pobieranie języków do tłumaczenia i sprawdzanie aktualizacji — każdą można wyłączyć.
+Liquid Glass – szczegóły
+Przezroczysty
+Jak klawisze
+Wyczyść
+KLIPY
+Zdobądź darmowy klucz KLIPY
+1. Stuknij Otwórz KLIPY Partner Panel i zarejestruj się (za darmo).\n2. Przejdź do API Keys i utwórz platformę dla Androida.\n3. Skopiuj klucz, wróć i wklej go poniżej.\n\nKlucze testowe pozwalają na 100 zapytań na godzinę. Twoje wyszukiwania trafiają prosto z telefonu do KLIPY.
+Wklej swój klucz KLIPY
+Otwórz KLIPY Partner Panel
+Szukaj w GIPHY/KLIPY na stronie emoji, z własnym darmowym kluczem
+Moje adresy e-mail
+Proponowane na pasku, gdy je wpisujesz. Zapamiętane po dwukrotnym wpisaniu.
+Dodaj adres e-mail…
+Dodaj adres e-mail
+To nie jest adres e-mail
+Pasek podpowiedzi
+Pasek pod klawiszami
+Wklej zdjęcie
+Nazwa
+Szukaj w schowku
+Dodaj zdjęcie
+Zmień nazwę
+Brak wyników
+iOS Keyboard na Androida to niezależny, nieoficjalny projekt open source. Nie jest tworzony, popierany ani sponsorowany przez Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence i Liquid Glass to znaki towarowe Apple Inc., używane tylko do opisania stylu, którym inspiruje się ta klawiatura.\n\nKod, ikony i okrągły symbol Narzędzi pisania to oryginalna praca, nie zasoby Apple. Narzędzia pisania używają Twojego klucza Google Gemini i nie są Apple Intelligence.\n\nUdostępniane w stanie, w jakim są, bez gwarancji (GNU GPL 3.0).
+GPL-3.0
+Animacja
+Wklej własny klucz Google Gemini. Narzędzia pisania używają go do pracy nad tekstem.
+Ustawienia
+Przenieś w górę
+Przenieś w dół
+Emoji i GIF-y
+Kopia i udostępnianie
+Wstecz
+Na pasku podpowiedzi: korekta, przeredagowanie, podsumowanie
+Zmniejsz, by przybliżyć spację do dolnej krawędzi. Aby całkiem usunąć pasek pod klawiszami, wyłącz Klawisze pod klawiaturą w Klawiszach i dymkach.
+Dodaj własny darmowy klucz GIF w Ustawienia › Emoji i GIF-y.
+Twój klucz GIF nie działa. Sprawdź go w Ustawienia › Emoji i GIF-y.
+Ustaw adres serwera i model w Ustawieniach klawiatury › Narzędzia pisania › Usługa AI.
+Przenieś przyciski
+Przeciągnij przecinek, kropkę, emoji, mikrofon i inne tam, gdzie chcesz
+Przecinek, kropka, emoji, mikrofon i globus mogą być wszędzie: obok spacji, między literami lub na pasku poniżej. 123, spacja i enter przesuwają się w swoim rzędzie. Przyciski włączysz lub wyłączysz w: Klawisze i dymki.
+Przytrzymaj przycisk i przeciągnij go tam, gdzie chcesz. Zmiany działają od razu.
+Kody z powiadomień (wyłączone, dopóki ich nie włączysz) szuka kodów logowania na Twoim telefonie i trzyma ostatni w pamięci przez trzy minuty.
+Klawiatura numeryczna
+Pola tylko na liczby dostają duże klawisze cyfr (jak w iOS). ABC wraca do liter
+Zezwól na dostęp do powiadomień
+Włącz iOS Keyboard na następnym ekranie. Jeśli Android pisze, że ustawienie jest ograniczone, otwórz w telefonie Ustawienia › Aplikacje › iOS Keyboard, dotknij ⋮ i wybierz Zezwól na ustawienia z ograniczeniami, a potem spróbuj ponownie.\n\nPowiadomienia są czytane tylko na Twoim telefonie, aby znaleźć kod. Nic nie jest zapisywane ani wysyłane.
+Kody z powiadomień
+Czeka na dostęp do powiadomień. Dotknij wiersza poniżej, aby zezwolić
+Gdy przyjdzie kod logowania, pasek proponuje jego wklejenie. Android 15 i nowsze ukrywają część kodów przed aplikacjami, więc niektórych może brakować
+Gdy kod logowania przyjdzie w powiadomieniu, pasek proponuje jego wklejenie
+Dostęp do powiadomień
+Dozwolony
+Niedozwolony

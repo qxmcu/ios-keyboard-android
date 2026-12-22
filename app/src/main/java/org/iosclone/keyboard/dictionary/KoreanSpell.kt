@@ -1,0 +1,119 @@
+package org.iosclone.keyboard.dictionary
+
+import org.iosclone.keyboard.ime.HangulComposer
+import kotlin.math.hypot
+import kotlin.math.ln
+
+/**
+ * Korean spelling fixes on the keys typed (2-beolsik jamo), not on syllables: 한 is ㅎㅏㄴ, so a
+ * slip onto a neighbouring key is one edit. One edit away at most (a neighbouring key, a key
+ * typed twice or missed, two keys swapped), ranked by word count, like a noisy-channel speller.
+ *
+ * Korean words take particles and endings (학교 + 에서), so most real words aren't in any list. A
+ * word is left alone when it splits into a known stem and a common ending, learned from the list.
+ */
+class KoreanSpell(words: Array<String>, private val counts: LongArray) {
+    private val byKeys = HashMap<String, Int>(words.size * 2)
+    private val endings: Set<String>
+    private val stems: Set<String>
+
+    init {
+        for (i in words.indices) { val k = keysOf(words[i]) ?: continue; byKeys.putIfAbsent(k, i) }
+        val known = HashSet<String>(words.size * 2).apply { addAll(words) }
+        val tails = HashMap<String, Int>()
+        for (w in words) for (n in 1..3) if (w.length > n && w.substring(0, w.length - n) in known) tails.merge(w.substring(w.length - n), 1, Int::plus)
+        endings = tails.entries.filter { it.value >= 5 }.sortedByDescending { it.value }.take(1000).map { it.key }.toHashSet()
+        stems = HashSet<String>(known).apply {
+            for (w in words) for (n in 1..3) if (w.length > n && w.substring(w.length - n) in endings) add(w.substring(0, w.length - n))
+        }
+    }
+
+    private val wordsArr = words
+
+    /** True when [word] is in the list or is a known stem with a common ending. */
+    fun looksReal(word: String): Boolean {
+        if (keysOf(word)?.let { it in byKeys } == true) return true
+        for (n in 1..3) if (word.length > n && word.substring(word.length - n) in endings && word.substring(0, word.length - n) in stems) return true
+        return false
+    }
+
+    /** Words one edit away on the keys, best first, with scores (ln count − edit cost). */
+    fun candidates(word: String, keys: Map<Char, KeyCenter>?, kw: Float): List<Pair<String, Double>> {
+        val s = keysOf(word) ?: return emptyList()
+        val best = HashMap<Int, Double>()
+        fun add(t: String, cost: Double) { val r = byKeys[t] ?: return; if ((best[r] ?: Double.MAX_VALUE) > cost) best[r] = cost }
+        val all = keys?.keys?.filter { it in JAMO_KEYS }?.plus(SHIFTED.values)?.distinct() ?: JAMO_KEYS.toList()
+        for (i in s.indices) {
+            for (b in neighbours(s[i], keys, kw, all)) add(s.substring(0, i) + b + s.substring(i + 1), SUB)
+            add(s.removeRange(i, i + 1), EDIT)
+            if (i + 1 < s.length) add(s.substring(0, i) + s[i + 1] + s[i] + s.substring(i + 2), EDIT)
+        }
+        for (i in 0..s.length) for (b in all) add(s.substring(0, i) + b + s.substring(i), EDIT)
+        return best.entries.map { (r, c) -> wordsArr[r] to ln(counts[r].toDouble() + 1) - c }.sortedByDescending { it.second }
+    }
+
+    /** The fix to make, or null: the word isn't real-looking and one candidate clearly wins. */
+    fun fix(word: String, keys: Map<Char, KeyCenter>?, kw: Float): Pair<String?, List<String>> {
+        if (looksReal(word)) return null to emptyList()
+        val c = candidates(word, keys, kw)
+        val top = c.firstOrNull() ?: return null to emptyList()
+        // Only common words are fixed into (a rare one is likelier a real word we don't know).
+        val sure = counts[byKeys[keysOf(top.first)] ?: 0] >= MIN_COUNT && (c.size == 1 || top.second - c[1].second >= MARGIN)
+        return (if (sure) top.first else null) to c.take(3).map { it.first }
+    }
+
+    private fun neighbours(c: Char, keys: Map<Char, KeyCenter>?, kw: Float, all: List<Char>): List<Char> {
+        val base = UNSHIFT[c] ?: c
+        val out = ArrayList<Char>()
+        SHIFTED[base]?.let { if (it != c) out += it }
+        if (base != c) out += base
+        val k = keys?.get(base)
+        if (k != null && kw > 0f) {
+            for (b in all) { val bb = UNSHIFT[b] ?: b; if (bb == base) continue
+                val kb = keys[bb] ?: continue
+                if (hypot(k.x - kb.x, k.y - kb.y) < kw * 1.3f) out += b }
+        } else POS[base]?.let { (x, y) -> for ((b, p) in POS) if (b != base && hypot(p.first - x, p.second - y) < 1.3f) { out += b; SHIFTED[b]?.let { out += it } } }
+        return out
+    }
+
+    companion object {
+        const val SUB = 1.5
+        const val EDIT = 2.5
+        const val MARGIN = 1.0
+        const val MIN_COUNT = 20L
+        private const val CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+        private const val JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
+        private const val JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"
+        private val SPLIT = mapOf('ㅘ' to "ㅗㅏ", 'ㅙ' to "ㅗㅐ", 'ㅚ' to "ㅗㅣ", 'ㅝ' to "ㅜㅓ", 'ㅞ' to "ㅜㅔ", 'ㅟ' to "ㅜㅣ", 'ㅢ' to "ㅡㅣ",
+            'ㄳ' to "ㄱㅅ", 'ㄵ' to "ㄴㅈ", 'ㄶ' to "ㄴㅎ", 'ㄺ' to "ㄹㄱ", 'ㄻ' to "ㄹㅁ", 'ㄼ' to "ㄹㅂ", 'ㄽ' to "ㄹㅅ",
+            'ㄾ' to "ㄹㅌ", 'ㄿ' to "ㄹㅍ", 'ㅀ' to "ㄹㅎ", 'ㅄ' to "ㅂㅅ")
+        private val ROWS = listOf("ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ")
+        private val POS: Map<Char, Pair<Float, Float>> = HashMap<Char, Pair<Float, Float>>().apply {
+            val off = floatArrayOf(0f, 0.5f, 1.5f)
+            ROWS.forEachIndexed { r, row -> row.forEachIndexed { i, c -> put(c, (i + off[r]) to r.toFloat()) } }
+        }
+        private val SHIFTED = mapOf('ㅂ' to 'ㅃ', 'ㅈ' to 'ㅉ', 'ㄷ' to 'ㄸ', 'ㄱ' to 'ㄲ', 'ㅅ' to 'ㅆ', 'ㅐ' to 'ㅒ', 'ㅔ' to 'ㅖ')
+        private val UNSHIFT = SHIFTED.entries.associate { it.value to it.key }
+        private val JAMO_KEYS: Set<Char> = (ROWS.joinToString("") + SHIFTED.values.joinToString("")).toSet()
+
+        /** The keys typed for [word] (한국 → ㅎㅏㄴㄱㅜㄱ), or null if it isn't all Hangul syllables. */
+        fun keysOf(word: String): String? {
+            val sb = StringBuilder(word.length * 3)
+            for (ch in word) {
+                val c = ch.code - 0xAC00
+                if (c !in 0 until 11172) return null
+                sb.append(CHO[c / 588])
+                val v = JUNG[(c % 588) / 28]; sb.append(SPLIT[v] ?: v.toString())
+                val t = JONG[c % 28]; if (t != ' ') sb.append(SPLIT[t] ?: t.toString())
+            }
+            return sb.toString()
+        }
+
+        /** Keys back to syllables, by the keyboard's own rules. */
+        fun compose(keys: String): String {
+            val h = HangulComposer(); val sb = StringBuilder()
+            for (c in keys) sb.append(h.input(c))
+            return sb.append(h.flush()).toString()
+        }
+    }
+}

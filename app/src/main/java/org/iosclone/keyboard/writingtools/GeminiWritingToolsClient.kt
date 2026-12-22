@@ -101,7 +101,7 @@ class GeminiWritingToolsClient(private val context: Context) {
         text: String,
         instruction: String = ""
     ): Result<String> = withContext(Dispatchers.IO) {
-        if (baseUrl.isBlank() || model.isBlank()) return@withContext Result.failure(MissingApiKeyException("Set the server address and model in Keyboard Settings › AI Service."))
+        if (baseUrl.isBlank() || model.isBlank()) return@withContext Result.failure(MissingApiKeyException("Set the server address and model in Keyboard Settings › Writing Tools › AI Service."))
         try {
             Result.success(cleanResponse(callOpenAiCompatible(baseUrl, apiKey, model, buildPrompt(task, text, instruction))))
         } catch (e: java.net.ConnectException) {

@@ -189,7 +189,7 @@ Open fork
 Juridisch
 Niet verbonden aan Apple Inc.
 Disclaimer
-iOS Keyboard voor Android is een onafhankelijk, onofficieel opensourceproject. Het is niet gemaakt, goedgekeurd of gesponsord door Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence en Liquid Glass zijn handelsmerken van Apple Inc. en worden alleen gebruikt om de stijl te beschrijven die dit toetsenbord volgt.\n\nDe code, de iconen en het ronde symbool van Schrijfhulp zijn eigen werk, geen materiaal van Apple. Schrijfhulp gebruikt je eigen Google Gemini-sleutel en is geen Apple Intelligence.\n\nGeleverd zoals het is, zonder garantie (Apache-licentie 2.0).
+iOS Keyboard voor Android is een onafhankelijk, onofficieel opensourceproject. Het is niet gemaakt, goedgekeurd of gesponsord door Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence en Liquid Glass zijn handelsmerken van Apple Inc. en worden alleen gebruikt om de stijl te beschrijven die dit toetsenbord volgt.\n\nDe code, de iconen en het ronde symbool van Schrijfhulp zijn eigen werk, geen materiaal van Apple. Schrijfhulp gebruikt je eigen Google Gemini-sleutel en is geen Apple Intelligence.\n\nGeleverd zoals het is, zonder garantie (GNU GPL 3.0).
 Volledige tekst
 Versie
 Opensourcelicentie
@@ -747,3 +747,149 @@ Cijfers en symbolen op letters
 Eén tik: houd q–p vast voor 1–0 en de andere letters voor symbolen zoals @ # & ( ) ! ?, pop-ups na 200 ms
 Cijfers en symbolen staan nu op de lettertoetsen
 Pop-upvertraging
+Omlaag vegen om te sluiten
+Trek omlaag vanaf de voorspellingsbalk om het toetsenbord te verbergen. Zonder veegtypen ook vanaf een lettertoets
+Toon Plakken twee minuten na het kopiëren, ook naast automatisch invullen.
+Glans bovenaan
+Een lichte overloop achter de voorspellingsbalk
+Links van de voorspellingen
+Rechts van de voorspellingen
+Schrijfhulp verschijnt alleen als die aan staat
+⋮ Werkbalk
+Bewaar tot
+Niet-vastgezette items in de geschiedenis. Foto's: tot 30
+Vietnamees
+Typmethode
+Telex: aa → â, dd → đ, s f r x j voor tonen. VNI: cijfers 1–9.
+VNI
+Telex
+Plaats van de toon
+Klassiek (hòa)
+Modern (hoà)
+Engelse woorden blijven zoals getypt
+pass, test en boss blijven Engels als het woord klaar is
+Perzisch
+Perzische cijfers
+۱۲۳ op de cijferpagina, 123 bij lang drukken
+Code plakken
+Deze app neemt geen foto's van toetsenborden aan. Gekopieerd: houd het tekstvak vast en tik op Plakken.
+Niets hier
+Foto
+Naar boven
+Alles
+Vastgezet
+Links
+E-mails
+Codes
+Getallen
+Foto's
+Zachte correctie (PT-BR)
+Houdt straattaal en afkortingen. Twijfelachtige wijzigingen worden alleen voorgesteld.
+Een rij snelkoppelingen onder de spatiebalk tonen
+Toets om van taal te wisselen
+Je kunt ook de emojitoets ingedrukt houden om een taal te kiezen
+Een snelkoppeling voor dicteren tonen
+Wat je typt, geleerde woorden en de klembordgeschiedenis blijven op je telefoon. Geen statistieken, geen tracking. De enige optionele netwerkfuncties zijn Schrijfhulp (Gemini, met je eigen sleutel), GIF’s (GIPHY, met je eigen sleutel; wat je in GIF-zoeken typt, gaat naar GIPHY), de eenmalige downloads van vertaaltalen en de updatecontrole — elk is uit te zetten.
+PG
+PG-13
+PG-13
+Gratis GIPHY-sleutel halen
+1. Tik op GIPHY Developers openen en meld je aan (gratis).\n2. Tik op Create an API Key, kies API, geef een naam (bijvoorbeeld ‘Mijn toetsenbord’) en kies Android.\n3. Kopieer de sleutel, kom terug en plak hem hieronder.\n\nGratis sleutels geven 100 zoekopdrachten per uur. Je zoekopdrachten gaan rechtstreeks van je telefoon naar GIPHY.
+Plak je GIPHY-sleutel
+GIPHY Developers openen
+GIF’s
+Zoek op GIPHY vanaf de emojipagina, met je eigen gratis sleutel
+GIF-dienst
+GIPHY
+Sleutel testen
+Sleutel werkt
+Leeftijdsclassificatie
+Deze app neemt geen GIF’s van toetsenborden aan. Tik hier om de link in te voegen.
+Voeg je eigen gratis GIF-sleutel toe in Instellingen › GIF’s.
+Zoeken op GIPHY
+GIF’s zoeken
+Geen GIF’s gevonden
+GIF
+Je GIF-sleutel werkt niet. Controleer hem in Instellingen › GIF’s.
+Je hebt de gratis zoekopdrachten van dit uur gebruikt. Probeer het later opnieuw.
+Geen internetverbinding.
+GIF’s konden niet laden. Probeer het later opnieuw.
+Uitgevouwen
+Ingevouwen
+Woorden wijzigen…
+Exporteer…
+Verwijder lijst
+opmerkingen of kopregels
+te lang
+geen woorden
+Nieuw voor het toetsenbord: {0}
+Overgeslagen regels: {0}
+{0} afkortingen gaan naar Tekstvervanging
+Voeg toe aan je lijst
+Vervang je lijst
+Voeg woord toe…
+Woord
+Voeg toe
+Zoek
+Regio
+VK zet £ op de 123-pagina, met $ bij lang drukken
+VK (£)
+VS ($)
+Gebaren
+Geavanceerd
+Klembord geavanceerd
+Wat je typt, geleerde woorden en de klembordgeschiedenis blijven op je telefoon. Geen statistieken, geen tracking. De enige optionele netwerkfuncties zijn Schrijfhulp (Gemini, met je eigen sleutel), GIF’s (GIPHY/KLIPY, met je eigen sleutel; wat je in GIF-zoeken typt, gaat naar GIPHY/KLIPY), de eenmalige downloads van vertaaltalen en de updatecontrole — elk is uit te zetten.
+Liquid Glass-details
+Doorzichtig
+Zoals de toetsen
+Wissen
+KLIPY
+Gratis KLIPY-sleutel halen
+1. Tik op KLIPY Partner Panel openen en meld je aan (gratis).\n2. Ga naar API Keys en maak een platform voor Android.\n3. Kopieer de sleutel, kom terug en plak hem hieronder.\n\nTestsleutels staan 100 verzoeken per uur toe. Je zoekopdrachten gaan rechtstreeks van je telefoon naar KLIPY.
+Plak je KLIPY-sleutel
+KLIPY Partner Panel openen
+Zoek op GIPHY/KLIPY vanaf de emojipagina, met je eigen gratis sleutel
+Mijn e-mailadressen
+Voorgesteld in de balk als je ze typt. Geleerd nadat je er een twee keer hebt getypt.
+E-mailadres toevoegen…
+E-mailadres toevoegen
+Dat is geen e-mailadres
+Suggestiebalk
+Balk onder de toetsen
+Foto plakken
+Naam
+Klembord doorzoeken
+Foto toevoegen
+Wijzig naam
+Geen resultaten
+iOS Keyboard voor Android is een onafhankelijk, onofficieel opensourceproject. Het is niet gemaakt, goedgekeurd of gesponsord door Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence en Liquid Glass zijn handelsmerken van Apple Inc. en worden alleen gebruikt om de stijl te beschrijven die dit toetsenbord volgt.\n\nDe code, de iconen en het ronde symbool van Schrijfhulp zijn eigen werk, geen materiaal van Apple. Schrijfhulp gebruikt je eigen Google Gemini-sleutel en is geen Apple Intelligence.\n\nGeleverd zoals het is, zonder garantie (GNU GPL 3.0).
+GPL-3.0
+Animatie
+Plak je eigen Google Gemini-sleutel. Schrijfhulpmiddelen gebruiken die om aan je tekst te werken.
+Instellingen
+Omhoog
+Omlaag
+Emoji en gifs
+Back-up en delen
+Terug
+In de voorspellingsbalk: Proeflezen, Herschrijven, Samenvatten
+Verlaag dit om de spatiebalk dichter bij de onderrand te brengen. Om de balk onder de toetsen helemaal te verwijderen, zet je Toetsen onder het toetsenbord uit in Toetsen en pop-ups.
+Voeg je eigen gratis GIF-sleutel toe in Instellingen › Emoji en gifs.
+Je GIF-sleutel werkt niet. Controleer hem in Instellingen › Emoji en gifs.
+Stel serveradres en model in bij Toetsenbordinstellingen › Schrijfhulp › AI-dienst.
+Knoppen verplaatsen
+Sleep komma, punt, emoji, microfoon en de rest waar je ze wilt hebben
+Komma, punt, emoji, microfoon en wereldbol kunnen overal: naast de spatiebalk, tussen letters of in de balk eronder. 123, spatie en return verplaats je binnen hun rij. Zet knoppen aan of uit in Toetsen en pop-ups.
+Houd een knop vast en sleep hem waar je hem wilt hebben. Wijzigingen gelden meteen.
+Codes uit meldingen (uit totdat je het aanzet) zoekt op je telefoon naar inlogcodes en bewaart de laatste drie minuten in het geheugen.
+Cijferblok
+Velden voor alleen cijfers krijgen grote cijfertoetsen (zoals op iOS). ABC gaat terug naar de letters
+Toegang tot meldingen toestaan
+Zet iOS Keyboard aan op het volgende scherm. Zegt Android dat de instelling beperkt is, open dan op de telefoon Instellingen › Apps › iOS Keyboard, tik op ⋮ en kies Beperkte instellingen toestaan. Probeer het daarna opnieuw.\n\nMeldingen worden alleen op je telefoon gelezen, om een code te vinden. Er wordt niets bewaard of verstuurd.
+Codes uit meldingen
+Wacht op toegang tot meldingen. Tik op de rij hieronder om het toe te staan
+Als er een inlogcode binnenkomt, biedt de balk aan die te plakken. Android 15 en nieuwer verbergt sommige codes voor apps, dus er kan er een ontbreken
+Als er een inlogcode in een melding binnenkomt, biedt de balk aan die te plakken
+Toegang tot meldingen
+Toegestaan
+Niet toegestaan

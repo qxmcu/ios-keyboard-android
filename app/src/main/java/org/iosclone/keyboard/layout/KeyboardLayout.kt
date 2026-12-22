@@ -42,6 +42,14 @@ class KeyboardLayout(
 
     /** Height of the globe/mic bar under the keys, in dp (0 hides it, e.g. landscape phones). */
     var barHeightDp: Float = 46f
+    /** The bar under the keys, down to the bottom edge (Bar Below Keys colour fills it). */
+    val barArea = android.graphics.RectF()
+
+    /** The number pad (see [NumberPad]): big digits in three columns. */
+    var isPad: Boolean = false
+    /** The height to take, as rows and bar of a normal keyboard, when it isn't simply this one's own. */
+    var heightRows: Int? = null
+    var heightBarDp: Float? = null
 
     /** Tablet / unfolded foldable (not a landscape phone): narrow the key area automatically. */
     var autoNarrow: Boolean = false
@@ -61,6 +69,10 @@ class KeyboardLayout(
 
     /** Show the dictation mic at the bottom-right of the bar. */
     var barShowsMic: Boolean = true
+    /** Places in the bar, 0 (left edge) to 4 (right edge), and buttons moved down into it (Move Buttons). */
+    var barLeftSlot: Int = 0
+    var barMicSlot: Int = 4
+    var barKeys: List<Pair<Int, KeyDefinition>> = emptyList()
     /** The mic slot is the Translate key (Settings › Translate Button). */
     var micIsTranslate: Boolean = false
     /** The mic slot is the ⋮ Tools key (Settings › Tools Key). */
@@ -76,9 +88,9 @@ class KeyboardLayout(
     val globeButtonBounds: RectF = RectF()
     val dictationButtonBounds: RectF = RectF()
     val layoutMenuButtonBounds: RectF = RectF()
-    val globeKeyDefinition = KeyDefinition(code = -10, label = "🌐", keyType = KeyType.GLOBE, weight = 1.0f)
-    val barEmojiKeyDefinition = KeyDefinition(code = -7, label = "🙂", keyType = KeyType.EMOJI, weight = 1.0f)
-    val dictationKeyDefinition = KeyDefinition(code = -11, label = "🎙", keyType = KeyType.DICTATION, weight = 1.0f)
+    val globeKeyDefinition = KeyDefinition(code = -10, label = "🌐", keyType = KeyType.GLOBE, weight = 1.0f, slotId = ButtonSpots.GLOBE)
+    val barEmojiKeyDefinition = KeyDefinition(code = -7, label = "🙂", keyType = KeyType.EMOJI, weight = 1.0f, slotId = ButtonSpots.EMOJI)
+    val dictationKeyDefinition = KeyDefinition(code = -11, label = "🎙", keyType = KeyType.DICTATION, weight = 1.0f, slotId = ButtonSpots.MIC)
     val layoutMenuKeyDefinition = KeyDefinition(code = -12, label = "⋯", keyType = KeyType.LAYOUT_MENU, weight = 1.0f)
 
     /** Key area actually used by the keys (for drawing the one-handed chevron etc.). */
@@ -90,6 +102,12 @@ class KeyboardLayout(
 
     // Spatial key matrix mapping characters to physical center coordinates
     val keyMatrix: MutableMap<Char, org.iosclone.keyboard.dictionary.KeyCenter> = mutableMapOf()
+
+    /** The bar's own buttons, at the places picked in Move Buttons. */
+    fun useSpots(spots: ButtonSpots) {
+        barLeftSlot = spots.barSlot(barLeftKeyDefinition.slotId!!) ?: 0
+        barMicSlot = spots.barSlot(ButtonSpots.MIC) ?: 4
+    }
 
     /** The bar's left button, whichever it currently is. */
     val barLeftKeyDefinition: KeyDefinition
@@ -121,7 +139,7 @@ class KeyboardLayout(
             else -> 8f
         } * density
         val sideMargin = ((if (wide) 6f else 3.5f) + extraSideDp.coerceIn(0f, 160f)) * density
-        val rowGap = rowGapDp * density
+        val rowGap = (if (isPad) minOf(rowGapDp, PAD_GAP_DP) else rowGapDp) * density
         val topPadding = 8f * density
         val keysBottomPadding = keysBottomPaddingDp * density
         val barHeight = barHeightDp * density
@@ -160,7 +178,22 @@ class KeyboardLayout(
 
         var y = topPadding
         val hasNumberRow = rows.size >= 5
-        if (split) {
+        if (isPad) {
+            // Never stretched across a tablet: keys wider than a thumb's reach help nobody.
+            val padGap = PAD_GAP_DP * density
+            val w = minOf(effWidth, 520f * density) - sideMargin * 2 - 2 * density
+            val x0 = effLeft + (effWidth - w) / 2f
+            for (row in rows) {
+                // Weights are columns: a key of weight 2 also covers the gap between its columns.
+                val unit = (w + padGap) / row.sumOf { it.weight.toDouble() }.toFloat()
+                var x = x0
+                for (k in row) {
+                    if (k.label.isNotEmpty()) setKeyBounds(k, x, y, unit * k.weight - padGap, rowHeight, padGap, rowGap)
+                    x += unit * k.weight
+                }
+                y += rowHeight + rowGap
+            }
+        } else if (split) {
             val halfWidth = minOf(viewWidth * 0.36f, 340f * density)
             val leftX = sideMargin
             val rightX = viewWidth - sideMargin - halfWidth
@@ -177,7 +210,7 @@ class KeyboardLayout(
         } else {
             val rowWidth = effWidth - sideMargin * 2
             val x0 = effLeft + sideMargin
-            val standardCols = maxOf(10, rows[if (hasNumberRow) 1 else 0].size)
+            val standardCols = maxOf(10, rows[if (hasNumberRow) 1 else 0].count { it.slotId == null })
             val base = (rowWidth - gap * (standardCols - 1)) / standardCols
             for ((i, row) in rows.withIndex()) {
                 if (row.isEmpty()) continue
@@ -187,20 +220,37 @@ class KeyboardLayout(
         }
 
         // Bar under the keys: globe/emoji bottom-left, mic bottom-right, "⋯" in the middle.
+        barArea.set(0f, viewHeight - bottomInset - barHeight, viewWidth, viewHeight)
         if (barHeight > 0f) {
             val cy = viewHeight - bottomInset - barHeight / 2f
-            val touchW = 52f * density
+            val fullTouchW = 52f * density
             val touchH = barHeight
             val inset = (if (wide) 34f else 28f) * density
             val barLeft = if (split) 0f else areaLeft
             val barRight = if (split) viewWidth else areaLeft + areaWidth
+            // Buttons keep the place they were given; if two want the same one, the later moves next door.
+            val taken = HashSet<Int>()
+            if (barShowsLayoutMenu) taken += 2
+            fun place(slot: Int): Int = (0..4).sortedBy { kotlin.math.abs(it - slot) }.firstOrNull { it !in taken }.let { it ?: slot }.also { taken += it }
+            fun centre(slot: Int) = when (slot) {
+                0 -> barLeft + inset
+                4 -> barRight - inset
+                else -> barLeft + inset + (barRight - barLeft - 2 * inset) * slot / 4f
+            }
+            val moved = barKeys.isNotEmpty() || barLeftSlot != 0 || barMicSlot != 4
+            val touchW = if (moved) minOf(fullTouchW, (barRight - barLeft - 2 * inset) / 4f) else fullTouchW
             if (barLeftKey != null) {
-                val cx = barLeft + inset
+                val cx = centre(place(barLeftSlot))
                 globeButtonBounds.set(cx - touchW / 2, cy - touchH / 2, cx + touchW / 2, cy + touchH / 2)
             }
             if (barShowsMic) {
-                val cx = barRight - inset
+                val cx = centre(place(barMicSlot))
                 dictationButtonBounds.set(cx - touchW / 2, cy - touchH / 2, cx + touchW / 2, cy + touchH / 2)
+            }
+            for ((slot, k) in barKeys) {
+                val cx = centre(place(slot))
+                k.bounds.set(cx - touchW / 2, cy - touchH / 2, cx + touchW / 2, cy + touchH / 2)
+                k.touchBounds.set(k.bounds)
             }
             if (barShowsLayoutMenu) {
                 val cx = (barLeft + barRight) / 2f
@@ -211,6 +261,11 @@ class KeyboardLayout(
         barEmojiKeyDefinition.bounds.set(globeButtonBounds); barEmojiKeyDefinition.touchBounds.set(globeButtonBounds)
         dictationKeyDefinition.bounds.set(dictationButtonBounds); dictationKeyDefinition.touchBounds.set(dictationButtonBounds)
         layoutMenuKeyDefinition.bounds.set(layoutMenuButtonBounds); layoutMenuKeyDefinition.touchBounds.set(layoutMenuButtonBounds)
+    }
+
+    companion object {
+        /** Space between the keys of the number pad. */
+        const val PAD_GAP_DP = 7f
     }
 
     private fun logicalRowType(index: Int, hasNumberRow: Boolean): Int {
@@ -299,11 +354,13 @@ class KeyboardLayout(
         val widths = row.map { k -> bottomUnits(k, row)?.let { it * unit - gap } }
         val fixed = widths.filterNotNull().sum()
         val spaces = widths.count { it == null }
-        val spaceW = if (spaces == 0) 0f else
-            ((rowWidth - fixed - gap * (row.size - 1)) / spaces).coerceAtLeast(base * 2f)
+        val room = rowWidth - gap * (row.size - 1)
+        val spaceW = if (spaces == 0) 0f else ((room - fixed) / spaces).coerceAtLeast(base * 2f)
+        // Every button turned on at once: they get a little narrower so nothing runs off the edge.
+        val fit = if (fixed > 0f && fixed + spaceW * spaces > room + 0.5f) (room - spaceW * spaces) / fixed else 1f
         var x = x0
         for ((i, k) in row.withIndex()) {
-            val w = widths[i] ?: spaceW
+            val w = widths[i]?.times(fit) ?: spaceW
             setKeyBounds(k, x, y, w, rowHeight, gap, rowGap)
             x += w + gap
         }
@@ -315,6 +372,10 @@ class KeyboardLayout(
             val firstSpace = row.indexOfFirst { it.keyType == KeyType.SPACE }
             if (firstSpace >= 0) return (firstSpace + 1).coerceAtMost(row.size)
         }
+        // Buttons moved between the letters don't push letters over to the other half.
+        val letters = row.count { it.slotId == null }
+        var seen = 0
+        if (letters < row.size) return row.indexOfFirst { if (it.slotId == null) seen++; seen == (letters + 1) / 2 } + 1
         return (row.size + 1) / 2
     }
 
@@ -398,6 +459,7 @@ class KeyboardLayout(
         if (globeButtonBounds.contains(x, y)) return barLeftKeyDefinition
         if (dictationButtonBounds.contains(x, y)) return dictationKeyDefinition
         if (layoutMenuButtonBounds.contains(x, y)) return layoutMenuKeyDefinition
+        for ((_, key) in barKeys) if (key.touchBounds.contains(x, y)) return key
         for (row in rows) {
             for (key in row) {
                 if (key.touchBounds.contains(x, y)) return spaceWins(row, key, x)

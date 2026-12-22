@@ -42,7 +42,10 @@ class GlassUi(private val context: Context, var theme: ThemeColors) {
 
     /** Card background with an iOS-style pressed highlight. */
     fun card(radiusDp: Float = 16f, color: Int = cardColor()): Drawable =
-        RippleDrawable(ColorStateList.valueOf(pressColor()), rounded(color, radiusDp, hairline()), rounded(0xFFFFFFFF.toInt(), radiusDp))
+        RippleDrawable(ColorStateList.valueOf(pressColor()), GlassFace(color, theme.isDark, d, radiusDp * d, depth = 0.35f), rounded(0xFFFFFFFF.toInt(), radiusDp))
+
+    /** Glass capsule (or circle, on a square view) in [color]. */
+    fun face(color: Int = cardColor()): Drawable = GlassFace(color, theme.isDark, d)
 
     fun hairline(): Int = if (theme.isDark) 0x1FFFFFFF else 0x0F000000
 
@@ -67,7 +70,7 @@ class GlassUi(private val context: Context, var theme: ThemeColors) {
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             val p = dp(8f); setPadding(p, p, p, p)
             background = RippleDrawable(ColorStateList.valueOf(pressColor()),
-                GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cardColor()) }, null)
+                face(), GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) })
             contentDescription = description
             layoutParams = LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { marginStart = dp(8f) }
             setOnClickListener { onClick() }
@@ -80,7 +83,7 @@ class GlassUi(private val context: Context, var theme: ThemeColors) {
         val fg = if (filled) theme.returnKeyText else theme.textPrimary
         setPadding(dp(16f), 0, dp(16f), 0)
         background = RippleDrawable(ColorStateList.valueOf(pressColor()),
-            rounded(if (filled) theme.accentBlue else cardColor(), 20f, if (filled) null else hairline()), null)
+            face(if (filled) theme.accentBlue else cardColor()), rounded(0xFFFFFFFF.toInt(), 40f))
         if (iconName != null) addView(ImageView(context).apply {
             setImageDrawable(icon(iconName)); setColorFilter(fg)
             layoutParams = LinearLayout.LayoutParams(dp(17f), dp(17f)).apply { marginEnd = dp(6f) }

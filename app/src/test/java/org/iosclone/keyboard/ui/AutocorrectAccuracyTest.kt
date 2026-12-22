@@ -15,13 +15,13 @@ class AutocorrectAccuracyTest {
         val e = AutocorrectReport.engine()
         val set = AutocorrectReport.typos(21, 600)
         val s = AutocorrectReport.score(e, set, touches = true)
-        assertTrue("fixed $s", s.fixed >= s.n * 0.92)
-        assertTrue("right word in the bar $s", s.inBar >= s.n * 0.95)
-        assertTrue("wrong fixes $s", s.wrong <= s.n * 0.04)
+        assertTrue("fixed $s", s.fixed >= s.n * 0.945)
+        assertTrue("right word in the bar $s", s.inBar >= s.n * 0.963)
+        assertTrue("wrong fixes $s", s.wrong <= s.n * 0.033)
         val noTouch = AutocorrectReport.score(e, set, touches = false)
-        assertTrue("letters only $noTouch", noTouch.fixed >= noTouch.n * 0.88)
+        assertTrue("letters only $noTouch", noTouch.fixed >= noTouch.n * 0.91)
         val split = AutocorrectReport.score(e, AutocorrectReport.splitTypos(5, 150), touches = true)
-        assertTrue("missed spaces $split", split.fixed >= split.n * 0.8)
+        assertTrue("missed spaces $split", split.fixed >= split.n * 0.916)
     }
 
     @Test fun leavesRealAndSlangWordsAlone() {

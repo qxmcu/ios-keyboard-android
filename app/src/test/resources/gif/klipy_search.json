@@ -1,0 +1,11 @@
+{"result":true,"data":{"data":[
+ {"id":1001,"slug":"happy-dance-1001","title":"Happy Dance","type":"gif","blur_preview":"data:image/jpeg;base64,AAAA",
+  "file":{"hd":{"gif":{"url":"https://static.klipy.com/ii/a/hd.gif","width":498,"height":374,"size":900000}},
+          "md":{"gif":{"url":"https://static.klipy.com/ii/a/md.gif","width":320,"height":240,"size":400000},"webp":{"url":"https://static.klipy.com/ii/a/md.webp","width":320,"height":240,"size":200000}},
+          "sm":{"gif":{"url":"https://static.klipy.com/ii/a/sm.gif","width":200,"height":150,"size":100000},"webp":{"url":"https://static.klipy.com/ii/a/sm.webp","width":200,"height":150,"size":50000}},
+          "xs":{"gif":{"url":"https://static.klipy.com/ii/a/xs.gif","width":100,"height":75,"size":20000}}}},
+ {"id":9,"type":"ad","content":"<html></html>","width":320,"height":50},
+ {"id":1002,"slug":"cat-wave-1002","title":"Cat Wave","type":"gif",
+  "file":{"sm":{"gif":{"url":"https://static.klipy.com/ii/b/sm.gif","width":200,"height":200}},
+          "hd":{"gif":{"url":"https://static.klipy.com/ii/b/hd.gif","width":480,"height":480}}}}
+],"current_page":1,"per_page":24,"has_next":true,"meta":{"item_min_width":50,"ad_max_resize_percent":0}}}

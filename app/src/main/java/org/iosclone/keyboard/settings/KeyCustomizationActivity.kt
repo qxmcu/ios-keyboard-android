@@ -1,5 +1,6 @@
 package org.iosclone.keyboard.settings
 
+import org.iosclone.keyboard.settings.ui.glassField
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -62,6 +63,7 @@ class KeyCustomizationActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        drawBehindSystemBars()
         store = AppearanceStore(this)
         prefs = KeyboardPreferences(this)
         org.iosclone.keyboard.i18n.I18n.init(this)
@@ -103,23 +105,15 @@ class KeyCustomizationActivity : ComponentActivity() {
             if (uri != null) importImage(uri, selected)?.let { update(style.copy(imagePath = it)) }
         }
 
-        org.iosclone.keyboard.settings.ui.GlassBackdrop(dark)
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 24.dp, bottom = 32.dp)
-        ) {
-            Text("Customize Keys", fontSize = 30.sp, fontWeight = FontWeight.Bold,
-                color = if (dark) IOSDarkText else IOSLightText, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
-            Text("Tap a key to edit it.", fontSize = 15.sp,
-                color = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, bottom = 12.dp))
+        org.iosclone.keyboard.settings.ui.GlassPage("Customize Keys", rememberScrollState(), "page_CUSTOMIZE", { finish() }) {
+            Text("Tap a key to edit it.", fontSize = 16.sp,
+                color = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary, modifier = Modifier.padding(start = 20.dp, bottom = 14.dp))
 
             KeyboardPreview(prefs, config, selectedKeyId = selected, pickMode = true) { selected = it }
 
             IOSSectionHeader(title = "Key “${KeyIds.displayName(selected)}”")
             IOSGroupedCard {
-                Text("Tint", fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
+                org.iosclone.keyboard.settings.ui.GlassLabel("Tint")
                 ColorSwatches(style.tint, allowNone = true, onPick = { update(style.copy(tint = it)) })
                 if (style.tint != null) {
                     IOSSettingsSliderRow(
@@ -130,7 +124,7 @@ class KeyCustomizationActivity : ComponentActivity() {
                         valueDisplay = "${(style.tintStrength * 100).toInt()}%"
                     )
                 }
-                Text("Label Colour", fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, top = 6.dp))
+                org.iosclone.keyboard.settings.ui.GlassLabel("Label Colour")
                 ColorSwatches(style.textColor, allowNone = true, onPick = { update(style.copy(textColor = it)) })
                 IOSSettingsActionRow(
                     title = if (style.imagePath == null) "Choose Image…" else "Replace Image…",
@@ -164,10 +158,10 @@ class KeyCustomizationActivity : ComponentActivity() {
                 // Remap: the key types (and shows) something else; its own letter moves to long-press.
                 if (selected.length == 1 && selected[0].isLetter()) {
                     var to by remember(selected, resetTick) { mutableStateOf(prefs.keyRemap[selected].orEmpty()) }
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Text("Key Types", fontSize = 16.sp, color = if (dark) IOSDarkText else IOSLightText)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+                        Text("Key Types", fontSize = 17.sp, color = if (dark) IOSDarkText else IOSLightText)
                         Text("What this key types instead (a letter, symbol or emoji). Its own letter moves to long-press. Leave empty to keep it.",
-                            fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+                            fontSize = 13.sp, color = org.iosclone.keyboard.settings.ui.iosSecondary(dark), modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
                         androidx.compose.foundation.text.BasicTextField(
                             value = to,
                             onValueChange = { v ->
@@ -176,20 +170,19 @@ class KeyCustomizationActivity : ComponentActivity() {
                                 prefs.keyRemap = prefs.keyRemap.toMutableMap().apply { if (t.isEmpty()) remove(selected) else put(selected, t) }
                             },
                             singleLine = true,
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, color = if (dark) IOSDarkText else IOSLightText),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = org.iosclone.keyboard.settings.ui.SettingsFont, fontSize = 18.sp, color = if (dark) IOSDarkText else IOSLightText),
                             modifier = Modifier.fillMaxWidth()
-                                .background(org.iosclone.keyboard.settings.ui.glassCapsule(dark), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .glassField().padding(horizontal = 14.dp, vertical = 12.dp)
                         )
                     }
                 }
                 // Your own long-press characters for this letter (shown after its accents).
                 if (selected.length == 1 && selected[0].isLetter()) {
                     var extra by remember(selected, resetTick) { mutableStateOf(prefs.customLongPress[selected].orEmpty()) }
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Text("Long-Press Characters", fontSize = 16.sp, color = if (dark) IOSDarkText else IOSLightText)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+                        Text("Long-Press Characters", fontSize = 17.sp, color = if (dark) IOSDarkText else IOSLightText)
                         Text("Extra characters when you hold this key, e.g. €£¥ or a symbol you use a lot",
-                            fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+                            fontSize = 13.sp, color = org.iosclone.keyboard.settings.ui.iosSecondary(dark), modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
                         androidx.compose.foundation.text.BasicTextField(
                             value = extra,
                             onValueChange = { v ->
@@ -198,18 +191,17 @@ class KeyCustomizationActivity : ComponentActivity() {
                                 prefs.customLongPress = prefs.customLongPress.toMutableMap().apply { put(selected, trimmed) }
                             },
                             singleLine = true,
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, color = if (dark) IOSDarkText else IOSLightText),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = org.iosclone.keyboard.settings.ui.SettingsFont, fontSize = 18.sp, color = if (dark) IOSDarkText else IOSLightText),
                             modifier = Modifier.fillMaxWidth()
-                                .background(org.iosclone.keyboard.settings.ui.glassCapsule(dark), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .glassField().padding(horizontal = 14.dp, vertical = 12.dp)
                         )
                     }
                     // Your own hint: one character shown small on the key and typed when held.
                     var hint by remember(selected, resetTick) { mutableStateOf(prefs.customHints[selected].orEmpty()) }
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Text("Key Hint", fontSize = 16.sp, color = if (dark) IOSDarkText else IOSLightText)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+                        Text("Key Hint", fontSize = 17.sp, color = if (dark) IOSDarkText else IOSLightText)
                         Text("One character shown small on the key; hold the key to type it. Leave empty for none",
-                            fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+                            fontSize = 13.sp, color = org.iosclone.keyboard.settings.ui.iosSecondary(dark), modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
                         androidx.compose.foundation.text.BasicTextField(
                             value = hint,
                             onValueChange = { v ->
@@ -218,10 +210,9 @@ class KeyCustomizationActivity : ComponentActivity() {
                                 prefs.customHints = prefs.customHints.toMutableMap().apply { if (t.isEmpty()) remove(selected) else put(selected, t) }
                             },
                             singleLine = true,
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, color = if (dark) IOSDarkText else IOSLightText),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = org.iosclone.keyboard.settings.ui.SettingsFont, fontSize = 18.sp, color = if (dark) IOSDarkText else IOSLightText),
                             modifier = Modifier.fillMaxWidth()
-                                .background(org.iosclone.keyboard.settings.ui.glassCapsule(dark), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .glassField().padding(horizontal = 14.dp, vertical = 12.dp)
                         )
                     }
                 }
@@ -261,7 +252,6 @@ class KeyCustomizationActivity : ComponentActivity() {
                     }
                 )
             }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }

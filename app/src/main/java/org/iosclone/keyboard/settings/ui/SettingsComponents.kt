@@ -1,89 +1,119 @@
 package org.iosclone.keyboard.settings.ui
 
-import androidx.compose.foundation.selection.toggleable
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DividerDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import org.iosclone.keyboard.i18n.tr
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
+import org.iosclone.keyboard.i18n.tr
 
+/** A group's name above its card (left out when the page already has that title). */
 @Composable
 fun IOSSectionHeader(title: String) {
     val dark = isSystemInDarkTheme()
-    val textColor = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-
+    if (LocalPageTitle.current == title) { Spacer(Modifier.height(4.dp)); return }
     Text(
-        text = if (LocalRowIcons.current) tr(title) else org.iosclone.keyboard.i18n.I18n.upper(tr(title)),
-        fontSize = if (LocalRowIcons.current) 15.sp else 13.sp,
-        fontWeight = if (LocalRowIcons.current) FontWeight.Medium else FontWeight.SemiBold,
-        color = textColor,
-        modifier = Modifier
-            .then(LocalSectionJumps.current?.let { j -> Modifier.onGloballyPositioned { j.offsets[title] = it.positionInParent().y.toInt() } } ?: Modifier)
-            .padding(start = if (LocalRowIcons.current) 22.dp else 16.dp, top = if (LocalRowIcons.current) 24.dp else 20.dp, bottom = 8.dp, end = 16.dp)
+        text = tr(title),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = iosSecondary(dark),
+        modifier = Modifier.padding(start = 32.dp, end = 24.dp, top = 26.dp, bottom = 9.dp)
     )
 }
 
-/** True on the main Settings pages: rows there get an icon (sheets keep plain rows). */
-val LocalRowIcons = androidx.compose.runtime.staticCompositionLocalOf { false }
+/** Small label above swatches and presets inside a card. */
+@Composable
+fun GlassLabel(text: String, top: androidx.compose.ui.unit.Dp = 12.dp) {
+    Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = iosText(isSystemInDarkTheme()), modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = top))
+}
+
+/** The row a search result points at: its page scrolls to it and it glows for a moment. */
+class RowFocus { var title by mutableStateOf<String?>(null) }
+val LocalRowFocus = androidx.compose.runtime.staticCompositionLocalOf<RowFocus?> { null }
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.focusable(title: String): Modifier {
+    val focus = LocalRowFocus.current ?: return this
+    val dark = isSystemInDarkTheme()
+    val requester = remember { BringIntoViewRequester() }
+    var glow by remember { mutableStateOf(false) }
+    val a by animateFloatAsState(if (glow) 1f else 0f, tween(420), label = "glow")
+    val room = with(androidx.compose.ui.platform.LocalDensity.current) { 180.dp.toPx() }
+    var h by remember { mutableStateOf(0f) }
+    LaunchedEffect(focus.title) {
+        if (focus.title != title) return@LaunchedEffect
+        kotlinx.coroutines.delay(420)
+        requester.bringIntoView(androidx.compose.ui.geometry.Rect(0f, -room, 1f, h + room))
+        glow = true
+        kotlinx.coroutines.delay(900)
+        glow = false
+        focus.title = null
+    }
+    return this.onSizeChanged { h = it.height.toFloat() }.bringIntoViewRequester(requester)
+        .background((if (dark) Color.White else Color.Black).copy(alpha = 0.1f * a))
+}
 
 /** Drops a leading emoji ("🌐  App Language" → "App Language") where the row has an icon. */
 internal fun withoutLeadingEmoji(text: String): String {
@@ -99,33 +129,32 @@ internal fun withoutLeadingEmoji(text: String): String {
     return if (i in 1 until text.length) text.substring(i) else text
 }
 
-@Composable
-private fun RowLeadingIcon(title: String, tint: Color) {
-    if (LocalRowIcons.current) RowIconView(rowIconFor(title), tint)
-}
+private fun rowTitle(title: String): String = withoutLeadingEmoji(tr(title))
 
-@Composable
-private fun rowTitle(title: String): String = if (LocalRowIcons.current) withoutLeadingEmoji(tr(title)) else tr(title)
-
-@Composable
-private fun dividerInset() = if (LocalRowIcons.current) 16.dp + RowIconInset else 16.dp
-
+/** A frosted card: lit from above, a bright rim, a soft shadow and iOS 26's round corners. */
 @Composable
 fun IOSGroupedCard(content: @Composable ColumnScope.() -> Unit) {
     val dark = isSystemInDarkTheme()
-    // Liquid Glass card: frosted fill over the soft backdrop, a bright hairline edge and
-    // a soft shadow, with iOS 26's rounder corners.
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(26.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .shadow(if (dark) 0.dp else 10.dp, shape, ambientColor = Color(0x14000000), spotColor = Color(0x1A000000))
+            .shadow(if (dark) 0.dp else 12.dp, shape, ambientColor = Color(0x12000000), spotColor = Color(0x1C000000))
             .clip(shape)
-            .background(glassCard(dark))
-            .border(0.8.dp, glassEdge(dark), shape),
+            .background(glassCardBrush(dark))
+            .border(0.8.dp, glassRim(dark), shape),
         content = content
     )
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.RowText(title: String, subtitle: String?, color: Color) {
+    val dark = isSystemInDarkTheme()
+    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+        Text(text = rowTitle(title), fontSize = 17.sp, color = color)
+        if (subtitle != null) Text(text = tr(subtitle), fontSize = 13.sp, color = iosSecondary(dark), modifier = Modifier.padding(top = 2.dp))
+    }
 }
 
 @Composable
@@ -138,44 +167,24 @@ fun IOSSettingsToggleRow(
     enabled: Boolean = true
 ) {
     val dark = isSystemInDarkTheme()
-    val primaryText = (if (dark) IOSDarkText else IOSLightText).let { if (enabled) it else it.copy(alpha = 0.38f) }
-    val secondaryText = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    val separatorColor = if (dark) IOSDarkSeparator else IOSLightSeparator
-
-    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val press = remember { MutableInteractionSource() }
     val held by press.collectIsPressedAsState()
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().focusable(title)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .iosPressHighlight(press)
                 // The whole row flips the switch (a bigger target than the switch alone).
-                .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch,
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch,
                     interactionSource = press, indication = null, onValueChange = onCheckedChange)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .heightIn(min = 54.dp)
+                .padding(horizontal = 18.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RowLeadingIcon(title, primaryText)
-            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(text = rowTitle(title), fontSize = 16.sp, color = primaryText)
-                if (subtitle != null) {
-                    Text(
-                        text = tr(subtitle),
-                        fontSize = 13.sp,
-                        color = secondaryText,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-            }
+            RowText(title, subtitle, iosText(dark).copy(alpha = if (enabled) 1f else 0.38f))
             IOSGlassSwitch(checked = checked, enabled = enabled, pressed = held, modifier = Modifier.alpha(if (enabled) 1f else 0.4f))
         }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = dividerInset()),
-                thickness = 0.5.dp,
-                color = separatorColor.copy(alpha = 0.55f)
-            )
-        }
+        if (showDivider) GlassDivider()
     }
 }
 
@@ -189,35 +198,16 @@ fun IOSSettingsSliderRow(
     showDivider: Boolean = true
 ) {
     val dark = isSystemInDarkTheme()
-    val primaryText = if (dark) IOSDarkText else IOSLightText
-    val secondaryText = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    val separatorColor = if (dark) IOSDarkSeparator else IOSLightSeparator
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RowLeadingIcon(title, primaryText)
-                Text(text = rowTitle(title), fontSize = 16.sp, color = primaryText)
-                Spacer(modifier = Modifier.weight(1f))
-                Text(text = tr(valueDisplay), fontSize = 14.sp, color = secondaryText)
+    Column(modifier = Modifier.fillMaxWidth().focusable(title)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 13.dp, bottom = 9.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(text = rowTitle(title), fontSize = 17.sp, color = iosText(dark), modifier = Modifier.weight(1f).padding(end = 10.dp))
+                Text(text = tr(valueDisplay), fontSize = 16.sp, color = iosSecondary(dark))
             }
             IOSSlider(value = value, valueRange = valueRange, onValueChange = onValueChange, dark = dark,
-                modifier = Modifier.padding(top = 4.dp))
+                modifier = Modifier.padding(top = 5.dp))
         }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = dividerInset()),
-                thickness = 0.5.dp,
-                color = separatorColor.copy(alpha = 0.55f)
-            )
-        }
+        if (showDivider) GlassDivider()
     }
 }
 
@@ -229,68 +219,44 @@ fun IOSSettingsActionRow(
     titleColor: Color? = null,
     onClick: () -> Unit,
     showChevron: Boolean = true,
-    showDivider: Boolean = true
+    showDivider: Boolean = true,
+    /** Shows [trailingText] as a glass button (Check, Download) instead of a grey value. */
+    asButton: Boolean = false
 ) {
     val dark = isSystemInDarkTheme()
-    val primaryText = if (dark) IOSDarkText else IOSLightText
-    val secondaryText = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    val separatorColor = if (dark) IOSDarkSeparator else IOSLightSeparator
-
-    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val press = remember { MutableInteractionSource() }
+    // A value and an explanation: the explanation gets the whole width under them.
+    val below = subtitle != null && trailingText != null && !asButton
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .focusable(title)
             .iosPressHighlight(press)
             .clickable(interactionSource = press, indication = null, onClick = onClick)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (below) 0.dp else 54.dp)
+                .padding(start = 18.dp, end = 18.dp, top = if (below) 14.dp else 11.dp, bottom = if (below) 0.dp else 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RowLeadingIcon(title, titleColor ?: primaryText)
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(text = rowTitle(title), fontSize = 16.sp, color = titleColor ?: primaryText)
-                if (subtitle != null) {
-                    Text(
-                        text = tr(subtitle),
-                        fontSize = 13.sp,
-                        color = secondaryText,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-            }
-            if (trailingText != null) {
-                Text(
-                    text = tr(trailingText),
-                    fontSize = 15.sp,
-                    color = secondaryText,
-                    // Long values (model names) shorten with … instead of squeezing the title.
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(end = 4.dp).widthIn(max = 150.dp)
-                )
-            }
-            if (showChevron) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = secondaryText,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = dividerInset()),
-                thickness = 0.5.dp,
-                color = separatorColor.copy(alpha = 0.55f)
+            RowText(title, subtitle.takeIf { !below }, if (titleColor != null) glassRed(dark) else iosText(dark))
+            if (trailingText != null && asButton) Box(Modifier.glassButtonFace(dark, CircleShape).padding(horizontal = 14.dp, vertical = 7.dp)) {
+                Text(tr(trailingText), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = glassAccent(dark), maxLines = 1)
+            } else if (trailingText != null) Text(
+                text = tr(trailingText),
+                fontSize = 16.sp,
+                color = iosSecondary(dark),
+                // Long values (model names) shorten with … instead of squeezing the title.
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 4.dp).widthIn(max = 150.dp)
             )
+            if (showChevron && !asButton) RowChevron()
         }
+        if (below) Text(tr(subtitle!!), fontSize = 13.sp, color = iosSecondary(dark), modifier = Modifier.padding(start = 18.dp, end = 30.dp, top = 2.dp, bottom = 13.dp))
+        if (showDivider) GlassDivider()
     }
 }
-
 
 /**
  * iOS keeps alerts and sheets compact: their text grows with the system font size only
@@ -334,262 +300,111 @@ data class IOSAlertSpec(
     val onConfirm: (String) -> Unit = {}
 )
 
-private val IOSSheetBackgroundDark = Color(0xFA2C2C2E)
-private val IOSSheetBackgroundLight = Color(0xFAF9F9FB)
-
+/** Options to pick from, with the current one ticked, and Cancel below. */
 @Composable
-private fun Modifier.noRippleClickable(onClick: () -> Unit): Modifier = this.clickable(
-    interactionSource = remember { MutableInteractionSource() },
-    indication = null,
-    onClick = onClick
-)
-
-/**
- * iOS-style action sheet: dimmed scrim, grouped rounded cards sliding up from the bottom,
- * a checkmark on the selected option and a separate Cancel card — as on iOS.
- */
-@Composable
-fun IOSActionSheet(spec: IOSActionSheetSpec, onDismiss: () -> Unit) = CompactDialogText {
+fun IOSActionSheet(spec: IOSActionSheetSpec, onDismiss: () -> Unit) {
     val dark = isSystemInDarkTheme()
-    val bg = if (dark) IOSSheetBackgroundDark else IOSSheetBackgroundLight
-    val textColor = if (dark) IOSDarkText else IOSLightText
-    val accent = glassAccent(dark)
-    val separator = if (dark) IOSDarkSeparator else IOSLightSeparator
-    val sheetInteraction = remember { MutableInteractionSource() }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.45f))
-            .tapOutsideToClose { onDismiss() }
-    ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .systemBarsPadding()
-                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp, top = 24.dp)
-                .widthIn(max = 420.dp)
-                .fillMaxWidth()
-                .fillMaxHeight(0.7f, keepShort = true)
-        ) {
-            // The options scroll when they don't fit (e.g. long shortcut lists), so the
-            // sheet never runs off the screen.
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(bg)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                Text(
-                    text = tr(spec.title),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = IOSDarkTextSecondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 14.dp, bottom = 12.dp)
-                )
-                spec.options.forEachIndexed { index, option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                spec.onSelect(index)
-                                onDismiss()
-                            }
-                            .padding(horizontal = 18.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = tr(option),
-                            fontSize = 17.sp,
-                            color = textColor,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (index == spec.selectedIndex) {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = accent,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                    if (index != spec.options.lastIndex) {
-                        HorizontalDivider(thickness = 0.5.dp, color = separator.copy(alpha = 0.6f))
-                    }
+    GlassSheet(spec.title, onDismiss, tag = "action_sheet") {
+        // The options scroll when they don't fit, so the sheet never runs off the screen.
+        Column(Modifier.fillMaxWidth().fillMaxHeight(0.8f, keepShort = true).weight(1f, fill = false).glassInset().verticalScroll(rememberScrollState())) {
+            spec.options.forEachIndexed { index, option ->
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .glassRowClick { spec.onSelect(index); onDismiss() }
+                        .heightIn(min = 52.dp)
+                        .padding(horizontal = 18.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = tr(option), fontSize = 17.sp, fontWeight = if (index == spec.selectedIndex) FontWeight.SemiBold else FontWeight.Normal,
+                        color = iosText(dark), modifier = Modifier.weight(1f).padding(end = 10.dp))
+                    if (index == spec.selectedIndex) GlassCheck(true)
                 }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(bg)
-            ) {
-                Text(
-                    text = tr("Cancel"),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accent,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .noRippleClickable { onDismiss() }
-                        .padding(vertical = 15.dp)
-                )
+                if (index != spec.options.lastIndex) GlassDivider()
             }
         }
+        Spacer(modifier = Modifier.height(12.dp))
+        GlassWideButton("Cancel", onDismiss, Modifier.fillMaxWidth())
     }
 }
 
 /**
- * iOS-style alert: centered rounded card with title, message, optional text field
- * and a divided button row (Cancel / optional neutral / Confirm).
+ * iOS-style alert: a glass card with title, message, optional text field and capsule
+ * buttons (Cancel / optional neutral / Confirm).
  */
 @Composable
 fun IOSAlertDialog(spec: IOSAlertSpec, onDismiss: () -> Unit) = CompactDialogText {
     var input by remember(spec) { mutableStateOf(spec.inputInitial ?: "") }
     val dark = isSystemInDarkTheme()
-    val cardBg = if (dark) Color(0xFC2C2C2E) else Color(0xFCF2F2F2)
-    val textColor = if (dark) IOSDarkText else IOSLightText
-    val accent = glassAccent(dark)
-    val separator = if (dark) IOSDarkSeparator else IOSLightSeparator
-    val fieldBg = if (dark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF)
-    val alertInteraction = remember { MutableInteractionSource() }
-
+    BackHandler { onDismiss() }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val appear by animateFloatAsState(if (shown) 1f else 0f, tween(200, easing = IOSEase), label = "alert")
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.4f))
+            .background(Color.Black.copy(alpha = (if (dark) 0.55f else 0.32f) * appear))
             .tapOutsideToClose { onDismiss() }
     ) {
-        // iOS alerts are a fixed 270pt card, at most ~70% of the screen tall.
+        // A compact card, at most ~75% of the screen tall.
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
                 .systemBarsPadding()
                 .imePadding()
                 .padding(24.dp)
-                .width(270.dp)
-                .fillMaxHeight(0.75f, keepShort = true)
-                .clip(RoundedCornerShape(14.dp))
-                .background(cardBg)
+                .width(310.dp)
+                .fillMaxHeight(0.8f, keepShort = true)
+                .graphicsLayer { val s = 1.12f - 0.12f * appear; scaleX = s; scaleY = s; alpha = appear }
+                .glassPanel(dark, RoundedCornerShape(34.dp))
                 .keepTapsInside()
+                .testTag("alert")
         ) {
-          // Title, message and field scroll inside the card; the buttons always stay visible.
-          Column(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-          ) {
-            Spacer(modifier = Modifier.height(19.dp))
-            Text(
-                text = tr(spec.title),
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = textColor,
-                textAlign = TextAlign.Center,
+            // Title, message and field scroll inside the card; the buttons always stay visible.
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            )
-            spec.message?.let { message ->
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = tr(message),
-                    fontSize = 13.sp,
-                    color = textColor,
-                    textAlign = alertMessageAlign(message),
-                    lineHeight = 17.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                )
-            }
-            if (spec.inputInitial != null || spec.inputHint != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-                BasicTextField(
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 18.dp)
+            ) {
+                Text(tr(spec.title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = iosText(dark), modifier = Modifier.fillMaxWidth())
+                spec.message?.let { message ->
+                    Text(tr(message), fontSize = 15.sp, color = if (dark) Color(0xFFC7C7CC) else Color(0xFF55555B),
+                        modifier = Modifier.fillMaxWidth().padding(top = 7.dp))
+                }
+                if (spec.inputInitial != null || spec.inputHint != null) BasicTextField(
                     value = input,
                     onValueChange = { input = it },
                     singleLine = true,
-                    textStyle = TextStyle(color = textColor, fontSize = 13.sp),
+                    textStyle = TextStyle(fontFamily = SettingsFont, color = iosText(dark), fontSize = 16.sp),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(glassAccent(dark)),
                     visualTransformation = if (spec.inputPassword) PasswordVisualTransformation() else VisualTransformation.None,
+                    // A real password field: nothing in the prediction bar, no capitals, nothing learned.
+                    keyboardOptions = if (spec.inputPassword) androidx.compose.foundation.text.KeyboardOptions(
+                        capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None, autoCorrectEnabled = false,
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Password) else androidx.compose.foundation.text.KeyboardOptions.Default,
+                    modifier = Modifier.padding(top = 14.dp),
                     decorationBox = { innerField ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(fieldBg)
-                                .padding(horizontal = 8.dp, vertical = 7.dp)
-                        ) {
-                            if (input.isEmpty()) {
-                                Text(
-                                    text = tr(spec.inputHint ?: ""),
-                                    fontSize = 13.sp,
-                                    color = IOSDarkTextSecondary
-                                )
-                            }
+                        Box(Modifier.fillMaxWidth().glassField().padding(horizontal = 14.dp, vertical = 12.dp)) {
+                            if (input.isEmpty()) Text(text = tr(spec.inputHint ?: ""), fontSize = 16.sp, color = iosSecondary(dark), maxLines = 1)
                             innerField()
                         }
                     }
                 )
             }
-            Spacer(modifier = Modifier.height(19.dp))
-          }
-            HorizontalDivider(thickness = 0.5.dp, color = separator.copy(alpha = 0.6f))
-            // iOS stacks the buttons when there are three or the labels are long.
-            data class Btn(val text: String, val color: Color, val bold: Boolean, val action: () -> Unit)
+            // The buttons stack when there are three or a label is long.
+            data class Btn(val text: String, val tone: GlassTone, val action: () -> Unit)
             val buttons = buildList {
-                add(Btn(spec.confirmText, if (spec.destructive) Color(0xFFFF3B30) else accent, true) { spec.onConfirm(input); onDismiss() })
-                spec.neutralText?.let { add(Btn(it, accent, false) { spec.onNeutral(); onDismiss() }) }
-                spec.dismissText?.let { add(Btn(it, textColor, false) { onDismiss() }) }
+                add(Btn(spec.confirmText, if (spec.destructive) GlassTone.RED else GlassTone.PROMINENT) { spec.onConfirm(input); onDismiss() })
+                spec.neutralText?.let { add(Btn(it, GlassTone.NORMAL) { spec.onNeutral(); onDismiss() }) }
+                spec.dismissText?.let { add(Btn(it, GlassTone.NORMAL) { onDismiss() }) }
             }
-            val stacked = buttons.size > 2 || buttons.any { it.text.length > 11 }
-            if (stacked) {
-                buttons.forEachIndexed { i, b ->
-                    Row(Modifier.fillMaxWidth().height(44.dp)) { AlertButton(text = b.text, color = b.color, bold = b.bold, onClick = b.action) }
-                    if (i < buttons.lastIndex) HorizontalDivider(thickness = 0.5.dp, color = separator.copy(alpha = 0.6f))
-                }
-            } else {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    buttons.reversed().forEachIndexed { i, b ->
-                        AlertButton(text = b.text, color = b.color, bold = b.bold, onClick = b.action)
-                        if (i < buttons.lastIndex) VerticalDivider(thickness = 0.5.dp, color = separator.copy(alpha = 0.6f))
-                    }
-                }
+            val pad = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
+            if (buttons.size > 2 || buttons.size == 2 && buttons.any { tr(it.text).length > 11 }) Column(pad, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (b in buttons) GlassWideButton(b.text, b.action, Modifier.fillMaxWidth(), b.tone)
+            } else Row(pad, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (b in buttons.reversed()) GlassWideButton(b.text, b.action, Modifier.weight(1f), b.tone)
             }
         }
-    }
-}
-
-@Composable
-private fun RowScope.AlertButton(text: String, color: Color, bold: Boolean, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .height(44.dp)
-            .noRippleClickable(onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = tr(text),
-            fontSize = 17.sp,
-            fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-            color = color,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
@@ -604,49 +419,21 @@ internal fun Modifier.fillMaxHeight(fraction: Float, keepShort: Boolean): Modifi
 
 
 /**
- * Liquid Glass capsule button (iOS 26): grey frosted pill with a graphite label, used for
- * actions in rows ("Open Settings", "Download", "Choose") instead of blue text.
- */
-@Composable
-fun GlassCapsuleButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, prominent: Boolean = false) {
-    val dark = isSystemInDarkTheme()
-    val shape = RoundedCornerShape(50)
-    val fill = if (prominent) (if (dark) Color(0xFFF2F2F7) else Color(0xFF1C1C1E)) else glassCapsule(dark)
-    val label = if (prominent) (if (dark) Color(0xFF1C1C1E) else Color.White) else glassAccent(dark)
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(fill)
-            .border(0.6.dp, if (prominent) Color.Transparent else glassEdge(dark).copy(alpha = if (dark) 0.12f else 0.7f), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(tr(text), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = label, maxLines = 1)
-    }
-}
-
-/**
- * The soft backdrop behind the glass cards: a neutral grey wash with a couple of very
- * faint, large light spots, so the frosted cards read as glass (not flat white boxes).
+ * The soft backdrop behind the glass cards: a neutral grey wash, lighter where light
+ * falls in from the top, so the cards read as glass.
  */
 @Composable
 fun GlassBackdrop(dark: Boolean, modifier: Modifier = Modifier) {
-    val base = if (dark) Color(0xFF000000) else Color(0xFFEDEDF2)
     androidx.compose.foundation.Canvas(modifier.fillMaxSize()) {
-        drawRect(base)
-        val spots = if (dark) listOf(Color(0x332C2C30), Color(0x26303036)) else listOf(Color(0xB3FFFFFF), Color(0x80DADAE2))
+        drawRect(if (dark) Color.Black else Color(0xFFEFEFF3))
+        val r = size.width * 1.1f
+        val c = androidx.compose.ui.geometry.Offset(size.width * 0.5f, -size.width * 0.35f)
         drawCircle(
-            brush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(spots[0], Color.Transparent),
-                center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.12f), radius = size.width * 0.9f),
-            radius = size.width * 0.9f, center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.12f))
-        drawCircle(
-            brush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(spots[1], Color.Transparent),
-                center = androidx.compose.ui.geometry.Offset(size.width * 0.95f, size.height * 0.55f), radius = size.width * 0.8f),
-            radius = size.width * 0.8f, center = androidx.compose.ui.geometry.Offset(size.width * 0.95f, size.height * 0.55f))
+            brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                listOf(if (dark) Color(0x662F2F35) else Color(0xCCFFFFFF), Color.Transparent), center = c, radius = r),
+            radius = r, center = c)
     }
 }
-
 
 /**
  * iOS slider: a thin rounded track (graphite fill on a grey glass groove) and a round
@@ -662,12 +449,12 @@ fun IOSSlider(
 ) {
     val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
     val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
-    val fill = if (dark) Color(0xFFD1D1D6) else Color(0xFF3A3A3C)
+    val fill = if (dark) Color(0xFFD1D1D6) else Color(0xFF3A3A3E)
     val groove = if (dark) Color(0x52787880) else Color(0x29787880)
     var widthPx by remember { mutableStateOf(1f) }
-    val thumb = 26.dp
+    val thumb = 26.dp; val thumbW = 38.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val thumbPx = with(density) { thumb.toPx() }
+    val thumbPx = with(density) { thumbW.toPx() }
     fun valueAt(x: Float): Float {
         val f = ((x - thumbPx / 2f) / (widthPx - thumbPx).coerceAtLeast(1f)).coerceIn(0f, 1f)
         return valueRange.start + f * span
@@ -675,7 +462,12 @@ fun IOSSlider(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(34.dp)
+            .height(36.dp)
+            // Screen readers can read and change it.
+            .semantics {
+                progressBarRangeInfo = androidx.compose.ui.semantics.ProgressBarRangeInfo(value.coerceIn(valueRange.start, valueRange.endInclusive), valueRange)
+                setProgress { v -> onValueChange(v.coerceIn(valueRange.start, valueRange.endInclusive)); true }
+            }
             .onSizeChanged { widthPx = it.width.toFloat() }
             .pointerInput(valueRange) {
                 detectTapGestures { onValueChange(valueAt(it.x)) }
@@ -686,18 +478,19 @@ fun IOSSlider(
         contentAlignment = Alignment.CenterStart
     ) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(thumb)) {
-            val h = 4.dp.toPx(); val cy = size.height / 2f
-            val start = thumbPx / 2f; val end = size.width - thumbPx / 2f
-            val x = start + (end - start) * fraction
+            val h = 6.dp.toPx(); val cy = size.height / 2f
+            val start = 0f; val end = size.width
+            val x = thumbPx / 2f + (size.width - thumbPx) * fraction
             drawRoundRect(groove, topLeft = androidx.compose.ui.geometry.Offset(start, cy - h / 2), size = androidx.compose.ui.geometry.Size(end - start, h),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2))
             drawRoundRect(fill, topLeft = androidx.compose.ui.geometry.Offset(start, cy - h / 2), size = androidx.compose.ui.geometry.Size(x - start, h),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2))
-            // Thumb: soft shadow, white disc, hairline edge.
-            drawCircle(Color(0x22000000), radius = thumbPx / 2f, center = androidx.compose.ui.geometry.Offset(x, cy + 1.5.dp.toPx()))
-            drawCircle(Color.White, radius = thumbPx / 2f - 0.5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, cy))
-            drawCircle(Color(0x14000000), radius = thumbPx / 2f - 0.5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, cy),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(0.6.dp.toPx()))
+            // Thumb: iOS 26's wide white capsule, with a soft shadow and a hairline edge.
+            fun capsule(dy: Float, grow: Float, c: Color) = drawRoundRect(c,
+                topLeft = androidx.compose.ui.geometry.Offset(x - thumbPx / 2 + 1.dp.toPx() - grow, cy - size.height / 2 + 1.dp.toPx() - grow + dy),
+                size = androidx.compose.ui.geometry.Size(thumbPx - 2.dp.toPx() + 2 * grow, size.height - 2.dp.toPx() + 2 * grow),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height))
+            capsule(2.dp.toPx(), 1.dp.toPx(), Color(0x14000000)); capsule(1.dp.toPx(), 0.5.dp.toPx(), Color(0x24000000)); capsule(0f, 0f, Color.White)
         }
     }
 }

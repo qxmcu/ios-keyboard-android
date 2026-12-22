@@ -12,8 +12,8 @@ import org.robolectric.annotation.Config
 class PredictionAccuracyTest {
     @Test fun predictsEverydayMessages() {
         val r = PredictionReport.measure(AutocorrectReport.engine())
-        assertTrue("$r", r.nextRate >= 47.0)
-        assertTrue("$r", r.ksr >= 53.0)
+        assertTrue("$r", r.nextRate >= 49.3)
+        assertTrue("$r", r.ksr >= 54.2)
     }
 
     @Test fun learnsTheUsersPhrases() {

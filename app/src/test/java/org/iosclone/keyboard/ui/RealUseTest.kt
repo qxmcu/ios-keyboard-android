@@ -44,7 +44,7 @@ class SettingsTapTest {
     }
 
     private fun tap(text: String, substring: Boolean = false) {
-        compose.inTabs(text, substring = substring).scrollAndTap()
+        compose.onSomePage(text, substring = substring).scrollAndTap()
         compose.waitForIdle()
     }
 
@@ -79,7 +79,7 @@ class SettingsTapTest {
         assertEquals(LanguageLayout.AZERTY, prefs.activeLanguage)
         // The screen is French now.
         assertTrue(compose.onAllNodesWithText("Langue de l'app", substring = true).fetchSemanticsNodes().isNotEmpty())
-        compose.inTabs("Clavier flottant").performScrollTo()
+        compose.onSomePage("Clavier flottant").performScrollTo()
     }
 
     @Test fun pickingAnAiServiceFillsItIn() {
@@ -90,8 +90,8 @@ class SettingsTapTest {
         assertEquals("groq", prefs.aiPreset)
         assertEquals("https://api.groq.com/openai/v1", prefs.customAiBaseUrl)
         assertTrue(prefs.customAiModel.isNotBlank())
-        compose.inTabs("Server Address").performScrollTo()
-        compose.inTabs("API Key").performScrollTo()
+        compose.onSomePage("Server Address").performScrollTo()
+        compose.onSomePage("API Key").performScrollTo()
         // Back to Gemini.
         tap("AI Service")
         tap("Google Gemini")

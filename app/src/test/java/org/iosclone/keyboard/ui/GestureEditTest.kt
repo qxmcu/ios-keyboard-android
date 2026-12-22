@@ -54,6 +54,34 @@ class GestureEditTest {
     private fun harness(cfg: org.iosclone.keyboard.settings.KeyboardPreferences.() -> Unit = {}) =
         TypingHarness(configure = cfg).also { it.service.onModeChange(KeyboardMode.LOWERCASE); it.settle() }
 
+    @Test fun trackpad_neverStopsInsideAnEmoji() {
+        val h = harness(); val text = "a😀🤣👨‍👩‍👧e\u0301😗😊b"
+        val whole = java.text.BreakIterator.getCharacterInstance().apply { setText(text) }
+        h.field.setText(text)
+        for (start in listOf(text.length, 0)) for (n in 1..9) {
+            h.field.setSelection(start); h.idle(50)
+            repeat(n) { h.service.onCursorMoved(if (start == 0) 1 else -1) }; h.idle(20)
+            assertTrue("$n from $start: ${h.field.selectionStart}", whole.isBoundary(h.field.selectionStart))
+        }
+        h.field.setSelection(3); h.service.onCursorMoved(-1); h.idle(20)
+        assertEquals("one emoji is one step", 1, h.field.selectionStart)
+        h.service.onTrackpadSelecting(true); h.service.onCursorMoved(2); h.idle(20)
+        assertEquals("two emoji are selected whole", "😀🤣", text.substring(h.field.selectionStart, h.field.selectionEnd))
+        h.service.onTrackpadSelecting(false)
+    }
+
+    @Test fun backspace_takesAWholeEmoji() {
+        val h = harness()
+        for (e in listOf("😀", "👨‍👩‍👧", "❤️", "🇩🇪", "👍🏽", "1️⃣", "🏴‍☠️")) {
+            h.field.setText("ok $e"); h.field.setSelection(h.field.length()); h.idle(50)
+            h.service.onDelete(); h.idle(20)
+            assertEquals("one backspace for $e", "ok ", h.field.text.toString())
+        }
+        h.field.setText("cafe\u0301"); h.field.setSelection(5); h.idle(50)
+        h.service.onDelete(); h.idle(20)
+        assertEquals("cafe", h.field.text.toString())
+    }
+
     @Test fun twoFingerTrackpad_selectsText() {
         val h = harness()
         h.field.setText("hello world"); h.field.setSelection(11); h.idle(50)

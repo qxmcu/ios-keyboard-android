@@ -59,7 +59,7 @@ import org.iosclone.keyboard.view.IOSKeyboardView
  * keyboard right away; Standard puts the iOS layout back.
  */
 @Composable
-fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDone: () -> Unit) = CompactDialogText {
+fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDone: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val text = if (dark) IOSDarkText else IOSLightText
@@ -73,30 +73,9 @@ fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDo
         rows = if (standard) null else newRows
         prefs.setCustomLetterRows(language, rows)
     }
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val appear by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "editor")
     val theme = ThemeEngine.finish(ThemeEngine.apply(KeyboardTheme(context).resolveBase(prefs.themeMode), config), config, prefs.blueAccents)
 
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * appear))
-            .tapOutsideToClose { onDone() }
-    ) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).systemBarsPadding()
-                .padding(12.dp).widthIn(max = 480.dp).fillMaxWidth()
-                .alpha(appear)
-                .clip(RoundedCornerShape(28.dp))
-                .background(glassCard(dark).copy(alpha = if (dark) 0.98f else 0.985f))
-                .border(0.8.dp, glassEdge(dark), RoundedCornerShape(28.dp))
-                .keepTapsInside()
-                .padding(vertical = 20.dp)
-        ) {
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(tr("Layout Editor"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = text)
-                Spacer(Modifier.height(4.dp))
-                Text(tr("Hold a key and drag it onto another to swap them. Changes are used right away."), fontSize = 14.sp, color = sub)
-            }
+    GlassSheet("Layout Editor", onDone, subtitle = "Hold a key and drag it onto another to swap them. Changes are used right away.", tag = "layout_editor") {
             if (languages.size > 1) {
                 Spacer(Modifier.height(12.dp))
                 ChipRow(languages.map { it.shortName }, languages.indexOf(language)) { language = languages[it] }
@@ -104,7 +83,7 @@ fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDo
             Spacer(Modifier.height(14.dp))
             // The real keyboard, live; drag letters on it.
             AndroidView(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(24.dp)).testTag("layoutPreview"),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).testTag("layoutPreview"),
                 factory = { ctx ->
                     val panel = LiquidGlassPanelDrawable(ctx.resources.displayMetrics.density)
                     FrameLayout(ctx).apply {
@@ -115,7 +94,7 @@ fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDo
                 },
                 update = { frame ->
                     val panel = frame.tag as LiquidGlassPanelDrawable
-                    panel.fillColor = theme.keyboardBackground; panel.highlightColor = theme.panelHighlight
+                    panel.fillColor = if (config.glassBackground) org.iosclone.keyboard.service.IOSInputMethodService.glassFill(theme, config.glassTransparency, blurred = config.glassBlur) else theme.keyboardBackground; panel.highlightColor = theme.panelHighlight; panel.topShine = config.glassTopShine
                     val kv = frame.getChildAt(0) as IOSKeyboardView
                     kv.applyTheme(theme)
                     kv.appearance = config
@@ -132,18 +111,17 @@ fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDo
                 }
             )
             Spacer(Modifier.height(14.dp))
-            Text(org.iosclone.keyboard.i18n.I18n.upper(tr("Ready-Made Layouts")), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = sub,
-                modifier = Modifier.padding(horizontal = 20.dp))
+            Text(tr("Ready-Made Layouts"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = sub,
+                modifier = Modifier.padding(start = 8.dp, bottom = 3.dp))
             Spacer(Modifier.height(6.dp))
             val selected = presets.indexOfFirst { it.rows == rows }.let { if (it < 0 && rows != null) -1 else it.coerceAtLeast(0) }
             ChipRow(presets.map { if (it.rows == null) tr("Standard") else it.name } + if (selected == -1) listOf(tr("Custom")) else emptyList(),
                 if (selected == -1) presets.size else selected) { i -> if (i < presets.size) save(presets[i].rows) }
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassCapsuleButton("Reset", { save(null) }, Modifier.weight(1f))
-                GlassCapsuleButton("Done", onDone, Modifier.weight(1f), prominent = true)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassWideButton("Reset", { save(null) }, Modifier.weight(1f))
+                GlassWideButton("Done", onDone, Modifier.weight(1f), GlassTone.PROMINENT)
             }
-        }
     }
 }
 
@@ -152,22 +130,11 @@ fun LayoutEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onDo
 private fun ChipRow(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
     val dark = isSystemInDarkTheme()
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         labels.forEachIndexed { i, label ->
-            val on = i == selected
-            Box(
-                Modifier.clip(RoundedCornerShape(50))
-                    .background(if (on) (if (dark) Color(0xFFF2F2F7) else Color(0xFF1C1C1E)) else glassCapsule(dark))
-                    .border(0.6.dp, if (on) Color.Transparent else glassEdge(dark).copy(alpha = if (dark) 0.14f else 0.8f), RoundedCornerShape(50))
-                    .testTag("chip_$label")
-                    .clickable { onPick(i) }
-                    .padding(horizontal = 14.dp, vertical = 7.dp)
-            ) {
-                Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    color = if (on) (if (dark) Color(0xFF1C1C1E) else Color.White) else (if (dark) IOSDarkText else IOSLightText))
-            }
+            GlassCapsuleButton(label, { onPick(i) }, Modifier.testTag("chip_$label"), prominent = i == selected)
         }
     }
 }

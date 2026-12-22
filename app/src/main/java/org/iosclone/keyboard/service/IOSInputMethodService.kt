@@ -81,6 +81,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private var panelDrawable: LiquidGlassPanelDrawable? = null
     private var keyPopupOverlayView: org.iosclone.keyboard.view.KeyPopupOverlayView? = null
     private var suggestionStripView: SuggestionStripView? = null
+    /** Holds the prediction bar and, over it, the password-manager accounts. */
+    private var predictionBarHost: FrameLayout? = null
+    private var autofillBar: org.iosclone.keyboard.view.InlineAutofillBar? = null
     private var contentContainer: LinearLayout? = null
     private var keyboardView: IOSKeyboardView? = null
     private var emojiPickerView: EmojiPickerView? = null
@@ -102,10 +105,21 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private var autoCapEligibleField = false
     /** Link / email / plain field (KeyboardLayoutFactory.FIELD_*): web fields get "/" "@" and .com keys. */
     private var fieldKind = KeyboardLayoutFactory.FIELD_TEXT
+    /** The number pad this field gets instead of the 123 page, or null. */
+    private var fieldPad: org.iosclone.keyboard.layout.NumberPad.Kind? = null
     private var currentLanguage = LanguageLayout.QWERTY
     private var oneHandedMode = OneHandedMode.NORMAL
     private var currentTheme: ThemeColors = ThemeColors.Light
     private var emojiSearchActive = false
+    private var gifPanelView: org.iosclone.keyboard.view.GifPanelView? = null
+    private var gifSearchActive = false
+    /** The clipboard page's search or Rename field is taking the keys. */
+    private val clipInputActive get() = clipboardDrawerView?.inputMode != null
+    /** Tests swap these for canned answers; nothing is called while GIFs are off or have no key. */
+    var gifFetch: org.iosclone.keyboard.gif.GifFetch = org.iosclone.keyboard.gif.HttpGifFetch
+    var gifDownload: (String) -> ByteArray? = { url -> org.iosclone.keyboard.view.GifPanelView.download(url) }
+    /** Link of a GIF the app couldn't take; tapping the bar note types it. */
+    private var gifLinkOffer: String? = null
 
     private val wordBuffer = StringBuilder()
     private val currentWordTouches = mutableListOf<org.iosclone.keyboard.dictionary.TouchPoint>()
@@ -148,6 +162,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun applyNonVisualSettings() {
+        dictionaryEngine.conservativePortuguese = preferences.conservativePortuguese
         suggestionStripView?.onSwipe = if (preferences.swipeUndoRedo) { dir -> undoRedo(redo = dir > 0) } else null
         // Keep the language inside the user's keyboard list.
         val langs = preferences.enabledLanguages
@@ -199,17 +214,20 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
         org.iosclone.keyboard.settings.UpdateJobService.sync(this)
         clipboardHelper.historyEnabled = { preferences.clipboardHistoryEnabled }
-        clipboardHelper.startListening()
-        clipboardHelper.onNewClipAvailable = { clip ->
-            mainHandler.post {
-                if (preferences.clipboardAutoSuggest && clip != pastedClip) {
-                    clipOfferedAt = android.os.SystemClock.uptimeMillis()
-                    suggestionStripView?.showQuickPaste(clip)
-                    mainHandler.removeCallbacks(expireQuickPaste)
-                    mainHandler.postDelayed(expireQuickPaste, org.iosclone.keyboard.clipboard.ClipboardManagerHelper.OFFER_FOR_MS)
-                }
-            }
+        // Listens for the keyboard's whole life (copies made while it is hidden reach the
+        // history); the Paste chip itself only shows while the keyboard is up.
+        clipboardHelper.onClipChanged = { mainHandler.post { refreshQuickPaste() } }
+        // Copied photos: kept only with history on and not in incognito.
+        clipboardHelper.imagesAllowed = { preferences.clipboardHistoryEnabled && !isIncognito() }
+        clipboardHelper.onImageSaved = {
+            clipboardDrawerView?.takeIf { it.visibility == View.VISIBLE }?.refreshClips()
+            offerPhoto()
         }
+        org.iosclone.keyboard.clipboard.ClipboardManagerHelper.onPhotoPicked = {
+            clipboardDrawerView?.refreshClips()
+        }
+        clipboardHelper.startListening()
+        clipboardHelper.removeOrphanFiles()
 
         // Dictation
         voiceDictationEngine.textBeforeProvider = {
@@ -244,7 +262,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         voiceDictationEngine.onPartialTextRecognized = { partial ->
             suggestionStripView?.setDictationStatus(partial)
             // iOS: the words appear in the field as they're spoken.
-            if (!wtDescribeActive && !emojiSearchActive) liveDictation.partial(partial)
+            if (!wtDescribeActive && !emojiSearchActive && !gifSearchActive && !clipInputActive) liveDictation.partial(partial)
         }
         voiceDictationEngine.onStatusChanged = { status ->
             if (voiceDictationEngine.isDictationActive) suggestionStripView?.setDictationStatus(status)
@@ -272,7 +290,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // Transparent everywhere except the strip *below* our content (the system
         // navigation-bar / gesture-handle area), which gets the keyboard colour so the
         // keyboard visually reaches the bottom edge instead of floating over a gap.
-        win.setBackgroundDrawable(if (useWindowBlur()) blurShapeDrawable() else bottomGapDrawable)
+        val bg = if (useWindowBlur()) blurShapeDrawable() else bottomGapDrawable
+        windowBackground = bg
+        win.setBackgroundDrawable(bg)
         win.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             win.isNavigationBarContrastEnforced = false
@@ -306,6 +326,31 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             }
         }
         try { wm.addCrossWindowBlurEnabledListener(mainExecutor, l); blurListener = l } catch (_: Throwable) {}
+        listenForHeat()
+    }
+
+    /**
+     * Live blur is the keyboard's biggest steady cost: the graphics chip redoes it for every
+     * frame the app behind draws. While the phone reports being warm the glass is frosted
+     * instead, and the blur comes back once it has cooled down completely.
+     */
+    private var phoneIsWarm = false
+    private var heatListener: android.os.PowerManager.OnThermalStatusChangedListener? = null
+
+    fun onHeat(status: Int) {
+        val warm = if (phoneIsWarm) status > android.os.PowerManager.THERMAL_STATUS_NONE else status >= android.os.PowerManager.THERMAL_STATUS_MODERATE
+        if (warm == phoneIsWarm) return
+        phoneIsWarm = warm
+        configureWindowTranslucency(window?.window)
+        expandSoftInputWindow(rootFrame)
+        applyCurrentTheme()
+    }
+
+    private fun listenForHeat() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || heatListener != null) return
+        val pm = getSystemService(android.os.PowerManager::class.java) ?: return
+        val l = android.os.PowerManager.OnThermalStatusChangedListener { s -> mainHandler.post { onHeat(s) } }
+        try { pm.addThermalStatusListener(mainExecutor, l); heatListener = l } catch (_: Throwable) {}
     }
 
     /** Window blur verified to cover only the keyboard on this device (this session). */
@@ -478,25 +523,47 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (!cfg.glassBackground || !cfg.glassBlur || isFullscreenMode) return false
         crossWindowBlurForTest?.let { return it }
         val wm = getSystemService(WindowManager::class.java) ?: return false
+        if (phoneIsWarm) return false
         return try { wm.isCrossWindowBlurEnabled } catch (_: Throwable) { false }
     }
 
-    /** Transparent window background whose rounded shape the system blur follows. */
-    private fun blurShapeDrawable() = android.graphics.drawable.GradientDrawable().apply {
-        setColor(0x01FFFFFF)
-        cornerRadius = 26f * resources.displayMetrics.density
+    /**
+     * Blur mode window background: the nearly transparent rounded shape the system blur
+     * follows, with the bottom-gap fill on top so the strip under the keys (gesture handle
+     * area) gets the glass panel colour instead of reading as black.
+     */
+    private fun blurShapeDrawable(): android.graphics.drawable.Drawable {
+        val shape = android.graphics.drawable.GradientDrawable().apply {
+            setColor(0x01FFFFFF)
+            cornerRadius = 26f * resources.displayMetrics.density
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(shape, bottomGapDrawable))
     }
+
+    /** Tests: the drawable last set as the window background, and the bottom fill. */
+    private var windowBackground: android.graphics.drawable.Drawable? = null
+    internal fun windowBackgroundForTest(): android.graphics.drawable.Drawable? { configureWindowTranslucency(window?.window); return windowBackground }
+    internal fun bottomGapDrawableForTest(): android.graphics.drawable.Drawable = bottomGapDrawable
+    internal fun bottomGapColorForTest(): Int = bottomGapDrawable.color
+    internal fun navAreaForTest(inWindow: Boolean) { navAreaInWindow = inWindow; applySystemBarColors() }
+    internal fun bottomGapFillTopForTest(): Int = bottomGapDrawable.fillTop
+
+    /** The navigation area is part of the keyboard's window (measured in [updateBottomGap]). */
+    private var navAreaInWindow = false
 
     @Suppress("DEPRECATION")
     private fun applySystemBarColors() {
         val win = window?.window ?: return
         // Solid keyboards: opaque so the navigation-bar area cannot read as a gap.
         // Liquid Glass: the same see-through glass colour as the panel.
-        val bg = if (appearance().glassBackground) currentTheme.keyboardBackground else opaqueBackground()
+        val glass = appearance().glassBackground
+        val bg = if (glass) panelDrawable?.fillColor ?: currentTheme.keyboardBackground else opaqueBackground()
         bottomGapDrawable.color = bg
         // Pre-Android 15: the system draws the nav bar outside our window, so tint it.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            win.navigationBarColor = bg
+            // The nav area inside our window is already filled by the panel or the bottom fill;
+            // a second coat of see-through glass made the strip darker than the keys above it.
+            win.navigationBarColor = if (glass && navAreaInWindow) Color.TRANSPARENT else bg
         }
         WindowInsetsControllerCompat(win, win.decorView).isAppearanceLightNavigationBars = !currentTheme.isDark
     }
@@ -508,12 +575,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         org.iosclone.keyboard.i18n.I18n.init(this)
         builtLanguage = org.iosclone.keyboard.i18n.I18n.current
         // Panels are built lazily inside the old view tree: start them afresh.
-        emojiPickerView = null; clipboardDrawerView = null; writingToolsView = null; translatePanel = null
+        emojiPickerView = null; clipboardDrawerView = null; writingToolsView = null; translatePanel = null; gifPanelView = null; gifSearchActive = false
         configureWindowTranslucency(window?.window)
         currentTheme = themeResolver.resolveTheme(preferences.themeMode)
         val density = resources.displayMetrics.density
 
-        val frame = FrameLayout(this).apply {
+        val frame = org.iosclone.keyboard.view.DismissibleKeyboardFrame(this).apply {
             clipChildren = false
             clipToPadding = false
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -563,23 +630,40 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         rootLayout?.addView(floatHandle)
 
         // 1. Prediction bar
-        suggestionStripView = SuggestionStripView(this).apply {
+        predictionBarHost = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (46 * density).toInt())
+            clipChildren = false
+        }
+        suggestionStripView = SuggestionStripView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            onTransientChanged = { syncAutofillBar() }
             onCandidateSelected = { candidate -> commitCandidate(candidate) }
-            onQuickPasteSelected = { pasteText ->
-                currentInputConnection?.commitText(pasteText, 1)
-                clipPasted(pasteText)
-            }
+            onQuickPasteSelected = { pasteRecent() }
             onClipboardRequested = { showClipboardDrawer() }
             onToolsRequested = { showToolsBar(null) }
             onStatusTapped = {
                 // tr("Download the offline voice model…") and similar hints open Settings.
-                if (!voiceDictationEngine.isDictationActive) openSettings()
+                val link = gifLinkOffer
+                if (link != null && photoStatus != null) {
+                    gifLinkOffer = null
+                    currentInputConnection?.commitText(link, 1)
+                    mainHandler.removeCallbacks(clearPhotoStatus)
+                    clearPhotoStatus.run()
+                } else if (!voiceDictationEngine.isDictationActive && photoStatus == null) openSettings()
             }
             onWritingToolsRequested = { openWritingTools() }
+            onBarButton = { id -> runTool(id) }
             onSwipe = if (preferences.swipeUndoRedo) { dir -> undoRedo(redo = dir > 0) } else null
         }
-        rootLayout?.addView(suggestionStripView)
+        predictionBarHost?.addView(suggestionStripView)
+        autofillBar = org.iosclone.keyboard.view.InlineAutofillBar(this).apply {
+            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END)
+            onContentChanged = { syncAutofillBar() }
+            onPaste = { pasteRecent() }
+            applyTheme(currentTheme)
+        }
+        predictionBarHost?.addView(autofillBar)
+        rootLayout?.addView(predictionBarHost)
 
         // 3. Content: emoji / clipboard panels stacked above the key area
         contentContainer = LinearLayout(this).apply {
@@ -611,9 +695,121 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             override fun onViewDetachedFromWindow(v: View) {}
         })
 
+        frame.bar = predictionBarHost
+        frame.keys = keyboardView
+        frame.slide = rootLayout
+        frame.canClose = { canSwipeClose() }
+        frame.glideTyping = { preferences.gestureTypingEnabled }
+        frame.longPressMs = { preferences.longPressDelayMs }
+        frame.onClose = { requestHideSelf(0) }
+
         updateKeyboardLayout()
         applyCurrentTheme()
         return container
+    }
+
+    /** Swipe Down to Close: on, and only over the plain keys (no page, accent bar or loupe up). */
+    private fun canSwipeClose(): Boolean {
+        val strip = suggestionStripView ?: return false
+        return preferences.swipeDownToClose && keyboardView?.visibility == View.VISIBLE &&
+            keyboardView?.isTrackpadMode != true && !strip.showsTransientContent && strip.isShown &&
+            !translateActive && !emojiSearchActive && !gifSearchActive && !clipInputActive && languageOverlay?.visibility != View.VISIBLE
+    }
+
+    /** Tests: the root frame (pull down to close). */
+    fun dismissFrameForTest() = rootFrame as? org.iosclone.keyboard.view.DismissibleKeyboardFrame
+    fun autofillBarForTest() = autofillBar
+
+    // ---------------------------------------------------------------- password managers (Android 11+)
+
+    /**
+     * Accounts cover the bar; a pinned icon alone sits at the right end and the predictions
+     * stay. The accent bar, dictation status and trackpad loupe always win.
+     */
+    private fun syncAutofillBar() {
+        val bar = autofillBar ?: return
+        val strip = suggestionStripView ?: return
+        val lp = bar.layoutParams as? FrameLayout.LayoutParams ?: return
+        val transient = strip.showsTransientContent
+        when {
+            bar.hasAccounts && !transient -> {
+                if (lp.width != FrameLayout.LayoutParams.MATCH_PARENT) { lp.width = FrameLayout.LayoutParams.MATCH_PARENT; bar.layoutParams = lp }
+                bar.visibility = View.VISIBLE
+                strip.autofillActive = true
+                strip.reservedRight = 0
+            }
+            bar.pinnedOnly && !transient -> {
+                val w = bar.pinnedWidth
+                if (lp.width != w) { lp.width = w; bar.layoutParams = lp }
+                bar.visibility = View.VISIBLE
+                strip.autofillActive = false
+                strip.reservedRight = w
+            }
+            else -> {
+                bar.visibility = View.GONE
+                strip.autofillActive = false
+                strip.reservedRight = 0
+            }
+        }
+    }
+
+    private fun clearAutofill() {
+        autofillBar?.clear()
+        syncAutofillBar()
+    }
+
+    private fun autofillChipHeight(): Int {
+        val d = resources.displayMetrics.density
+        val bar = predictionBarHost?.height?.takeIf { it > 0 } ?: (46 * d).toInt()
+        return bar - (10 * d).toInt()
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    override fun onCreateInlineSuggestionsRequest(uiExtras: android.os.Bundle): android.view.inputmethod.InlineSuggestionsRequest? {
+        return try {
+            val d = resources.displayMetrics.density
+            val chipHeight = autofillChipHeight()
+            val gap = (6 * d).toInt()
+            val pad = (12 * d).toInt()
+            val t = currentTheme
+            val bg = android.graphics.drawable.Icon.createWithResource(this, org.iosclone.keyboard.R.drawable.ic_chip_glass)
+                .setTint(t.keyBackground)
+            val chip = androidx.autofill.inline.common.ViewStyle.Builder().setBackground(bg).setPadding(pad, 0, pad, 0).build()
+            val single = androidx.autofill.inline.common.ViewStyle.Builder().setBackground(
+                android.graphics.drawable.Icon.createWithResource(this, org.iosclone.keyboard.R.drawable.ic_chip_glass).setTint(t.keyBackground)
+            ).setPadding((7 * d).toInt(), 0, (7 * d).toInt(), 0).build()
+            val icon = (18 * d).toInt()
+            val style = androidx.autofill.inline.v1.InlineSuggestionUi.newStyleBuilder()
+                .setSingleIconChipStyle(single)
+                .setSingleIconChipIconStyle(androidx.autofill.inline.common.ImageViewStyle.Builder()
+                    .setMaxWidth(icon).setMaxHeight(icon).build())
+                .setChipStyle(chip)
+                .setStartIconStyle(androidx.autofill.inline.common.ImageViewStyle.Builder()
+                    .setMaxWidth(icon).setMaxHeight(icon).setLayoutMargin(0, 0, gap, 0).build())
+                .setTitleStyle(androidx.autofill.inline.common.TextViewStyle.Builder()
+                    .setTextColor(t.textPrimary).setTextSize(15f).setTypeface("sans-serif-medium", android.graphics.Typeface.NORMAL).build())
+                .setSubtitleStyle(androidx.autofill.inline.common.TextViewStyle.Builder().setLayoutMargin(gap, 0, 0, 0)
+                    .setTextColor(t.textSecondary).setTextSize(12f).build())
+                .setEndIconStyle(androidx.autofill.inline.common.ImageViewStyle.Builder()
+                    .setMaxWidth(icon).setMaxHeight(icon).setLayoutMargin(gap, 0, 0, 0).build())
+                .build()
+            val spec = android.widget.inline.InlinePresentationSpec.Builder(
+                android.util.Size((32 * d).toInt(), chipHeight),
+                android.util.Size((resources.displayMetrics.widthPixels * 0.7f).toInt(), chipHeight)
+            ).setStyle(androidx.autofill.inline.UiVersions.newStylesBuilder().addStyle(style).build()).build()
+            android.view.inputmethod.InlineSuggestionsRequest.Builder(listOf(spec))
+                .setMaxSuggestionCount(android.view.inputmethod.InlineSuggestionsRequest.SUGGESTION_COUNT_UNLIMITED)
+                .setSupportedLocales(android.os.LocaleList.getDefault())
+                .build()
+        } catch (_: RuntimeException) { null }
+    }
+
+    /** The keyboard never reads the credentials: tapping a chip is handled by the provider. */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    override fun onInlineSuggestionsResponse(response: android.view.inputmethod.InlineSuggestionsResponse): Boolean {
+        val bar = autofillBar ?: return false
+        bar.show(response.inlineSuggestions, autofillChipHeight())
+        return true
     }
 
     override fun setInputView(view: View?) {
@@ -736,6 +932,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         punctSpaceRemoved = null
         super.onStartInput(attribute, restarting)
+        dictionaryEngine.undoManager.reset()
+        if (!restarting) keptAfterUndo = null // a word undone in a private field must not count in the next one
+        cursorWordFix = null
+        editingFrom = null
         wordBuffer.clear()
         currentWordTouches.clear()
         suggestionStripView?.clearSuggestions()
@@ -744,13 +944,21 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         if (!restarting) editHistory.clear()
         ensureLanguagePacks(currentLanguage)
-        if (!restarting) org.iosclone.keyboard.settings.FirstRun.restoreAfterUpdate(this, preferences)
+        if (!restarting) {
+            org.iosclone.keyboard.settings.FirstRun.restoreAfterUpdate(this, preferences)
+            org.iosclone.keyboard.settings.Packs.refreshAfterUpdate(this, preferences) { path ->
+                if (path in DictionaryEngine.packsFor(currentLanguage)) dictionaryEngine.reloadLanguage(currentLanguage)
+            }
+        }
         editingFrom = null
         // App Language changed in Settings: rebuild the keyboard's text in the new language.
         org.iosclone.keyboard.i18n.I18n.init(this)
         if (org.iosclone.keyboard.i18n.I18n.current != builtLanguage && rootLayout != null) setInputView(onCreateInputView())
         super.onStartInputView(info, restarting)
         appearanceCache = null
+        if (currentLanguage == LanguageLayout.VIETNAMESE) VietnameseWords.preload(this)
+        warmUpSound()
+        if (!restarting) clearStalePress()
         rootFrame?.post { updateBottomGap() }
 
         val imeAction = (info?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
@@ -778,6 +986,16 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             inputVariation == EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
             inputVariation == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         autoCapEligibleField = inputClass == EditorInfo.TYPE_CLASS_TEXT && !noCapVariation
+        fieldPassword = inputVariation == EditorInfo.TYPE_TEXT_VARIATION_PASSWORD ||
+            inputVariation == EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD || inputVariation == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+            (inputClass == EditorInfo.TYPE_CLASS_NUMBER && (inputType and EditorInfo.TYPE_MASK_VARIATION) == EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD)
+        // Search boxes (Google, web search pages) ask for no suggestions because they show their
+        // own list; iOS still predicts and corrects there. Links get words, but no corrections.
+        val noSuggestions = (inputType and EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+        val webAddress = inputClass == EditorInfo.TYPE_CLASS_TEXT && inputVariation == EditorInfo.TYPE_TEXT_VARIATION_URI
+        val searchBox = autoCapEligibleField && imeAction == EditorInfo.IME_ACTION_SEARCH
+        privateInput = !(webAddress || (autoCapEligibleField && (!noSuggestions || searchBox)))
+        fieldKeepsQuiet = noSuggestions || webAddress
         fieldNoLearning = ((info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         if (!restarting) fieldIncognitoOff = false
         fieldKind = if (inputClass != EditorInfo.TYPE_CLASS_TEXT) KeyboardLayoutFactory.FIELD_TEXT else when (inputVariation) {
@@ -789,9 +1007,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val textBeforeCursor = try { currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() } catch (e: Exception) { null }
 
         // Number / phone fields open on the 123 page like iOS.
-        val numericField = inputClass == EditorInfo.TYPE_CLASS_NUMBER || inputClass == EditorInfo.TYPE_CLASS_PHONE
+        fieldPad = if (preferences.numberPad) org.iosclone.keyboard.layout.NumberPad.kindFor(inputType) else null
+        val numericField = fieldPad != null || inputClass == EditorInfo.TYPE_CLASS_NUMBER || inputClass == EditorInfo.TYPE_CLASS_PHONE
         currentMode = when {
             numericField -> KeyboardMode.NUMERIC
+            currentLanguage.caseless -> KeyboardMode.LOWERCASE
             // Auto-Capitalization off wins over the app's own caps hints (issue #5).
             !autoCapWanted -> KeyboardMode.LOWERCASE
             isCapCharacters -> KeyboardMode.CAPS_LOCK
@@ -810,6 +1030,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         updateKeyboardLayout()
         showMainKeyboard()
         updateNextWordPredictions()
+        inputViewActive = true
+        org.iosclone.keyboard.codes.CodeBox.onNew = { refreshQuickPaste() }
+        refreshQuickPaste()
         // Coming back from the microphone permission screen: start what the user asked for.
         if (dictationAfterPermission && voiceDictationEngine.hasAudioPermission()) {
             dictationAfterPermission = false
@@ -830,10 +1053,20 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (liveDictation.showingLive && (newSelStart != newSelEnd || newSelEnd != candidatesEnd)) liveDictation.userEdited()
         if (keyboardView?.isTrackpadMode == true) return
         noticeAppPaste()
+        // The app changed the text under the word being typed (a clear button, a sent message,
+        // a tap elsewhere): start afresh, or the next word is never checked.
+        if (wordBuffer.isNotEmpty() && !isComposing() && newSelStart != oldSelStart) {
+            val before = currentInputConnection?.getTextBeforeCursor(wordBuffer.length, 0)?.toString()
+            if (before != null && before != wordBuffer.toString()) {
+                wordBuffer.clear()
+                currentWordTouches.clear()
+                editingFrom = null
+                updateSuggestions()
+            }
+        }
         if (newSelStart == newSelEnd && wordBuffer.isEmpty()) {
             checkCursorWordForSuggestions()
             refreshAutoCapitalization()
-        } else {
         }
     }
 
@@ -858,28 +1091,197 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     // ---------------------------------------------------------------- paste offer
 
-    /** The last clip pasted (from the bar, the clipboard panel or the app's own Paste). */
-    private var pastedClip: String? = null
-    private var clipOfferedAt = 0L
-    private val expireQuickPaste = Runnable { suggestionStripView?.showQuickPaste(null) }
+    /** The keyboard is up in a field (the Paste chip shows only then). */
+    private var inputViewActive = false
+    private var pasteOffer: ClipboardManagerHelper.Offer? = null
+    /** Copy time of the last clip pasted: it isn't offered again (after page switches too). */
+    private var pastedAt = 0L
+    private val expireQuickPaste = Runnable { clearQuickPaste() }
 
-    /** A clip was pasted: stop offering it (it isn't offered again after page switches). */
-    private fun clipPasted(text: String) {
-        pastedClip = text
+    private fun clearQuickPaste() {
         mainHandler.removeCallbacks(expireQuickPaste)
-        suggestionStripView?.showQuickPaste(null)
+        pasteOffer = null
+        suggestionStripView?.hidePasteChip()
+        autofillBar?.setPasteChip(null, false)
+    }
+
+    /** A private field: a copy first seen here is pasted without being shown. */
+    private fun clipIsPrivate() = fieldPassword || fieldNoLearning
+
+    /** A photo copied in the last two minutes (Paste Photo), with its thumbnail. */
+    private var photoOffer: org.iosclone.keyboard.clipboard.ClipboardEntry? = null
+    private var photoOfferAt = 0L
+    private var photoThumb: android.graphics.Bitmap? = null
+    /** Set while the keyboard itself puts a photo on the clipboard: that isn't a new copy. */
+    private var selfPhotoCopyAt = 0L
+
+    /** A copied photo was just saved: offer it in the bar for two minutes. */
+    private fun offerPhoto() {
+        if (selfPhotoCopyAt != 0L && android.os.SystemClock.elapsedRealtime() - selfPhotoCopyAt < 3000) return
+        val clip = clipboardHelper.latestImage() ?: return
+        val path = clip.imagePath ?: return
+        java.util.concurrent.Executors.newSingleThreadExecutor().execute {
+            val thumb = try {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(path, o)
+                var sample = 1
+                while (o.outWidth / (sample * 2) >= 96 && o.outHeight / (sample * 2) >= 96) sample *= 2
+                android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+            } catch (_: Throwable) { null }
+            mainHandler.post {
+                photoOffer = clip
+                photoOfferAt = android.os.SystemClock.elapsedRealtime()
+                photoThumb = thumb
+                refreshQuickPaste()
+            }
+        }
+    }
+
+    private fun photoOfferLive(): Boolean {
+        val p = photoOffer ?: return false
+        val left = ClipboardManagerHelper.OFFER_FOR_MS - (android.os.SystemClock.elapsedRealtime() - photoOfferAt)
+        return left > 0 && p.imagePath?.let { java.io.File(it).isFile } == true && !clipIsPrivate()
+    }
+
+    /** Offers a copy made in the last two minutes: text, a code, a private clip, or a photo. */
+    private fun refreshQuickPaste() {
+        if (!inputViewActive || !::clipboardHelper.isInitialized) return
+        codeOffer()?.let { code ->
+            val label = "${tr("Paste code")} $code"
+            suggestionStripView?.showPasteChip(code, label, false)
+            autofillBar?.setPasteChip(label, false)
+            mainHandler.removeCallbacks(expireQuickPaste)
+            mainHandler.postDelayed(expireQuickPaste, org.iosclone.keyboard.codes.CodeBox.remaining())
+            return
+        }
+        if (!preferences.clipboardAutoSuggest) return clearQuickPaste()
+        val offer = clipboardHelper.currentOffer(clipIsPrivate())
+        if ((offer == null || offer.copiedAt == pastedAt) && photoOfferLive()) {
+            pasteOffer = null
+            val label = tr("Paste Photo")
+            suggestionStripView?.showPasteChip(null, label, false, photoThumb)
+            autofillBar?.setPasteChip(label, false)
+            mainHandler.removeCallbacks(expireQuickPaste)
+            mainHandler.postDelayed(expireQuickPaste, ClipboardManagerHelper.OFFER_FOR_MS - (android.os.SystemClock.elapsedRealtime() - photoOfferAt))
+            return
+        }
+        if (offer == null || offer.copiedAt == pastedAt) return clearQuickPaste()
+        val remaining = offer.remaining()
+        if (remaining <= 0) return clearQuickPaste()
+        pasteOffer = offer
+        val label = pasteLabel(offer)
+        val private = offer.kind == ClipboardManagerHelper.PRIVATE
+        suggestionStripView?.showPasteChip(offer.text, label, private)
+        autofillBar?.setPasteChip(label, private)
+        mainHandler.removeCallbacks(expireQuickPaste)
+        mainHandler.postDelayed(expireQuickPaste, remaining)
+    }
+
+    /** A login code that just came in a notification (off by default). Never over the lock screen. */
+    private fun codeOffer(): String? {
+        if (!preferences.codesFromNotifications) return null
+        val code = org.iosclone.keyboard.codes.CodeBox.current() ?: return null
+        return code.takeIf { getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked != true }
+    }
+
+    private fun pasteLabel(offer: ClipboardManagerHelper.Offer): String {
+        val text = offer.text?.replace('\n', ' ')?.replace('\r', ' ')
+        return when {
+            offer.kind == ClipboardManagerHelper.CODE && text != null -> "${tr("Paste code")} $text"
+            text != null -> "${tr("Paste")} “${text.take(24)}${if (text.length > 24) "…" else ""}”"
+            else -> tr("Paste")
+        }
+    }
+
+    /** The Paste chip was tapped. A private clip is pasted by the app itself, never read here. */
+    private fun pasteRecent() {
+        codeOffer()?.let { code ->
+            if (currentInputConnection?.commitText(code, 1) != true) return
+            org.iosclone.keyboard.codes.CodeBox.clear()
+            wordBuffer.clear()
+            currentWordTouches.clear()
+            editingFrom = null
+            dictionaryEngine.undoManager.reset()
+            suggestionStripView?.clearSuggestions()
+            refreshQuickPaste()
+            return
+        }
+        if (pasteOffer == null && photoOfferLive()) {
+            val clip = photoOffer!!
+            photoOffer = null; photoThumb = null
+            clearQuickPaste()
+            pasteImageClip(clip)
+            return
+        }
+        val offer = pasteOffer ?: return
+        val ic = currentInputConnection ?: return
+        val pasted = offer.text?.let { ic.commitText(it, 1) } ?: ic.performContextMenuAction(android.R.id.paste)
+        if (!pasted) return
+        wordBuffer.clear()
+        currentWordTouches.clear()
+        editingFrom = null
+        dictionaryEngine.undoManager.reset()
+        clipPasted(offer.text.orEmpty())
+        suggestionStripView?.clearSuggestions()
+    }
+
+    /** A clip was pasted (bar, clipboard page or the app's own Paste): stop offering it. */
+    private fun clipPasted(@Suppress("UNUSED_PARAMETER") text: String) {
+        pasteOffer?.let { pastedAt = it.copiedAt }
+        clearQuickPaste()
     }
 
     /** The app pasted the offered clip itself (its own Paste menu): it shows up before the cursor. */
     private fun noticeAppPaste() {
-        val offered = suggestionStripView?.quickPasteText ?: return
+        val offered = pasteOffer?.text ?: return
         val probe = offered.takeLast(64)
         val before = try { currentInputConnection?.getTextBeforeCursor(probe.length, 0)?.toString() } catch (_: Exception) { null } ?: return
         if (before == probe) clipPasted(offered)
     }
 
-    /** Tests: the clip the bar is offering. */
-    fun quickPasteForTest(): String? = suggestionStripView?.quickPasteText
+    /** A photo from the clipboard page: sent to the app, or copied when the app doesn't take photos. */
+    private fun pasteImageClip(clip: org.iosclone.keyboard.clipboard.ClipboardEntry) {
+        val file = clip.imagePath?.let { java.io.File(it) }?.takeIf { it.isFile } ?: return
+        val mime = clip.mime ?: "image/png"
+        val sent = org.iosclone.keyboard.clipboard.RichContent.commitImage(this, currentInputConnection, currentInputEditorInfo,
+            file, mime, clip.label ?: "Photo")
+        showMainKeyboard()
+        if (sent) return
+        copyImageClip(clip)
+        showPhotoStatus(tr("This app doesn’t take photos from keyboards. Copied: hold the text box and tap Paste."))
+    }
+
+    /** Puts a clipboard photo on the system clipboard (through our file provider). */
+    private fun copyImageClip(clip: org.iosclone.keyboard.clipboard.ClipboardEntry) {
+        val file = clip.imagePath?.let { java.io.File(it) }?.takeIf { it.isFile } ?: return
+        try {
+            val uri = org.iosclone.keyboard.clipboard.RichContent.uriFor(this, file)
+            val cm = getSystemService(android.content.ClipboardManager::class.java) ?: return
+            selfPhotoCopyAt = android.os.SystemClock.elapsedRealtime()
+            cm.setPrimaryClip(android.content.ClipData.newUri(contentResolver, "Photo", uri))
+        } catch (_: Exception) {}
+    }
+
+    /** A short note in the prediction bar (3 seconds); tapping it does nothing. */
+    private var photoStatus: String? = null
+    private val clearPhotoStatus = Runnable {
+        if (photoStatus != null && !voiceDictationEngine.isDictationActive) suggestionStripView?.setDictationStatus(null)
+        photoStatus = null
+    }
+    private fun showPhotoStatus(text: String) {
+        photoStatus = text
+        suggestionStripView?.setDictationStatus(text)
+        mainHandler.removeCallbacks(clearPhotoStatus)
+        mainHandler.postDelayed(clearPhotoStatus, 3000)
+    }
+    fun photoStatusForTest() = photoStatus
+    fun clipboardDrawerForTest() = clipboardDrawerView
+
+    /** Tests: the clip the bar is offering (null for none or a private clip). */
+    fun quickPasteForTest(): String? = pasteOffer?.text
+    fun photoOfferForTest() = photoOffer?.takeIf { photoOfferLive() }
+    /** Tests: the offer itself (kind TEXT, CODE or PRIVATE). */
+    fun pasteOfferForTest(): ClipboardManagerHelper.Offer? = pasteOffer
 
     /** Word around the cursor whose fixes are showing in the prediction bar. */
     private var cursorWordFix: Pair<Int, Int>? = null // (chars before cursor, chars after)
@@ -890,6 +1292,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      */
     private fun checkCursorWordForSuggestions() {
         cursorWordFix = null
+        if (privateInput || !preferences.predictiveTextEnabled) return
         try {
             val ic = currentInputConnection ?: return
             val textBefore = ic.getTextBeforeCursor(40, 0)?.toString() ?: ""
@@ -900,10 +1303,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (currentWord.length < 2 || wordAfter.isEmpty() && wordBefore.isEmpty()) return
             // Only inside a word (not right after it while typing on).
             if (wordAfter.isEmpty()) return
-            val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore)
-            if (dictionaryEngine.isKnownWord(currentWord) && undoRecord == null) return
+            val original = dictionaryEngine.undoManager.originalFor(currentWord)
+            if (dictionaryEngine.isKnownWord(currentWord) && original == null) return
             val fixes = dictionaryEngine.getFuzzySuggestions(currentWord, limit = 3).toMutableList()
-            undoRecord?.originalTyped?.let { if (it !in fixes) fixes.add(0, it) }
+            original?.let { if (it !in fixes) fixes.add(0, it) }
             if (fixes.isEmpty()) return
             cursorWordFix = wordBefore.length to wordAfter.length
             suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
@@ -962,6 +1365,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
         if (isFloating()) {
             if (root.paddingBottom != 0) root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, 0)
+            // The navigation bar's height is only known once the window is up.
+            (root.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                val max = maxFloatingBottom(root, root.width)
+                if (lp.bottomMargin > max) lp.bottomMargin = max
+                root.layoutParams = lp
+            }
             if (bottomGapDrawable.fillTop != Int.MAX_VALUE) { bottomGapDrawable.fillTop = Int.MAX_VALUE; bottomGapDrawable.invalidateSelf() }
             return
         }
@@ -975,6 +1384,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // the navigation bar outside of the IME window).
         val navInset = ViewCompat.getRootWindowInsets(decor)
             ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        if (navAreaInWindow != navInset > 0) { navAreaInWindow = navInset > 0; applySystemBarColors() }
 
         // 1. Pad only the part of our view that really sits under the system nav area —
         //    unless the user asked the keys to use that space (gesture navigation only).
@@ -1028,31 +1438,43 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val lp = root.layoutParams as? FrameLayout.LayoutParams ?: return
         val floating = isFloating()
         val d = resources.displayMetrics.density
+        floatHandle?.visibility = if (floating) View.VISIBLE else View.GONE
         if (floating) {
             val sw = resources.displayMetrics.widthPixels
             val w = (sw * preferences.floatingWidthPercent / 100f).toInt()
             lp.width = w
             lp.gravity = Gravity.BOTTOM or Gravity.START
             lp.leftMargin = ((sw - w) * preferences.floatingX).toInt()
-            val maxBottom = (resources.displayMetrics.heightPixels * 0.6f).toInt()
-            lp.bottomMargin = (preferences.floatingBottomDp * d).toInt().coerceIn(0, maxBottom)
+            lp.bottomMargin = (preferences.floatingBottomDp * d).toInt().coerceIn(0, maxFloatingBottom(root, w))
         } else {
             lp.width = FrameLayout.LayoutParams.MATCH_PARENT
             lp.gravity = Gravity.BOTTOM
             lp.leftMargin = 0; lp.bottomMargin = 0
         }
         root.layoutParams = lp
-        floatHandle?.visibility = if (floating) View.VISIBLE else View.GONE
         floatHandle?.dark = currentTheme.isDark
         panelDrawable?.roundAllCorners = floating
         rootFrame?.post { updateBottomGap() }
+    }
+
+    /**
+     * How far up the floating keyboard may sit with all of it still on screen. A place picked
+     * in portrait is too high for landscape; the saved place itself is kept for turning back.
+     */
+    private fun maxFloatingBottom(root: View, width: Int): Int {
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val screen = resources.displayMetrics.heightPixels
+        val top = (32 * resources.displayMetrics.density).toInt()   // status bar
+        val nav = window?.window?.decorView?.let { ViewCompat.getRootWindowInsets(it) }
+            ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        return minOf((screen * 0.6f).toInt(), screen - top - nav - root.measuredHeight).coerceAtLeast(0)
     }
 
     private fun moveFloatingKeyboard(dx: Float, dy: Float) {
         val root = rootLayout ?: return
         val lp = root.layoutParams as? FrameLayout.LayoutParams ?: return
         val sw = resources.displayMetrics.widthPixels
-        val maxBottom = (resources.displayMetrics.heightPixels * 0.6f).toInt()
+        val maxBottom = maxFloatingBottom(root, root.width)
         lp.leftMargin = (lp.leftMargin + dx.toInt()).coerceIn(0, (sw - root.width).coerceAtLeast(0))
         lp.bottomMargin = (lp.bottomMargin - dy.toInt()).coerceIn(0, maxBottom)
         root.layoutParams = lp
@@ -1065,6 +1487,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         preferences.floatingX = if (free > 0) lp.leftMargin.toFloat() / free else 0.5f
         preferences.floatingBottomDp = (lp.bottomMargin / resources.displayMetrics.density).toInt()
     }
+
+    fun rootLayoutForTest(): View? = rootLayout
 
     /** Tests: where the keyboard panel is, in window pixels (left, top, width, height). */
     fun keyboardRectForTest(): IntArray {
@@ -1115,24 +1539,25 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (currentTheme.isDark) Color.BLACK else Color.WHITE
     )
 
+    /** The prediction bar (and its host, which holds the password-manager accounts). */
+    private fun setBarVisible(show: Boolean) {
+        val v = if (show) View.VISIBLE else View.GONE
+        suggestionStripView?.visibility = v
+        predictionBarHost?.visibility = v
+    }
+
     private fun applyCurrentTheme() {
+        autofillBar?.applyTheme(currentTheme)
         updateBlurBackdrop()
         val appearance = appearance()
         panelDrawable?.apply {
             // Without any blur, see-through glass would show sharp text behind the keys:
             // keep it frosted, but still follow the Transparency slider (default look as
             // before, 100% → about 30% opaque).
-            fillColor = if (appearance.glassBackground && !hasRealBlur())
-                org.iosclone.keyboard.theme.ColorMath.withAlpha(currentTheme.keyboardBackground, frostedAlpha(appearance.glassTransparency))
-            else if (appearance.glassBackground) {
-                // Even with blur "on", some phones (HyperOS) accept the blur and then don't draw
-                // it; never so clear that sharp text behind reads through the keys.
-                val bg = currentTheme.keyboardBackground
-                // (Still a little clearer than the frosted look, so the Transparency slider keeps working.)
-                val floor = minOf(MIN_BLUR_ALPHA, frostedAlpha(appearance.glassTransparency) - 0x10)
-                org.iosclone.keyboard.theme.ColorMath.withAlpha(bg, maxOf(android.graphics.Color.alpha(bg), floor))
-            } else currentTheme.keyboardBackground
+            fillColor = if (appearance.glassBackground) glassFill(currentTheme, appearance.glassTransparency, hasRealBlur())
+                else currentTheme.keyboardBackground
             highlightColor = currentTheme.panelHighlight
+            topShine = appearance.glassTopShine
             // Your background picture, under a layer that keeps the keys readable.
             image = org.iosclone.keyboard.theme.KeyboardBackgrounds.bitmap(this@IOSInputMethodService,
                 resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
@@ -1146,10 +1571,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         keyboardView?.applyTheme(currentTheme)
         keyboardView?.appearance = appearance()
         suggestionStripView?.applyTheme(currentTheme)
-        suggestionStripView?.showOrb = preferences.writingToolsEnabled
-        suggestionStripView?.showClipboardButton = preferences.showClipboardButton
+        suggestionStripView?.leftButton = barButton(preferences.barLeftButton)
+        suggestionStripView?.rightButton = barButton(preferences.barRightButton)
         suggestionStripView?.showToolsButton = preferences.toolsButtonInBar
         emojiPickerView?.applyTheme(currentTheme)
+        gifPanelView?.applyTheme(currentTheme)
         emojiPickerView?.showMic = preferences.dictationEnabled && preferences.showMicKey
         clipboardDrawerView?.historyEnabled = preferences.clipboardHistoryEnabled
         clipboardDrawerView?.applyTheme(currentTheme)
@@ -1181,62 +1607,74 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val shortLand = isShortLandscape()
         val wide = isWideScreen()
         val split = wide && preferences.splitKeyboard
-        val emojiInRowPref = preferences.emojiKeyInRow
         val tools = toolsKeyOn(shortLand)
+        val spots = preferences.buttonSpots
+        val plan = org.iosclone.keyboard.layout.ButtonPlan.of(spots, below = preferences.keysBelowKeyboard, emojiPref = preferences.emojiKeyInRow,
+            globePref = preferences.showGlobeInRow, tools = tools, mic = micSlotShown(), multi = multi, shortLand = shortLand)
         org.iosclone.keyboard.view.Motion.apply(preferences.animationSpeed, preferences.keyFont)
+        // Not while the keys type into one of the keyboard's own search boxes.
+        val pad = fieldPad.takeIf { !emojiSearchActive && !gifSearchActive && !clipInputActive && !translateActive && !wtDescribeActive }
         val layout = KeyboardLayoutFactory.createLayout(
+            pad = pad,
+            short = shortLand,
             language = currentLanguage,
             mode = currentMode,
             oneHandedMode = if (wide || isFloating()) OneHandedMode.NORMAL else oneHandedMode,
             returnKeyLabel = when {
-                emojiSearchActive -> "search"
+                emojiSearchActive || gifSearchActive || clipboardDrawerView?.inputMode == "search" -> "search"
+                clipboardDrawerView?.inputMode == "rename" -> "done"
                 translateActive -> "insert"
                 wtDescribeActive -> "go"
                 else -> returnActionLabel
             },
-            showNumberRow = preferences.showNumberRow,
+            // VNI types tones with the digits: the Vietnamese keyboard always shows them.
+            showNumberRow = preferences.showNumberRow || (currentLanguage == LanguageLayout.VIETNAMESE && preferences.viMethod == "vni"),
             showPeriodKey = preferences.showPeriodKey,
             showCommaKey = preferences.showCommaKey,
-            // Tools Key: one ⋮ key (in the mic's place) instead of globe, emoji and mic in the row.
-            emojiInRow = !tools && (shortLand || emojiInRowPref || !preferences.keysBelowKeyboard),
-            dictationInRow = tools || (shortLand || !preferences.keysBelowKeyboard) && micSlotShown(),
-            // 2+ keyboards with the emoji key under the keys: the globe moves next to 123.
-            globeInRow = !tools && multi && !shortLand && (!preferences.keysBelowKeyboard || !emojiInRowPref),
+            emojiInRow = plan.emojiInRow,
+            dictationInRow = plan.micInRow,
+            globeInRow = plan.globeInRow,
+            spots = spots,
+            barUsable = preferences.keysBelowKeyboard && !shortLand,
             numberHints = preferences.longPressNumbers,
             split = split,
             remap = preferences.keyRemap,
             customSymbols = preferences.customSymbols,
             gboardSymbols = preferences.gboardSymbols,
             customRows = preferences.customLetterRows(currentLanguage),
-            fieldKind = if (preferences.webKeys && !emojiSearchActive && !translateActive && !wtDescribeActive) fieldKind else KeyboardLayoutFactory.FIELD_TEXT,
+            fieldKind = if (preferences.webKeys && !emojiSearchActive && !gifSearchActive && !clipInputActive && !translateActive && !wtDescribeActive) fieldKind else KeyboardLayoutFactory.FIELD_TEXT,
             symbolHints = preferences.symbolHints,
             customHints = preferences.customHints,
             customLetters = preferences.customPage("letters_" + currentLanguage.name),
             customNumbers = preferences.customPage("numbers"),
-            customSymbolPage = preferences.customPage("symbols")
+            customSymbolPage = preferences.customPage("symbols"),
+            persianDigits = preferences.faPersianDigits,
+            region = if (currentLanguage == LanguageLayout.QWERTY) preferences.englishRegion else ""
         ).apply {
             // Space Below the Keys also tightens the bar of icons under the keys (46 → 32 dp;
             // the icons shrink with it).
             barHeightDp = if (shortLand) 0f else 32f + 14f * preferences.spaceBelowPercent / 100f
-            barLeftKey = when {
-                !preferences.keysBelowKeyboard -> null
-                // Emoji moved into the row: the globe keeps the corner (one keyboard: it opens the menu).
-                emojiInRowPref -> KeyType.GLOBE
-                else -> KeyType.EMOJI
-            }
-            barShowsMic = micSlotShown() && preferences.keysBelowKeyboard
+            barLeftKey = plan.barLeft
+            barShowsMic = plan.barMic
+            useSpots(spots)
             micIsTranslate = !tools && translateKeyOn()
             micIsTools = tools
             barShowsLayoutMenu = wide
             // Nothing left in the bar under the keys (emoji key moved in, mic hidden): collapse it.
-            if (!shortLand && barLeftKey == null && !barShowsMic && !wide) barHeightDp = 14f * preferences.spaceBelowPercent / 100f
+            if (!shortLand && barLeftKey == null && !barShowsMic && barKeys.isEmpty() && !wide) barHeightDp = 14f * preferences.spaceBelowPercent / 100f
+            if (isPad) {
+                // The bar's buttons have no use for numbers: its room goes to the pad's last row.
+                heightBarDp = barHeightDp
+                barLeftKey = null; barShowsMic = false; barShowsLayoutMenu = false
+                barHeightDp = minOf(barHeightDp, 8f)
+            }
             autoNarrow = wide && !preferences.keyboardWidthManual
             originalKeySize = preferences.originalKeySize
             keysBottomPaddingDp = 2f + 4f * preferences.spaceBelowPercent / 100f
             widthFraction = preferences.keyboardWidthPercent / 100f
             horizontalBias = preferences.keyboardHorizontalBias / 100f
-            spaceTag = if (multi) languageTag(currentLanguage) else null
-            spaceText = preferences.spaceBarText.takeIf { it.isNotBlank() }
+            spaceText = preferences.spaceLabel(currentLanguage)
+            spaceTag = if (multi && spaceText == null) languageTag(currentLanguage) else null
             val land = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
             extraSideDp = (if (land && preferences.landscapeSidePaddingDp >= 0) preferences.landscapeSidePaddingDp else preferences.sidePaddingDp).toFloat()
         }
@@ -1287,6 +1725,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             onDictationClicked = { showMainKeyboard(); toggleDictation() }
             onSearchRequested = { startEmojiSearch() }
             onSearchClosed = { endEmojiSearch() }
+            onGifClicked = { showGifPanel() }
         }
 
         contentContainer?.addView(emojiPickerView, 0)
@@ -1307,7 +1746,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 clipPasted(text)
                 showMainKeyboard()
             }
+            onImageSelected = { clip -> pasteImageClip(clip) }
+            onImageCopy = { clip -> copyImageClip(clip) }
             onCloseRequested = { showMainKeyboard() }
+            onInputRequested = { startClipInput() }
+            onInputClosed = { keep -> endClipInput(keep) }
+            onAddPhoto = { pickClipPhoto() }
         }
 
         contentContainer?.addView(clipboardDrawerView, 0)
@@ -1332,32 +1776,48 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         return v
     }
 
-    /** Siri button: Writing Tools page for the selection or the text before the cursor. */
+    /** The field's text Writing Tools works on when nothing is selected: before and after the cursor. */
+    private var wtBefore = ""
+    private var wtAfter = ""
+
+    /** Siri button: Writing Tools page for the selection or the paragraph the cursor is in. */
     private fun openWritingTools() {
         val ic = currentInputConnection
         val selected = ic?.getSelectedText(0)?.toString().orEmpty()
-        val before = ic?.getTextBeforeCursor(1000, 0)?.toString().orEmpty()
         wtSelection = selected.isNotBlank()
-        wtSource = if (wtSelection) selected else before.trim().let { t ->
-            // Use the current paragraph so long documents are not sent whole.
-            t.substring(t.lastIndexOf("\n\n").let { if (it < 0) 0 else it + 2 }).takeLast(1500)
+        // The current paragraph, so long documents are not sent whole. All of it, wherever the
+        // cursor is: stopping at the cursor cut words in two.
+        val before = ic?.getTextBeforeCursor(1500, 0)?.toString().orEmpty()
+        val after = ic?.getTextAfterCursor(1000, 0)?.toString().orEmpty()
+        wtBefore = before.substring(before.lastIndexOf("\n\n").let { if (it < 0) 0 else it + 2 })
+        wtAfter = after.substringBefore("\n\n")
+        if ((wtBefore + wtAfter).isBlank()) {
+            // On an empty line: the paragraph above it.
+            val end = before.trimEnd().length
+            wtBefore = before.substring(before.lastIndexOf("\n\n", (end - 1).coerceAtLeast(0)).let { if (it < 0 || it >= end) 0 else it + 2 })
+            wtAfter = ""
         }
+        wtSource = if (wtSelection) selected else (wtBefore + wtAfter).trim()
         val v = ensureWritingTools()
         v.open(wtSource)
         showPanel(v)
     }
 
+    fun writingToolsSourceForTest() = wtSource
+    fun openWritingToolsForTest(): WritingToolsPanelView { openWritingTools(); return writingToolsView!! }
+
     private fun replaceWithWritingToolsResult(result: String) {
         val ic = currentInputConnection ?: return
-        if (wtSelection) {
-            ic.commitText(result, 1)
-        } else if (wtSource.isNotEmpty()) {
-            val before = ic.getTextBeforeCursor(wtSource.length + 16, 0)?.toString().orEmpty()
-            val trailing = before.length - before.trimEnd().length
-            ic.deleteSurroundingText(wtSource.length + trailing, 0)
+        if (wtSelection || wtSource.isEmpty()) {
             ic.commitText(result, 1)
         } else {
-            ic.commitText(result, 1)
+            val here = ic.getTextBeforeCursor(wtBefore.length, 0)?.toString() == wtBefore &&
+                ic.getTextAfterCursor(wtAfter.length, 0)?.toString().orEmpty() == wtAfter
+            ic.beginBatchEdit()
+            // Only what was read is replaced; if the field changed meanwhile, nothing is deleted.
+            if (here) ic.deleteSurroundingText(wtBefore.length, wtAfter.length)
+            ic.commitText(if (here) (wtBefore + wtAfter).takeWhile { it.isWhitespace() } + result else result, 1)
+            ic.endBatchEdit()
         }
         wordBuffer.clear()
         showMainKeyboard()
@@ -1390,32 +1850,156 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val inset = keyboardView?.let { (it.bottomInset + preferences.bottomSpacingDp * resources.displayMetrics.density).toInt() } ?: 0
         setPanelHeight(panel, h)
         panel.setPadding(0, 0, 0, inset)
-        for (other in listOf(emojiPickerView, clipboardDrawerView, writingToolsView)) if (other !== panel) other?.visibility = View.GONE
+        for (other in listOf(emojiPickerView, clipboardDrawerView, writingToolsView, gifPanelView)) if (other !== panel) other?.visibility = View.GONE
         keyboardView?.visibility = View.GONE
-        suggestionStripView?.visibility = View.GONE
+        setBarVisible(false)
         translatePanel?.visibility = View.GONE
         panel.visibility = View.VISIBLE
     }
 
     private fun showMainKeyboard() {
         if (emojiSearchActive) endEmojiSearch(relayout = false)
+        if (gifSearchActive) endGifSearch(keep = false, relayout = false)
+        if (clipInputActive) endClipInput(keep = false, relayout = false)
         if (wtDescribeActive) { wtDescribeActive = false; updateKeyboardLayout() }
         writingToolsView?.close()
         keyboardView?.visibility = View.VISIBLE
         emojiPickerView?.visibility = View.GONE
         clipboardDrawerView?.visibility = View.GONE
         writingToolsView?.visibility = View.GONE
-        suggestionStripView?.visibility = if (translateActive) View.GONE else View.VISIBLE
+        gifPanelView?.visibility = View.GONE
+        setBarVisible(!translateActive)
         translatePanel?.visibility = if (translateActive) View.VISIBLE else View.GONE
     }
 
     private fun showEmojiPicker() {
         val picker = ensureEmojiPicker()
         picker.setRecents(preferences.recentEmojis.take(32))
-        picker.showGlobe = preferences.enabledLanguages.size > 1
+        picker.showGlobe = preferences.enabledLanguages.size > 1 &&
+            (preferences.keysBelowKeyboard || preferences.showGlobeInRow)
+        picker.showGif = preferences.gifsEnabled
         picker.showFromStart()
         showPanel(picker)
     }
+
+    // ---------------------------------------------------------------- GIFs (own key, off by default)
+
+    private fun ensureGifPanel(): org.iosclone.keyboard.view.GifPanelView {
+        gifPanelView?.let { return it }
+        val density = resources.displayMetrics.density
+        val v = org.iosclone.keyboard.view.GifPanelView(this).apply {
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (300 * density).toInt())
+            onBackToAlphaClicked = { showMainKeyboard() }
+            onBackspaceClicked = { onDelete() }
+            onSearchRequested = { startGifSearch() }
+            onSearchClosed = { endGifSearch(keep = false) }
+            onGifSelected = { sendGif(it) }
+        }
+        contentContainer?.addView(v, 0)
+        v.applyTheme(currentTheme)
+        gifPanelView = v
+        return v
+    }
+
+    private fun gifProvider() = org.iosclone.keyboard.gif.GifSecrets.provider(this, preferences.gifsEnabled,
+        preferences.gifRating, currentLanguage.localeCode.substringBefore('_'), gifFetch, preferences.gifProvider)
+
+    private fun showGifPanel() {
+        if (!preferences.gifsEnabled) return
+        cleanGifCache(all = false)
+        val v = ensureGifPanel()
+        v.provider = gifProvider()
+        showPanel(v)
+        v.open()
+    }
+
+    private fun startGifSearch() {
+        val v = gifPanelView ?: return
+        gifSearchActive = true
+        v.beginSearch()
+        v.setPadding(0, 0, 0, 0)
+        setPanelHeight(v, (132 * resources.displayMetrics.density).toInt())
+        currentMode = KeyboardMode.LOWERCASE
+        updateKeyboardLayout()
+        keyboardView?.visibility = View.VISIBLE
+    }
+
+    private fun endGifSearch(keep: Boolean, relayout: Boolean = true) {
+        if (!gifSearchActive) return
+        gifSearchActive = false
+        gifPanelView?.endSearch(keep)
+        updateKeyboardLayout()
+        if (relayout) gifPanelView?.let { showPanel(it) }
+    }
+
+    /** Sends a GIF as content, or offers its link when the app doesn't take GIFs. */
+    private fun sendGif(item: org.iosclone.keyboard.gif.GifItem) {
+        val info = currentInputEditorInfo
+        if (!org.iosclone.keyboard.clipboard.RichContent.accepts(info, item.sendMime)) {
+            gifLinkOffer = item.pageUrl
+            showPhotoStatus(tr("This app doesn’t take GIFs from keyboards. Tap here to insert the link."))
+            return
+        }
+        val dir = java.io.File(cacheDir, "gifs").apply { mkdirs() }
+        val file = java.io.File(dir, item.id.filter { it.isLetterOrDigit() }.ifEmpty { "gif" } + ".gif")
+        val download = gifDownload
+        java.util.concurrent.Executors.newSingleThreadExecutor().execute {
+            val bytes = download(item.sendUrl)
+            val ok = bytes != null && try { file.writeBytes(bytes); true } catch (_: Exception) { false }
+            mainHandler.post {
+                if (!ok) { showPhotoStatus(org.iosclone.keyboard.view.GifPanelView.errorText(org.iosclone.keyboard.gif.GifError.Offline())); return@post }
+                val sent = org.iosclone.keyboard.clipboard.RichContent.commitImage(this, currentInputConnection, currentInputEditorInfo,
+                    file, item.sendMime, item.title.ifBlank { "GIF" })
+                if (!sent) {
+                    gifLinkOffer = item.pageUrl
+                    showPhotoStatus(tr("This app doesn’t take GIFs from keyboards. Tap here to insert the link."))
+                }
+                // GIPHY's rules: no long-term storage. Gone after 10 minutes.
+                mainHandler.postDelayed({ file.delete() }, GIF_KEEP_MS)
+            }
+        }
+    }
+
+    /** Deletes sent GIFs older than 10 minutes (or all of them). */
+    private fun cleanGifCache(all: Boolean) {
+        val dir = java.io.File(cacheDir, "gifs")
+        val cutoff = System.currentTimeMillis() - GIF_KEEP_MS
+        dir.listFiles()?.forEach { if (all || it.lastModified() < cutoff) it.delete() }
+    }
+
+    fun gifPanelForTest() = gifPanelView
+    fun gifSearchActiveForTest() = gifSearchActive
+    fun gifLinkOfferForTest() = gifLinkOffer
+
+    /** Search or Rename on the clipboard page: the keys show under a short page and type into the field. */
+    private fun startClipInput() {
+        val v = clipboardDrawerView ?: return
+        v.setPadding(0, 0, 0, 0)
+        setPanelHeight(v, (150 * resources.displayMetrics.density).toInt())
+        currentMode = if (v.inputMode == "rename") KeyboardMode.UPPERCASE else KeyboardMode.LOWERCASE
+        updateKeyboardLayout()
+        keyboardView?.visibility = View.VISIBLE
+    }
+
+    private fun endClipInput(keep: Boolean, relayout: Boolean = true) {
+        val v = clipboardDrawerView ?: return
+        if (v.inputMode == null) return
+        v.endInput(keep)
+        updateKeyboardLayout()
+        if (relayout) showPanel(v)
+    }
+
+    /** The clipboard page's photo button: the system photo picker adds one. */
+    private fun pickClipPhoto() {
+        if (!preferences.clipboardHistoryEnabled || isIncognito()) return
+        try {
+            startActivity(android.content.Intent(this, org.iosclone.keyboard.clipboard.ClipPhotoPickerActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {}
+    }
+
+    fun clipInputActiveForTest() = clipInputActive
 
     private fun showClipboardDrawer() {
         val c = ensureClipboard()
@@ -1475,8 +2059,25 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             }
             return
         }
+        if (gifSearchActive) {
+            when (key.keyType) {
+                KeyType.SPACE -> gifPanelView?.appendSearch(" ")
+                KeyType.RETURN -> endGifSearch(keep = true)
+                else -> Unit
+            }
+            return
+        }
+        if (clipInputActive) {
+            when (key.keyType) {
+                KeyType.SPACE -> clipboardDrawerView?.appendInput(" ")
+                KeyType.RETURN -> endClipInput(keep = true)
+                else -> Unit
+            }
+            return
+        }
 
         if ((key.keyType == KeyType.SPACE || key.keyType == KeyType.RETURN) && composeEnd(space = key.keyType == KeyType.SPACE)) return
+        if (key.keyType == KeyType.SPACE || key.keyType == KeyType.RETURN) learnEmailBeforeCursor()
 
         when (key.keyType) {
             KeyType.SPACE -> {
@@ -1492,7 +2093,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                     ic.commitText(". ", 1)
                     lastSpacePressTime = 0
                     spaceFollowedWord = false
-                    currentMode = KeyboardMode.UPPERCASE
+                    currentMode = sentenceCapMode()
                     updateKeyboardLayout()
                     updateNextWordPredictions()
                     return
@@ -1512,11 +2113,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
                 val previousWords = extractPreviousWords(textBefore)
 
-                if (wordBuffer.isNotEmpty()) {
-                    val typed = wordBuffer.toString()
-                    dictionaryEngine.onWordCommitted(typed, previousWords = previousWords)
-                    learnFromEdit(typed)
-                } else editingFrom = null
+                learnTypedWord(textBefore, previousWords)
                 ic.commitText(" ", 1)
                 applyContextFix()
                 wordBuffer.clear()
@@ -1527,7 +2124,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
             KeyType.RETURN -> {
                 lastKeyWasSpace = false
-                autocorrectPendingWord("")
+                if (!autocorrectPendingWord("")) learnTypedWord(ic.getTextBeforeCursor(100, 0)?.toString().orEmpty())
                 if (returnActionId != EditorInfo.IME_ACTION_NONE && returnActionId != EditorInfo.IME_ACTION_UNSPECIFIED) {
                     ic.performEditorAction(returnActionId)
                 } else {
@@ -1560,6 +2157,16 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             emojiPickerView?.appendSearch(text)
             return
         }
+        if (gifSearchActive) {
+            gifPanelView?.appendSearch(text)
+            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
+            return
+        }
+        if (clipInputActive) {
+            clipboardDrawerView?.appendInput(text)
+            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
+            return
+        }
         if (translateActive) {
             translatePanel?.append(text)
             retranslate()
@@ -1587,20 +2194,23 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 ic.endBatchEdit()
                 punctSpaceRemoved = text[0]
                 wordBuffer.clear(); currentWordTouches.clear()
-                if (text[0] in ".!?" && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) {
-                    currentMode = KeyboardMode.UPPERCASE; updateKeyboardLayout()
+                if (isSentenceEnd(text[0]) && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) {
+                    currentMode = sentenceCapMode(); updateKeyboardLayout()
                 } else refreshAutoCapitalization()
                 updateNextWordPredictions()
                 return
             }
         }
         // Punctuation ends the word: autocorrect it first ("helo," → "hello,").
-        if (text.length == 1 && text[0] in ".,!?;:" && autocorrectPendingWord(text)) {
-            if (text[0] in ".!?" && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) { currentMode = KeyboardMode.UPPERCASE; updateKeyboardLayout() }
-            return
+        if (text.length == 1 && (isSentenceEnd(text[0]) || isClauseMark(text[0]))) {
+            if (autocorrectPendingWord(text)) {
+                if (isSentenceEnd(text[0]) && currentMode != KeyboardMode.NUMERIC && currentMode != KeyboardMode.SYMBOL) { currentMode = sentenceCapMode(); updateKeyboardLayout() }
+                return
+            }
+            learnTypedWord(ic.getTextBeforeCursor(100, 0)?.toString().orEmpty())
         }
         ic.commitText(text, 1)
-        if (text.length == 1 && text[0] in ".,!?") applyContextFix()
+        if (text.length == 1 && (text[0] in ".,!?" || text[0] == '؟' || text[0] == '،')) applyContextFix()
 
         if (text.length == 1 && (text[0].isLetter() || text[0] == '\'')) {
             wordKeyMatrix()
@@ -1637,6 +2247,14 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             emojiPickerView?.deleteSearchChar()
             return
         }
+        if (gifSearchActive) {
+            gifPanelView?.deleteSearchChar()
+            return
+        }
+        if (clipInputActive) {
+            clipboardDrawerView?.deleteInputChar()
+            return
+        }
         if (translateActive) {
             translatePanel?.deleteChar()
             retranslate()
@@ -1658,13 +2276,21 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
 
         // iOS: backspace right after an autocorrection restores what was typed
-        val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore)
+        // The typed word is only kept (and learned) once the user goes on with it: deleting it
+        // instead means they just wanted it gone, so one backspace never blocks a fix for good.
+        keptAfterUndo?.let { w ->
+            keptAfterUndo = null
+            if (newlyIgnored) dictionaryEngine.undoManager.forgetForNow(w)
+        }
+        val undoRecord = dictionaryEngine.undoManager.shouldUndoOnDelete(textBefore, remember = false)
         if (undoRecord != null) {
-            val replacedWithSpace = undoRecord.autocorrectedTo + " "
-            val len = if (textBefore.endsWith(replacedWithSpace)) replacedWithSpace.length else undoRecord.autocorrectedTo.length
+            val len = undoRecord.autocorrectedTo.length + undoRecord.separator.length
             ic.deleteSurroundingText(len, 0)
             ic.commitText(undoRecord.originalTyped, 1)
-            dictionaryEngine.learnWordNow(undoRecord.originalTyped)
+            if (!dictionaryEngine.incognito) dictionaryEngine.dropFixFor(undoRecord.originalTyped)
+            // Private fields leave nothing behind: there only [keptAfterUndo] keeps the word as typed.
+            newlyIgnored = !dictionaryEngine.incognito && dictionaryEngine.undoManager.ignoreForNow(undoRecord.originalTyped)
+            keptAfterUndo = undoRecord.originalTyped
             wordBuffer.clear()
             currentWordTouches.clear()
             wordBuffer.append(undoRecord.originalTyped)
@@ -1681,8 +2307,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
         } else {
-            // Delete whole surrogate pairs / emoji so they never break in half.
-            val count = if (textBefore.length >= 2 && Character.isLowSurrogate(textBefore.last())) 2 else 1
+            // An emoji goes whole, also a family, a flag or one with a skin tone (iOS); letters
+            // with separate accents still lose the accent first.
+            val last = textBefore.substring(stepFrom(textBefore.length, -1, 0 to textBefore))
+            val count = if (last.any { it.isSurrogate() || it == '\uFE0F' || it == '\u20E3' }) last.length else 1
             ic.deleteSurroundingText(count, 0)
             deleted = count
         }
@@ -1726,6 +2354,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      * at the start of a field or line, or right after sentence-ending punctuation.
      * Common abbreviations ("z.B.", "e.g.", "b.") are deliberately not treated as sentence ends.
      */
+    /** Ends a sentence: . ! ? and the Arabic question mark ؟. */
+    private fun isSentenceEnd(c: Char): Boolean = c == '.' || c == '!' || c == '?' || c == '؟'
+
+    /** Separates clauses: , ; : and the Arabic comma ، and semicolon ؛. */
+    private fun isClauseMark(c: Char): Boolean = c == ',' || c == ';' || c == ':' || c == '،' || c == '؛'
+
     private fun isAtSentenceStart(textBefore: String?): Boolean {
         if (textBefore.isNullOrEmpty()) return true
         val trimmed = textBefore.trimEnd(' ')
@@ -1741,7 +2375,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (i < 0) return false
         val c = trimmed[i]
         if (c == '\n') return true
-        if (c == '!' || c == '?' || c == '…' || c == '‼' || c == '⁇') return true
+        if (c == '!' || c == '?' || c == '…' || c == '‼' || c == '⁇' || c == '؟') return true
         if (c == '.') {
             // Heuristic abbreviation guard: ".<letter>." (z.B., e.g.) or single-letter "b."
             if (i >= 2 && trimmed[i - 1].isLetter() && trimmed[i - 2] == '.') return false
@@ -1756,12 +2390,16 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      * shift key up when the next word should be capitalized (Gboard/iOS behaviour).
      * Manual CAPS_LOCK and symbol/number layouts are never touched.
      */
+    /** Shift for a new sentence, except in scripts without capitals. */
+    private fun sentenceCapMode() = if (currentLanguage.caseless) KeyboardMode.LOWERCASE else KeyboardMode.UPPERCASE
+
     private fun refreshAutoCapitalization() {
         if (currentMode == KeyboardMode.CAPS_LOCK ||
             currentMode == KeyboardMode.NUMERIC ||
             currentMode == KeyboardMode.SYMBOL
         ) return
-        val wanted = preferences.autoCapitalizationEnabled && autoCapEligibleField
+        // Scripts without capitals: there shift types other letters (Korean ㄱ → ㄲ), so it is never turned on by itself.
+        val wanted = preferences.autoCapitalizationEnabled && autoCapEligibleField && !currentLanguage.caseless
         val shouldCap = wanted && isAtSentenceStart(
             try {
                 currentInputConnection?.getTextBeforeCursor(48, 0)?.toString()
@@ -1795,20 +2433,36 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onLanguageSelected(language: LanguageLayout) {
         if (isComposing()) resetComposition(commit = true)
-        if (language != currentLanguage) languageBeforeDownload = currentLanguage
+        if (language != currentLanguage) {
+            languageBeforeDownload = currentLanguage
+            dictionaryEngine.keyboardSwitched(extractPreviousWords(currentInputConnection?.getTextBeforeCursor(100, 0)?.toString() ?: ""))
+            wordBuffer.clear()
+            currentWordTouches.clear()
+            editingFrom = null
+            dictionaryEngine.undoManager.reset()
+            suggestionStripView?.clearSuggestions()
+        }
         currentLanguage = language
         ensureLanguagePacks(language)
         preferences.activeLanguage = currentLanguage
         dictionaryEngine.setLanguage(currentLanguage)
         updateSecondaryLanguages()
+        // Shift follows the new script: off in Korean (no capitals), back on at a sentence start in English.
+        if (currentMode == KeyboardMode.UPPERCASE || currentMode == KeyboardMode.LOWERCASE) refreshAutoCapitalization()
         updateKeyboardLayout()
+        if (dictionaryEngine.isReady && wordBuffer.isEmpty()) updateNextWordPredictions()
     }
 
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype?) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         // Follow the subtype selected in the system input settings (e.g. German).
-        val locale = newSubtype?.locale?.takeIf { it.isNotBlank() } ?: return
+        val locale = newSubtype?.let { it.languageTag.ifBlank { it.locale } }?.takeIf { it.isNotBlank() } ?: return
         val layout = LanguageLayout.fromLocale(locale)
+        // English (UK) picked in Android's keyboard list: the £ number page (Settings › English can undo it).
+        if (locale.replace('_', '-').equals("en-GB", ignoreCase = true) && preferences.englishRegion != "gb") {
+            preferences.englishRegion = "gb"
+            if (layout == currentLanguage) updateKeyboardLayout()
+        }
         if (layout != currentLanguage) {
             val langs = preferences.enabledLanguages
             if (layout !in langs) preferences.enabledLanguages = langs + layout
@@ -1860,6 +2514,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         openMenu = menu
         menu.show(kv, anchor.left, anchor.top)
+        // Keep the finger down and slide onto an item (iOS); lifting on it picks it.
+        if (menu.isShowing) kv.menuDrag = menu
     }
 
     /** "⋯" on foldables / tablets: Split or Full keyboard (iPhone Duo style). */
@@ -1925,7 +2581,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val ic = currentInputConnection ?: return false
         val (a, b, len) = selectionNow() ?: return false
         val start = minOf(a, b)
-        val target = (start + steps).coerceIn(0, len - text.length)
+        val (base, all) = textAround(ic) ?: return false
+        // Where it can land: the text without the piece being dragged.
+        val rest = all.removeRange((start - base).coerceIn(0, all.length), (start - base + text.length).coerceIn(0, all.length))
+        val target = stepFrom(start, steps, base to rest).coerceIn(0, maxOf(0, len - text.length))
         if (target == start) return true
         ic.beginBatchEdit()
         ic.setSelection(start, start + text.length)
@@ -1948,7 +2607,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         return EditHistory.State(t, ex.selectionStart, ex.selectionEnd)
     }
 
-    private fun recordHistory() { fieldState()?.let { editHistory.observe(it) } }
+    private fun recordHistory() {
+        if (!privateInput && !fieldNoLearning && !isIncognito()) fieldState()?.let { editHistory.observe(it) }
+    }
 
     /**
      * Swipe Gestures: undo / redo one word, delete run or paste. Uses the keyboard's own
@@ -1994,12 +2655,35 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         } else updateNextWordPredictions()
     }
 
+    /** The text around the cursor or selection, and where it starts in the field. */
+    private fun textAround(ic: android.view.inputmethod.InputConnection): Pair<Int, String>? {
+        val (a, b, _) = selectionNow() ?: return null
+        val before = ic.getTextBeforeCursor(1000, 0)?.toString().orEmpty()
+        val selected = if (a != b) ic.getSelectedText(0)?.toString().orEmpty() else ""
+        val after = ic.getTextAfterCursor(1000, 0)?.toString().orEmpty()
+        return minOf(a, b) - before.length to before + selected + after
+    }
+
+    /**
+     * [pos] moved by [steps] letters in [around] (where the text starts, and the text). An emoji
+     * or a letter with its accents is one step: stopping inside one would break it.
+     */
+    private fun stepFrom(pos: Int, steps: Int, around: Pair<Int, String>): Int {
+        val (base, text) = around
+        val chars = java.text.BreakIterator.getCharacterInstance().apply { setText(text) }
+        var at = (pos - base).coerceIn(0, text.length)
+        repeat(kotlin.math.abs(steps)) {
+            at = if (steps < 0) (if (at <= 0) 0 else chars.preceding(at)) else (if (at >= text.length) text.length else chars.following(at))
+        }
+        return base + at
+    }
+
     override fun onCursorMoved(deltaSteps: Int) {
         val ic = currentInputConnection ?: return
         if (dragSelection(deltaSteps)) return
         if (selectAnchor >= 0) {
             val len = selectionNow()?.third ?: return
-            val end = (selectEnd + deltaSteps).coerceIn(0, len)
+            val end = if (selectEnd > len) len else stepFrom(selectEnd, deltaSteps, textAround(ic) ?: return)
             if (end != selectEnd) {
                 selectEnd = end
                 ic.setSelection(minOf(selectAnchor, end), maxOf(selectAnchor, end))
@@ -2017,8 +2701,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         val extracted = ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
         val currentPos = extracted?.let { it.startOffset + it.selectionStart } ?: textBefore.length
-        val minPos = currentPos - textBefore.length
-        val target = (currentPos + deltaSteps).coerceIn(minPos, currentPos + textAfter.length)
+        val base = currentPos - textBefore.length
+        val target = stepFrom(currentPos, deltaSteps, base to "$textBefore$textAfter")
         if (target != currentPos) {
             ic.setSelection(target, target)
             if (keyboardView?.isTrackpadMode == true) mainHandler.post { updateLoupe() }
@@ -2043,8 +2727,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      */
     private fun updateLoupe() {
         val ic = currentInputConnection
-        val before = ic?.getTextBeforeCursor(24, 0)?.toString().orEmpty()
-        val after = ic?.getTextAfterCursor(24, 0)?.toString().orEmpty()
+        val before = ic?.getTextBeforeCursor(24, 0)?.toString().orEmpty().dropWhile { it.isLowSurrogate() }
+        val after = ic?.getTextAfterCursor(24, 0)?.toString().orEmpty().dropLastWhile { it.isHighSurrogate() }
         val caret = caretOnScreen
         val overlay = keyPopupOverlayView
         if (caret != null && overlay != null && overlay.isAttachedToWindow) {
@@ -2120,8 +2804,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             return
         }
         fun cased(w: String) = when (currentMode) {
-            KeyboardMode.CAPS_LOCK -> w.uppercase()
-            KeyboardMode.UPPERCASE -> w.replaceFirstChar { it.uppercaseChar() }
+            KeyboardMode.CAPS_LOCK -> currentLanguage.capitals(w)
+            KeyboardMode.UPPERCASE -> currentLanguage.capital(w)
             else -> if (w == "i" || w.startsWith("i'")) w.replaceFirstChar { it.uppercaseChar() } else w
         }
         val words = candidates.map { cased(it) }
@@ -2162,7 +2846,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     /** iOS-style wrong-word fixes from context once a word ends ("your welcome" → "you're welcome"). */
     private fun applyContextFix() {
-        if (!preferences.autocorrectEnabled || currentLanguage != LanguageLayout.QWERTY) return
+        if (privateInput || !autocorrectOn() || currentLanguage != LanguageLayout.QWERTY) return
         val ic = currentInputConnection ?: return
         val before = ic.getTextBeforeCursor(60, 0)?.toString() ?: return
         val (n, repl) = org.iosclone.keyboard.dictionary.ContextFixes.fix(before) ?: return
@@ -2232,27 +2916,66 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         return letterKeyMatrix ?: if (letters) l!!.keyMatrix else null
     }
 
+    /** Autocorrect setting, except Vietnamese (1.7.0: composed words are never auto-replaced). */
+    private fun autocorrectOn() = preferences.autocorrectEnabled && fieldKind != KeyboardLayoutFactory.FIELD_URL && currentLanguage != LanguageLayout.VIETNAMESE
+
     /** The last space typed came straight after a word (so a second one makes a period). */
     private var spaceFollowedWord = false
 
+    private fun isStandaloneWord(textBefore: String, typed: String): Boolean {
+        if (typed.isEmpty() || !textBefore.endsWith(typed)) return false
+        val prefix = textBefore.dropLast(typed.length).takeLastWhile { !it.isWhitespace() }
+        return prefix.none { it.isLetterOrDigit() || it in "@#/_=:" }
+    }
+
+    private fun learnTypedWord(textBefore: String, previousWords: List<String> = extractPreviousWords(textBefore)) {
+        val typed = wordBuffer.toString()
+        if (dictionaryEngine.incognito || !isStandaloneWord(textBefore, typed)) {
+            editingFrom = null
+            return
+        }
+        learnFromEdit(typed)
+        dictionaryEngine.onWordCommitted(typed, previousWords = previousWords)
+    }
+
+    /**
+     * The word just after the cursor when fixing a word in the middle of a sentence ("I [wnat] to"),
+     * or null. Only read when the autocorrect score uses it.
+     */
+    private fun wordAfterCursor(ic: android.view.inputmethod.InputConnection): String? {
+        if (dictionaryEngine.autocorrectTuning.nextWeight <= 0.0) return null
+        val after = ic.getTextAfterCursor(40, 0)?.toString() ?: return null
+        if (after.isEmpty() || !after[0].isWhitespace()) return null
+        return after.trimStart().takeWhile { it.isLetter() || it == '\'' }.takeIf { it.isNotEmpty() }
+    }
+
+    /** A word just brought back by backspace (see onDelete); learned once the user types on. */
+    private var keptAfterUndo: String? = null
+    private var newlyIgnored = false
+
     private fun autocorrectPendingWord(separator: String): Boolean {
         val ic = currentInputConnection ?: return false
-        if (!preferences.autocorrectEnabled || wordBuffer.isEmpty()) return false
+        if (privateInput || !autocorrectOn() || wordBuffer.isEmpty()) return false
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val previousWords = extractPreviousWords(textBefore)
         val typed = wordBuffer.toString()
-        if (!textBefore.endsWith(typed)) return false
+        keptAfterUndo?.let { w -> keptAfterUndo = null; if (w == typed) {
+            // Where nothing is learned, the word is only left alone this once.
+            if (!dictionaryEngine.incognito) { dictionaryEngine.undoManager.ignoreWordPermanently(w); dictionaryEngine.learnWordNow(w) }
+            return false } }
+        if (!isStandaloneWord(textBefore, typed)) return false
         val result = dictionaryEngine.getSuggestions(
             rawInput = typed,
             previousWords = previousWords,
             autocorrectEnabled = true,
             touchPoints = currentWordTouches.takeIf { it.size == wordBuffer.length },
-            keyMatrix = wordKeyMatrix()
+            keyMatrix = wordKeyMatrix(),
+            nextWord = wordAfterCursor(ic)
         )
         if (!result.isAutocorrectCandidate || result.centerCandidate.isEmpty() || result.centerCandidate == typed) return false
         // A corrected word at the start of a sentence gets its capital like the layout would give it.
         val replacement = if (isAtSentenceStart(textBefore.dropLast(typed.length)) && autoCapEligibleField)
-            result.centerCandidate.replaceFirstChar { if (it == 'ß') 'ẞ' else it.uppercaseChar() }
+            currentLanguage.capital(result.centerCandidate)
         else result.centerCandidate
         // Two-word places: "new york" → "New York", "san francisco" → "San Francisco".
         val prevWord = previousWords.lastOrNull()
@@ -2269,9 +2992,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         ic.endBatchEdit()
         applyContextFix()
-        dictionaryEngine.undoManager.recordReplacement(typed, replacement)
-        dictionaryEngine.onWordCommitted(replacement, previousWords = previousWords)
-        learnFromEdit(replacement)
+        dictionaryEngine.undoManager.recordReplacement(typed, replacement, separator)
+        // A guess is not a correction taught by the user.
+        if (currentLanguage != LanguageLayout.PORTUGUESE) dictionaryEngine.onWordCommitted(replacement, previousWords = previousWords)
+        editingFrom = null
         wordBuffer.clear()
         currentWordTouches.clear()
         updateNextWordPredictions()
@@ -2281,6 +3005,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     private fun commitCandidate(candidate: String) {
         val ic = currentInputConnection ?: return
+        if (commitEmailCandidate(candidate)) return
         if (composeSelect(candidate)) return
         // An emoji picked from the prediction bar counts as used too.
         if (candidate.isNotEmpty() && candidate.codePoints().allMatch { Character.getType(it) == Character.OTHER_SYMBOL.toInt() || it == 0xFE0F || it == 0x200D || Character.getType(it) == Character.NON_SPACING_MARK.toInt() || it in 0x1F3FB..0x1F3FF })
@@ -2311,7 +3036,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // Tapping exactly what you typed (the quoted word in the bar) means "it's a word".
         if (wordBuffer.isNotEmpty() && candidate == wordBuffer.toString()) dictionaryEngine.learnWordNow(candidate)
         // Picking a fix for a non-word: remember it, so that typo is fixed by itself next time.
-        else if (wordBuffer.isNotEmpty() && !dictionaryEngine.isKnownWord(wordBuffer.toString()) && candidate.all { it.isLetter() || it == '\'' })
+        else if (editingFrom == null && wordBuffer.isNotEmpty() && !dictionaryEngine.isKnownWord(wordBuffer.toString()) && candidate.all { it.isLetter() || it == '\'' })
             dictionaryEngine.learnFix(wordBuffer.toString(), candidate)
         learnFromEdit(candidate)
         if (wordBuffer.isNotEmpty()) {
@@ -2320,14 +3045,15 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         ic.commitText(candidate + " ", 1)
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val previousWords = extractPreviousWords(textBefore)
-        dictionaryEngine.onWordCommitted(candidate, previousWords = previousWords.dropLast(1))
+        dictionaryEngine.onWordCommitted(candidate, previousWords = previousWords.dropLast(1), picked = true)
         wordBuffer.clear()
         currentWordTouches.clear()
         updateNextWordPredictions()
     }
 
     private fun updateSuggestions() {
-        if (!preferences.predictiveTextEnabled || wordBuffer.isEmpty()) {
+        if (showEmailSuggestions()) return
+        if (privateInput || !preferences.predictiveTextEnabled || wordBuffer.isEmpty()) {
             updateNextWordPredictions()
             return
         }
@@ -2338,15 +3064,72 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val result = dictionaryEngine.getSuggestions(
             rawInput = wordBuffer.toString(),
             previousWords = previousWords,
-            autocorrectEnabled = preferences.autocorrectEnabled,
+            autocorrectEnabled = autocorrectOn(),
             touchPoints = currentWordTouches.takeIf { it.size == wordBuffer.length },
-            keyMatrix = keyMatrix
+            keyMatrix = keyMatrix,
+            nextWord = wordAfterCursor(ic)
         )
-        suggestionStripView?.setSuggestions(result)
+        // A word that starts a known address offers it in the right slot (never autocorrected into it).
+        val token = emailToken()
+        val address = if (token.contains('@') || (token.length >= 3 && token.all { it.isLetterOrDigit() || it in "._%+-" }))
+            emailMemory.matches(token, 1).firstOrNull() else null
+        suggestionStripView?.setSuggestions(if (address != null) result.copy(rightCandidate = address, suggestedEmoji = null) else result)
     }
 
+    // ---------------------------------------------------------------- learned email addresses
+
+    private val emailMemory by lazy { org.iosclone.keyboard.dictionary.EmailMemory(this) }
+
+    /** Never learned in incognito, private fields or password fields. */
+    private fun mayLearnEmail() = !isIncognito() && !fieldNoLearning && !fieldPassword
+
+    /** At the end of a word: an address right before the cursor is remembered. */
+    private fun learnEmailBeforeCursor() {
+        if (!mayLearnEmail()) return
+        val before = try { currentInputConnection?.getTextBeforeCursor(80, 0)?.toString() } catch (_: Exception) { null } ?: return
+        org.iosclone.keyboard.dictionary.EmailMemory.addressAtEnd(before)?.let { emailMemory.record(it) }
+    }
+
+    /** What is typed since the last space (the start of an address). */
+    private fun emailToken(): String {
+        val before = try { currentInputConnection?.getTextBeforeCursor(80, 0)?.toString() } catch (_: Exception) { null } ?: return ""
+        return before.takeLastWhile { !it.isWhitespace() && it !in "<([,;:\"'" }
+    }
+
+    /** Email fields: the bar offers up to three known addresses (empty field or the start of one). */
+    private fun showEmailSuggestions(): Boolean {
+        if (fieldKind != KeyboardLayoutFactory.FIELD_EMAIL || !preferences.predictiveTextEnabled) return false
+        val token = emailToken()
+        val picks = if (token.isEmpty()) emailMemory.known().take(3) else emailMemory.matches(token, 3)
+        if (picks.isEmpty()) return false
+        suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
+            centerCandidate = picks[0], leftCandidate = picks.getOrElse(1) { "" }, rightCandidate = picks.getOrElse(2) { "" },
+            isExactMatch = false, rawTypedWord = ""))
+        return true
+    }
+
+    /** A learned address tapped in the bar: it replaces what was typed of it. */
+    private fun commitEmailCandidate(candidate: String): Boolean {
+        if (!candidate.contains('@') || candidate !in emailMemory.known()) return false
+        val ic = currentInputConnection ?: return false
+        if (isComposing()) resetComposition(commit = true)
+        val token = emailToken()
+        ic.beginBatchEdit()
+        ic.finishComposingText()
+        if (token.isNotEmpty() && candidate.startsWith(token, ignoreCase = true)) ic.deleteSurroundingText(token.length, 0)
+        ic.commitText(candidate + if (fieldKind == KeyboardLayoutFactory.FIELD_EMAIL) "" else " ", 1)
+        ic.endBatchEdit()
+        wordBuffer.clear(); currentWordTouches.clear()
+        if (mayLearnEmail()) emailMemory.record(candidate)
+        suggestionStripView?.clearSuggestions()
+        return true
+    }
+
+    fun emailMemoryForTest() = emailMemory
+
     private fun updateNextWordPredictions() {
-        if (!preferences.predictiveTextEnabled) {
+        if (showEmailSuggestions()) return
+        if (privateInput || !preferences.predictiveTextEnabled) {
             suggestionStripView?.clearSuggestions()
             return
         }
@@ -2361,7 +3144,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val nextResult = dictionaryEngine.getSuggestions(
             rawInput = "",
             previousWords = previousWords,
-            autocorrectEnabled = preferences.autocorrectEnabled
+            autocorrectEnabled = autocorrectOn()
         )
         suggestionStripView?.setSuggestions(nextResult)
     }
@@ -2375,14 +3158,22 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         var t = text
         val typing = wordBuffer.toString()
         if (typing.isNotEmpty() && t.endsWith(typing)) t = t.dropLast(typing.length)
-        val sentenceStart = t.indexOfLast { it == '.' || it == '!' || it == '?' || it == '\n' }
+        // Don't reuse fragments of links, handles or addresses as learned context.
+        val boundary = t.indexOfLast { it in "@/=:#" }
+        if (boundary >= 0) {
+            val after = t.indexOf(' ', boundary)
+            if (after < 0) return emptyList()
+            t = t.substring(after + 1)
+        }
+        val sentenceStart = t.indexOfLast { it == '\n' || isSentenceEnd(it) }
         if (sentenceStart >= 0) t = t.substring(sentenceStart + 1)
         return t.split(WORD_SPLIT).filter { it.isNotBlank() }.takeLast(4)
     }
 
     companion object {
+        const val GIF_KEEP_MS = 10 * 60 * 1000L
         /** Punctuation that takes the place of a space typed just before it ("word ." → "word."). */
-        const val SPACE_HUGGING_PUNCT = ".,!?"
+        const val SPACE_HUGGING_PUNCT = ".,!?؟،"
 
         /** Gesture navigation (swipe bar) rather than the three navigation buttons. */
         @JvmStatic var gestureNavigationForTest: Boolean? = null
@@ -2407,6 +3198,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         /** The window may exceed the keyboard by the navigation bar, not by a screenful. */
         /** Lowest panel opacity with blur on (in case the phone doesn't really blur). */
         const val MIN_BLUR_ALPHA = 0x9E
+        private const val MIN_DARK_ALPHA = 0xA8
 
         /** Panel opacity without blur (see [frostedAlpha]). */
         fun frostedAlpha(transparency: Float): Int {
@@ -2414,6 +3206,25 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             // like glass): 0% → opaque, default 45% → ~87%, 100% → ~58%.
             val t = transparency.coerceIn(0f, 1f)
             return (255 * (1f - 0.42f * t * kotlin.math.sqrt(t))).toInt().coerceIn(0x94, 0xFF)
+        }
+
+        /** The panel's colour with Liquid Glass on. */
+        fun glassFill(theme: org.iosclone.keyboard.theme.ThemeColors, transparency: Float, blurred: Boolean): Int {
+            val bg = theme.keyboardBackground
+            val frosted = frostedAlpha(transparency)
+            val alpha = when {
+                // White text behind dark glass stands out more than dark text behind light glass.
+                !blurred && theme.isDark -> 0xFF - (0xFF - frosted) / 2
+                !blurred -> frosted
+                // Dark glass over a white app: letting much of it through turned the keyboard pale
+                // grey and the keys disappeared in it. iOS keeps it dark; so does this.
+                theme.isDark -> maxOf(android.graphics.Color.alpha(bg), frosted - 0x10, MIN_DARK_ALPHA)
+                // Even with blur "on", some phones (HyperOS) accept the blur and then don't draw
+                // it; never so clear that sharp text behind reads through the keys. (Still a
+                // little clearer than the frosted look, so the Transparency slider keeps working.)
+                else -> maxOf(android.graphics.Color.alpha(bg), minOf(MIN_BLUR_ALPHA, frosted - 0x10))
+            }
+            return org.iosclone.keyboard.theme.ColorMath.withAlpha(bg, alpha)
         }
 
         fun blurFitsWindow(windowHeight: Int, keyboardHeight: Int, density: Float): Boolean =
@@ -2434,9 +3245,92 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     @Volatile private var zhDict: org.iosclone.keyboard.ime.CjkConverter? = null
 
     private fun composerLanguage() = currentLanguage == LanguageLayout.KOREAN || currentLanguage == LanguageLayout.JAPANESE ||
-        currentLanguage == LanguageLayout.CHINESE_PINYIN
+        currentLanguage == LanguageLayout.CHINESE_PINYIN || (currentLanguage == LanguageLayout.VIETNAMESE && vietEngineOn())
 
-    fun isComposing() = !hangul.isEmpty || reading.isNotEmpty()
+    fun isComposing() = !hangul.isEmpty || reading.isNotEmpty() || vietRaw.isNotEmpty()
+
+    // ---------------------------------------------------------------- Vietnamese (Telex / VNI)
+
+    /** Raw keys of the Vietnamese word being typed ("vieetj"). */
+    private val vietRaw = StringBuilder()
+    /** Last word Telex / VNI changed: (what was committed, the raw keys), for Backspace undo. */
+    private var vietUndo: Pair<String, String>? = null
+    /** Password field: Telex / VNI is off there (plain letters). */
+    private var fieldPassword = false
+
+    private fun vietMethod() = if (preferences.viMethod == "vni") org.iosclone.keyboard.ime.VietnameseInput.Method.VNI else org.iosclone.keyboard.ime.VietnameseInput.Method.TELEX
+    private fun vietStyle() = if (preferences.viToneStyle == "classic") org.iosclone.keyboard.ime.VietnameseInput.ToneStyle.CLASSIC else org.iosclone.keyboard.ime.VietnameseInput.ToneStyle.MODERN
+
+    /** Telex / VNI types plain letters in link, email and password fields. */
+    private fun vietEngineOn() = fieldKind == KeyboardLayoutFactory.FIELD_TEXT && !fieldPassword
+
+    /** Tests: the raw keys of the word being composed. */
+    fun vietRawForTest(): String = vietRaw.toString()
+
+    private fun vietComposed(partial: Boolean) =
+        org.iosclone.keyboard.ime.VietnameseInput.compose(vietRaw.toString(), vietMethod(), vietStyle(), partial)
+
+    private fun showVietnamese() {
+        val ic = currentInputConnection ?: return
+        val word = vietComposed(partial = true)
+        ic.beginBatchEdit()
+        ic.setComposingText(word, 1)
+        ic.endBatchEdit()
+        if (!preferences.predictiveTextEnabled) { suggestionStripView?.clearSuggestions(); return }
+        // Raw keys on the left (in quotes), the Vietnamese word in the middle, a completion on the right.
+        val raw = vietRaw.toString()
+        val completion = try {
+            dictionaryEngine.getSuggestions(word, emptyList(), autocorrectEnabled = false)
+                .let { r -> listOf(r.centerCandidate, r.rightCandidate, r.leftCandidate) }
+                .firstOrNull { it.isNotEmpty() && !it.equals(word, true) && !it.equals(raw, true) && it.startsWith(word, ignoreCase = true) } ?: ""
+        } catch (_: Exception) { "" }
+        suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
+            centerCandidate = word, leftCandidate = if (raw != word) raw else "", rightCandidate = completion,
+            isExactMatch = true, rawTypedWord = raw))
+    }
+
+    /** English words stay as typed (Settings): "pass" stays "pass", not Telex's "pas". */
+    private fun vietKeepsRaw(raw: String, viet: String): Boolean {
+        if (raw == viet || !preferences.viEnglishPassthrough) return false
+        if (!VietnameseWords.isEnglish(this, raw.lowercase())) return false
+        val rank = dictionaryEngine.wordRank(viet)
+        return rank !in 0 until 8_000
+    }
+
+    /** Ends the Vietnamese word: commits it (or the raw keys, for English words) or drops it. */
+    private fun finishVietnamese(commit: Boolean) {
+        if (vietRaw.isEmpty()) return
+        val ic = currentInputConnection
+        val raw = vietRaw.toString()
+        val viet = vietComposed(partial = false)
+        val out = if (vietKeepsRaw(raw, viet)) raw else viet
+        vietRaw.setLength(0)
+        if (commit) {
+            ic?.commitText(out, 1)
+            vietUndo = if (out != raw) out to raw else null
+            if (!fieldNoLearning && !isIncognito()) dictionaryEngine.onWordCommitted(out)
+        } else ic?.setComposingText("", 1)
+        ic?.finishComposingText()
+    }
+
+    /** Backspace right after a word Telex / VNI changed (and its space): put the raw keys back once. */
+    private fun vietUndoOnDelete(): Boolean {
+        val (word, raw) = vietUndo ?: return false
+        vietUndo = null
+        val ic = currentInputConnection ?: return false
+        val before = ic.getTextBeforeCursor(word.length + 1, 0)?.toString() ?: return false
+        val cut = when {
+            before == "$word " || before.endsWith(" $word ") -> word.length + 1
+            before.endsWith(word) -> word.length
+            else -> return false
+        }
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(cut, 0)
+        ic.commitText(raw, 1)
+        ic.endBatchEdit()
+        suggestionStripView?.clearSuggestions()
+        return true
+    }
 
     private fun cjkDict(): org.iosclone.keyboard.ime.CjkConverter? {
         val ja = currentLanguage == LanguageLayout.JAPANESE
@@ -2482,9 +3376,24 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     fun compositionCandidatesForTest(): List<String> = cjkCandidates.map { it.text }
 
     private fun composeText(text: String): Boolean {
+        vietUndo = null
         if (!composerLanguage() || text.length != 1) { if (isComposing()) resetComposition(commit = true); return false }
         val c = text[0]
         val ic = currentInputConnection ?: return false
+        if (currentLanguage == LanguageLayout.VIETNAMESE) {
+            if (!org.iosclone.keyboard.ime.VietnameseInput.isComposingKey(c, vietMethod(), vietRaw.isNotEmpty())) {
+                finishVietnamese(commit = true); return false
+            }
+            if (vietRaw.isEmpty()) {
+                // Inside a word typed some other way ("abc123", "me@x"): plain letters.
+                val prev = try { ic.getTextBeforeCursor(1, 0)?.toString() } catch (_: Exception) { null }
+                if (!prev.isNullOrEmpty() && (prev[0].isLetterOrDigit() || prev[0] == '@' || prev[0] == '_')) return false
+            }
+            vietRaw.append(c)
+            showVietnamese()
+            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
+            return true
+        }
         if (currentLanguage == LanguageLayout.KOREAN) {
             if (!hangul.handles(c)) { resetComposition(commit = true); return false }
             val done = hangul.input(c)
@@ -2492,6 +3401,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (done.isNotEmpty()) ic.commitText(done, 1)
             ic.setComposingText(hangul.composing, 1)
             ic.endBatchEdit()
+            updateKoreanSuggestions()
         } else {
             val letter = c.isLetter() && c.lowercaseChar() in 'a'..'z' || (c == '-' && currentLanguage == LanguageLayout.JAPANESE && reading.isNotEmpty()) ||
                 (c == '\'' && reading.isNotEmpty())
@@ -2504,12 +3414,19 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun composeDelete(): Boolean {
-        if (!isComposing()) return false
+        if (!isComposing()) return vietUndoOnDelete()
         val ic = currentInputConnection ?: return false
+        if (vietRaw.isNotEmpty()) {
+            vietRaw.setLength(vietRaw.length - 1)
+            if (vietRaw.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); updateNextWordPredictions() }
+            else showVietnamese()
+            return true
+        }
         if (currentLanguage == LanguageLayout.KOREAN) {
             hangul.backspace()
             ic.setComposingText(hangul.composing, 1)
             if (hangul.isEmpty) ic.finishComposingText()
+            updateKoreanSuggestions()
         } else {
             reading.setLength(reading.length - 1)
             if (reading.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); cjkCandidates = emptyList(); updateNextWordPredictions() }
@@ -2522,8 +3439,27 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun composeEnd(space: Boolean): Boolean {
         if (!isComposing()) return false
         val ic = currentInputConnection ?: return false
+        if (vietRaw.isNotEmpty()) {
+            // Commit the word; the key itself (space / return) is then typed as usual.
+            finishVietnamese(commit = true)
+            return false
+        }
         if (currentLanguage == LanguageLayout.KOREAN) {
-            ic.commitText(hangul.flush() + if (space) " " else "", 1)
+            ic.beginBatchEdit()
+            ic.commitText(hangul.flush(), 1)
+            // 1.7.0: a clear slip is fixed on the space, like the other languages (backspace undoes it).
+            if (space && autocorrectOn() && !privateInput) koreanWordBefore(ic).takeIf { it.isNotEmpty() }?.let { typed ->
+                val r = dictionaryEngine.getSuggestions(typed, extractPreviousWords(ic.getTextBeforeCursor(100, 0)?.toString() ?: "").dropLast(1), true, null, wordKeyMatrix())
+                if (r.isAutocorrectCandidate && r.centerCandidate.isNotEmpty() && r.centerCandidate != typed) {
+                    ic.deleteSurroundingText(typed.length, 0)
+                    ic.commitText(r.centerCandidate, 1)
+                    dictionaryEngine.undoManager.recordReplacement(typed, r.centerCandidate, " ")
+                }
+            }
+            if (space) ic.commitText(" ", 1)
+            ic.endBatchEdit()
+            // 1.7.0: the likeliest next words once a word is finished.
+            if (space) updateNextWordPredictions()
             return space
         }
         if (space && cjkCandidates.isNotEmpty()) { composeSelect(cjkCandidates.first().text); return true }
@@ -2532,7 +3468,44 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     /** A candidate was picked: commit it and keep converting what's left of the reading. */
+    /** Korean: the run of Hangul right before the cursor (the word being typed, composing part included). */
+    private fun koreanWordBefore(ic: android.view.inputmethod.InputConnection): String {
+        val t = ic.getTextBeforeCursor(40, 0)?.toString() ?: return ""
+        var i = t.length
+        while (i > 0 && (t[i - 1].code in 0xAC00 until 0xAC00 + 11172 || hangul.handles(t[i - 1]))) i--
+        return t.substring(i)
+    }
+
+    /** Korean: fixes and completions for the word being typed. */
+    private fun updateKoreanSuggestions() {
+        if (privateInput || !preferences.predictiveTextEnabled) return
+        val ic = currentInputConnection ?: return
+        val word = koreanWordBefore(ic)
+        if (word.isEmpty()) { suggestionStripView?.clearSuggestions(); return }
+        suggestionStripView?.setSuggestions(dictionaryEngine.getSuggestions(word, emptyList(), autocorrectOn(), null, wordKeyMatrix()))
+    }
+
     private fun composeSelect(word: String): Boolean {
+        if (currentLanguage == LanguageLayout.KOREAN && !hangul.isEmpty) {
+            // A word from the bar replaces the word being typed.
+            val ic = currentInputConnection ?: return false
+            ic.beginBatchEdit()
+            ic.commitText(hangul.flush(), 1)
+            val typed = koreanWordBefore(ic)
+            if (typed.isNotEmpty()) ic.deleteSurroundingText(typed.length, 0)
+            ic.commitText("$word ", 1)
+            ic.endBatchEdit()
+            updateNextWordPredictions()
+            return true
+        }
+        if (vietRaw.isNotEmpty()) {
+            // A word from the bar (the raw keys, the Vietnamese word or a completion): drop the
+            // composing word and let the normal path type the pick and a space.
+            val ic = currentInputConnection
+            vietRaw.setLength(0); vietUndo = null
+            ic?.setComposingText("", 1); ic?.finishComposingText()
+            return false
+        }
         if (reading.isEmpty()) return false
         val ic = currentInputConnection ?: return false
         val cand = cjkCandidates.firstOrNull { it.text == word } ?: return false
@@ -2546,6 +3519,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun resetComposition(commit: Boolean) {
+        if (vietRaw.isNotEmpty()) { finishVietnamese(commit); return }
         val ic = currentInputConnection
         if (currentLanguage == LanguageLayout.KOREAN || !hangul.isEmpty) {
             val t = hangul.flush(); if (commit && t.isNotEmpty()) ic?.commitText(t, 1)
@@ -2603,10 +3577,25 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      * can't be typed on or closed with Back; a failed download offers Try Again or the
      * previous language.
      */
+    private var supplementRequested = false
+
     fun ensureLanguagePacks(language: LanguageLayout) {
+        val packs = org.iosclone.keyboard.settings.Packs
+        val supplement = "dictionaries/pt_br_extra.txt"
         val missing = org.iosclone.keyboard.dictionary.DictionaryEngine.packsFor(language)
             .filter { org.iosclone.keyboard.settings.Packs.isPack(this, it) && !org.iosclone.keyboard.settings.Packs.isAvailable(this, it) }
+            .filterNot { it == supplement }
         val o = languageOverlay ?: return
+        // Upgrades with the original pack keep typing offline. Never put a
+        // blocking overlay over a working keyboard for optional vocabulary.
+        if (language == LanguageLayout.PORTUGUESE && !supplementRequested && !packs.isAvailable(this, supplement)) {
+            supplementRequested = true
+            packs.download(this, supplement) { done ->
+                if (done && language == currentLanguage && packs.isAvailable(this, "dictionaries/pt_words.txt")) {
+                    dictionaryEngine.reloadLanguage(language)
+                }
+            }
+        }
         if (missing.isEmpty()) { if (o.isShowing) o.hide(); return }
         rootLayout?.let { sizeLanguageOverlay(it) }
         o.applyTheme(currentTheme)
@@ -2656,17 +3645,35 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun addTool(bar: org.iosclone.keyboard.view.ToolsBar, id: String) {
         val item = org.iosclone.keyboard.view.ToolCatalog.byId(id) ?: return
         when (id) {
-            "globe" -> if (preferences.enabledLanguages.size > 1) bar.tool(item.icon, tr("Next Keyboard")) { onLanguageSwitch() }
-            "emoji" -> bar.tool(item.icon, tr("Emoji")) { showEmojiPicker() }
-            "dictation" -> if (preferences.dictationEnabled) bar.tool(item.icon, tr("Dictation")) { toggleDictation() }
-            "translate" -> if (preferences.translationEnabled) bar.tool(item.icon, tr("Translate")) { if (translateActive) endTranslate() else startTranslate() }
-            "clipboard" -> if (preferences.clipboardHistoryEnabled) bar.tool(item.icon, tr("Clipboard")) { showClipboardDrawer() }
-            "float" -> if (!isWideScreen()) bar.tool(item.icon, tr(if (preferences.floatingKeyboard) "Dock Keyboard" else "Floating Keyboard")) { toggleFloating() }
-            "settings" -> bar.tool(item.icon, tr("Keyboard Settings…")) { openSettings() }
-            "autocorrect" -> bar.tool(item.icon, tr(item.label), keepOpen = true, active = { preferences.autocorrectEnabled }) {
-                preferences.autocorrectEnabled = !preferences.autocorrectEnabled
-            }
-            "incognito" -> bar.tool(item.icon, tr(item.label), keepOpen = true, active = { isIncognito() }) {
+            "globe" -> if (preferences.enabledLanguages.size > 1) bar.tool(item.icon, tr("Next Keyboard")) { runTool(id) }
+            "emoji" -> bar.tool(item.icon, tr("Emoji")) { runTool(id) }
+            "dictation" -> if (preferences.dictationEnabled) bar.tool(item.icon, tr("Dictation")) { runTool(id) }
+            "translate" -> if (preferences.translationEnabled) bar.tool(item.icon, tr("Translate")) { runTool(id) }
+            "clipboard" -> if (preferences.clipboardHistoryEnabled) bar.tool(item.icon, tr("Clipboard")) { runTool(id) }
+            "gifs" -> if (preferences.gifsEnabled) bar.tool(item.icon, tr("GIFs")) { runTool(id) }
+            "float" -> if (!isWideScreen()) bar.tool(item.icon, tr(if (preferences.floatingKeyboard) "Dock Keyboard" else "Floating Keyboard")) { runTool(id) }
+            "settings" -> bar.tool(item.icon, tr("Keyboard Settings…")) { runTool(id) }
+            "autocorrect" -> bar.tool(item.icon, tr(item.label), keepOpen = true, active = { preferences.autocorrectEnabled }) { runTool(id) }
+            "incognito" -> bar.tool(item.icon, tr(item.label), keepOpen = true, active = { isIncognito() }) { runTool(id) }
+            else -> bar.tool(item.icon, tr(item.label), keepOpen = true) { runTool(id) }
+        }
+    }
+
+    /** What a tool does: from the ⋮ bar and from the prediction bar's own buttons. */
+    fun runTool(id: String) {
+        when (id) {
+            "writing_tools" -> openWritingTools()
+            "tools" -> showToolsBar(null)
+            "globe" -> onLanguageSwitch()
+            "emoji" -> showEmojiPicker()
+            "dictation" -> toggleDictation()
+            "translate" -> if (translateActive) endTranslate() else startTranslate()
+            "clipboard" -> showClipboardDrawer()
+            "gifs" -> showGifPanel()
+            "float" -> toggleFloating()
+            "settings" -> openSettings()
+            "autocorrect" -> preferences.autocorrectEnabled = !preferences.autocorrectEnabled
+            "incognito" -> {
                 if (isIncognito()) {
                     if (preferences.incognitoMode) preferences.incognitoMode = false
                     // Still on because this field asked for it: off for this field only.
@@ -2674,9 +3681,32 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 } else { fieldIncognitoOff = false; preferences.incognitoMode = true }
                 applyIncognito()
             }
-            else -> bar.tool(item.icon, tr(item.label), keepOpen = true) { runEditTool(id) }
+            else -> runEditTool(id)
         }
     }
+
+    /**
+     * A prediction-bar button for Settings › Toolbar's choice, or null when there is nothing
+     * to show (None, or a tool that is off: Writing Tools, Dictation, Translate…).
+     */
+    private fun barButton(id: String): SuggestionStripView.BarButton? {
+        fun icon(name: String) = resources.getIdentifier(name, "drawable", packageName).takeIf { it != 0 }
+            ?.let { androidx.core.content.ContextCompat.getDrawable(this, it)?.mutate() }
+        return when (id) {
+            "none", "" -> null
+            "writing_tools" -> if (preferences.writingToolsEnabled) SuggestionStripView.BarButton(id, null) else null
+            "tools" -> SuggestionStripView.BarButton(id, icon("ic_more_vert"))
+            "dictation" -> if (preferences.dictationEnabled) SuggestionStripView.BarButton(id, icon("ic_dictation")) else null
+            "translate" -> if (preferences.translationEnabled) SuggestionStripView.BarButton(id, icon("ic_translate")) else null
+            "globe" -> if (preferences.enabledLanguages.size > 1) SuggestionStripView.BarButton(id, icon("ic_globe")) else null
+            "clipboard" -> SuggestionStripView.BarButton(id, null)
+            "gifs" -> if (preferences.gifsEnabled) SuggestionStripView.BarButton(id, icon("ic_gif")) else null
+            else -> org.iosclone.keyboard.view.ToolCatalog.byId(id)?.let { SuggestionStripView.BarButton(id, icon(it.icon)) }
+        }
+    }
+
+    /** Tests: the prediction bar's left and right buttons. */
+    fun barButtonsForTest() = suggestionStripView?.leftButton?.id to suggestionStripView?.rightButton?.id
 
     /** Editing tools of the ⋮ bar: arrows, word / page jumps, cut, copy, paste, select. */
     fun runEditTool(id: String) {
@@ -2725,11 +3755,14 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     /** The field asked not to learn (private tabs), or Incognito is on. */
     private var fieldNoLearning = false
+    private var privateInput = false
+    /** Words may be predicted here, but nothing typed is learned (search boxes that ask for no suggestions, links). */
+    private var fieldKeepsQuiet = false
     /** Incognito turned off from the tools bar in a field that asked for it. */
     private var fieldIncognitoOff = false
     fun isIncognito() = preferences.incognitoMode || (preferences.autoIncognito && fieldNoLearning && !fieldIncognitoOff)
     private fun applyIncognito() {
-        dictionaryEngine.incognito = isIncognito()
+        dictionaryEngine.incognito = privateInput || fieldKeepsQuiet || fieldNoLearning || isIncognito()
         suggestionStripView?.incognito = isIncognito()
     }
 
@@ -2757,7 +3790,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                     p.setSource(t.take(TRANSLATE_MAX_CHARS)); retranslate(immediate = true)
                 }
             }
-            val index = rootLayout?.indexOfChild(suggestionStripView)?.takeIf { it >= 0 }?.plus(1) ?: 0
+            val index = rootLayout?.indexOfChild(predictionBarHost)?.takeIf { it >= 0 }?.plus(1) ?: 0
             rootLayout?.addView(p, index, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             translatePanel = p
         }
@@ -2771,7 +3804,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             preferences.translationSourceLang, preferences.translationTargetChoice, global,
             org.iosclone.keyboard.i18n.I18n.current, currentLanguage.localeCode)
         setTranslateLanguages(from, to)
-        suggestionStripView?.visibility = View.GONE
+        setBarVisible(false)
         panel.visibility = View.VISIBLE
         updateKeyboardLayout()
     }
@@ -2780,7 +3813,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         translateActive = false
         translateJob?.cancel()
         translatePanel?.visibility = View.GONE
-        suggestionStripView?.visibility = View.VISIBLE
+        setBarVisible(true)
         updateKeyboardLayout()
         updateNextWordPredictions()
     }
@@ -2859,7 +3892,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     private fun currentSentence(): String {
         val before = try { currentInputConnection?.getTextBeforeCursor(300, 0)?.toString() ?: "" } catch (_: Exception) { "" }
-        val cut = before.indexOfLast { it == '.' || it == '!' || it == '?' || it == '\n' }
+        val cut = before.indexOfLast { it == '\n' || isSentenceEnd(it) }
         return before.substring(cut + 1).trimStart()
     }
 
@@ -2925,6 +3958,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        learnEmailBeforeCursor()
         super.onFinishInputView(finishingInput)
         org.iosclone.keyboard.view.IOSContextMenu.dismissAll()
         org.iosclone.keyboard.view.ToolsBar.dismissAll()
@@ -2933,6 +3967,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (!dictationAfterPermission) setDictationUi(false)
         openMenu?.dismiss()
         if (emojiSearchActive) endEmojiSearch(relayout = false)
+        if (gifSearchActive) endGifSearch(keep = false, relayout = false)
+        if (clipInputActive) endClipInput(keep = false, relayout = false)
+        gifLinkOffer = null
         if (translateActive) endTranslate()
         if (isComposing()) resetComposition(commit = true)
         wtDescribeActive = false
@@ -2942,6 +3979,27 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         keyPopupOverlayView?.hideCursorLoupe()
         keyboardView?.cancelPendingTouchWork()
         blurBackdrop.hide()
+        inputViewActive = false
+        org.iosclone.keyboard.codes.CodeBox.onNew = null
+        clearQuickPaste()
+        clearAutofill()
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        warmUpSound()
+        clearStalePress()
+    }
+
+    /** Wakes the audio output before the first key (see AudioHapticFeedback.warmUp). */
+    private fun warmUpSound() {
+        if (::audioHapticFeedback.isInitialized && preferences.soundEnabled) audioHapticFeedback.warmUp()
+    }
+
+    /** No pressed key or letter bubble survives the keyboard closing and opening again. */
+    private fun clearStalePress() {
+        keyboardView?.cancelPendingTouchWork()
+        keyPopupOverlayView?.hideMagnifier()
     }
 
     override fun onWindowHidden() {
@@ -2954,6 +4012,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onDestroy() {
         getSharedPreferences("ios_keyboard_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefListener)
         mainHandler.removeCallbacksAndMessages(null)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) heatListener?.let { l ->
+            try { getSystemService(android.os.PowerManager::class.java)?.removeThermalStatusListener(l) } catch (_: Throwable) {} }
         clipboardHelper.stopListening()
         voiceDictationEngine.destroy()
         audioHapticFeedback.release()

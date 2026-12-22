@@ -1,307 +1,173 @@
 package org.iosclone.keyboard.settings.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Create
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.iosclone.keyboard.R
 import org.iosclone.keyboard.i18n.tr
 
 /**
- * 1.6.2 Settings layout: a large coloured title per category, an auto-moving banner row,
- * grouped cards with an icon on every row, and the categories in a floating Liquid Glass
- * tab bar at the bottom.
+ * Settings is laid out like iOS Settings: a front page of grouped rows, each opening its own
+ * page that slides in with a round glass Back button.
  */
-
-/** Title and tab colour (iOS indigo, like the banners). */
-fun settingsAccent(dark: Boolean): Color = if (dark) Color(0xFF7D7AFF) else Color(0xFF5856D6)
-
-/** The categories in the bottom bar, in order. */
-enum class SettingsTab(val label: String, @DrawableRes val iconRes: Int? = null, val vector: ImageVector? = null) {
-    KEYBOARD("Keyboard", iconRes = R.drawable.ic_kb_full),
-    TYPING("Typing", vector = Icons.Outlined.Edit),
-    LANGUAGES("Languages", iconRes = R.drawable.ic_globe),
-    TOOLS("Tools", vector = Icons.Outlined.Build),
-    ABOUT("About", vector = Icons.Outlined.Info);
+enum class SettingsPage(val label: String, @DrawableRes val icon: Int) {
+    HOME("Settings", R.drawable.ic_set_keys),
+    LOOK("Appearance", R.drawable.ic_set_look),
+    SIZE("Size & Position", R.drawable.ic_set_size),
+    SOUND("Key Sounds & Haptics", R.drawable.ic_set_sound),
+    TYPING("Typing & Autocorrect", R.drawable.ic_set_typing),
+    KEYS("Keys & Popups", R.drawable.ic_set_keys),
+    WRITING("Writing Tools", R.drawable.ic_set_writing),
+    DICTATION("Dictation", R.drawable.ic_set_mic),
+    LANGUAGES("Languages & Layouts", R.drawable.ic_set_languages),
+    TRANSLATE("Translate", R.drawable.ic_set_translate),
+    CLIPBOARD("Clipboard", R.drawable.ic_set_clipboard),
+    TOOLBAR("Toolbar", R.drawable.ic_set_tools),
+    EMOJI("Emoji & GIFs", R.drawable.ic_set_emoji),
+    PRIVACY("Privacy", R.drawable.ic_set_privacy),
+    BACKUP("Backup & Sharing", R.drawable.ic_set_backup),
+    UPDATE("Software Update", R.drawable.ic_set_update),
+    ABOUT("About", R.drawable.ic_set_about);
 }
 
-/** Which category each section of Settings lives in. */
-fun tabOfSection(section: String): SettingsTab = when {
-    section in setOf("App Language", "Setup", "Appearance", "Keyboard Style", "Colours & Background", "Size & Position", "Key Sounds & Haptics") -> SettingsTab.KEYBOARD
-    section in setOf("Typing & Autocorrect", "Incognito", "Dictation") -> SettingsTab.TYPING
-    section in setOf("Languages & Layouts", "Keys & Popups", "Word Lists", "Translate") -> SettingsTab.LANGUAGES
-    section in setOf("Clipboard Manager", "Toolbar", "Share Setup") || section.startsWith("iOS 26.4 Emojis") -> SettingsTab.TOOLS
-    else -> SettingsTab.ABOUT
-}
+/** The front page's cards, in order. App Language joins the last one. */
+val HOME_GROUPS: List<List<SettingsPage>> = listOf(
+    listOf(SettingsPage.LOOK, SettingsPage.SIZE, SettingsPage.SOUND),
+    listOf(SettingsPage.TYPING, SettingsPage.KEYS, SettingsPage.WRITING, SettingsPage.DICTATION),
+    listOf(SettingsPage.LANGUAGES, SettingsPage.TRANSLATE),
+    listOf(SettingsPage.CLIPBOARD, SettingsPage.TOOLBAR, SettingsPage.EMOJI),
+    listOf(SettingsPage.PRIVACY, SettingsPage.BACKUP, SettingsPage.UPDATE, SettingsPage.ABOUT)
+)
 
+/** The page Settings opens on next (screenshots, links); used once. */
+object SettingsStart { @Volatile var page: SettingsPage? = null }
+
+/** The title of the page being shown: a section with the same name doesn't repeat it. */
+val LocalPageTitle = staticCompositionLocalOf<String?> { null }
+
+/**
+ * One page: the soft backdrop, a large title that gives way to a small one as you scroll,
+ * and the round Back button floating above a fading edge.
+ */
 @Composable
-fun SettingsLargeTitle(text: String) {
+fun GlassPage(title: String, scroll: ScrollState, tag: String, onBack: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
     val dark = isSystemInDarkTheme()
-    Text(
-        tr(text),
-        fontSize = 34.sp,
-        fontWeight = FontWeight.Bold,
-        color = settingsAccent(dark),
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp).testTag("largeTitle")
-    )
-}
-
-/** Floating glass capsule with every category; the current one sits on a lighter pill. */
-@Composable
-fun SettingsTabBar(selected: SettingsTab, onSelect: (SettingsTab) -> Unit, modifier: Modifier = Modifier) {
-    val dark = isSystemInDarkTheme()
-    val shape = RoundedCornerShape(36.dp)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp)
-            .shadow(18.dp, shape, ambientColor = Color(0x40000000), spotColor = Color(0x55000000))
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    if (dark) listOf(Color(0xFF2A2A2E), Color(0xFF1A1A1C)) else listOf(Color(0xFFFFFFFF), Color(0xFFF4F4F8))
-                )
-            )
-            .border(0.8.dp, if (dark) Color(0x2EFFFFFF) else Color(0x1A000000), shape)
-            .padding(5.dp)
-            .testTag("tabBar"),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        for (t in SettingsTab.entries) {
-            val on = t == selected
-            val src = remember { MutableInteractionSource() }
-            val pressed by src.collectIsPressedAsState()
-            val scale by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.55f, stiffness = 700f), label = "tabScale")
-            val bg by animateColorAsState(if (on) (if (dark) Color(0x24FFFFFF) else Color(0x14000000)) else Color.Transparent, tween(220), label = "tabBg")
-            val fg by animateColorAsState(if (on) settingsAccent(dark) else (if (dark) Color(0xFFEBEBF0) else Color(0xFF3C3C43)), tween(220), label = "tabFg")
-            val label = tr(t.label)
+    val edge = with(LocalDensity.current) { 44.dp.toPx() }
+    val collapsed by remember(scroll) { derivedStateOf { scroll.value > edge } }
+    val small by animateFloatAsState(if (collapsed) 1f else 0f, tween(200), label = "smallTitle")
+    Box(Modifier.fillMaxSize()) {
+        GlassBackdrop(dark)
+        CompositionLocalProvider(LocalPageTitle provides title) {
             Column(
-                Modifier
-                    .weight(1f)
-                    .scale(scale)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(bg)
-                    .semantics { this.selected = on; contentDescription = label }
-                    .testTag("tab_" + t.name)
-                    .clickable(interactionSource = src, indication = null, role = Role.Tab) { onSelect(t) }
-                    .padding(vertical = 7.dp),
+                Modifier.fillMaxSize().imePadding().verticalScroll(scroll).statusBarsPadding().testTag(tag),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (t.iconRes != null) Icon(painterResource(t.iconRes), null, tint = fg, modifier = Modifier.size(24.dp))
-                else Icon(t.vector!!, null, tint = fg, modifier = Modifier.size(24.dp))
-                Text(label, fontSize = 11.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, color = fg, maxLines = 1,
-                    modifier = Modifier.padding(top = 2.dp))
+                Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+                    Spacer(Modifier.height(if (onBack != null) 60.dp else 18.dp))
+                    Text(
+                        tr(title), fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.024).em, lineHeight = 1.15.em, color = iosText(dark),
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp).testTag("largeTitle")
+                    )
+                    content()
+                    Spacer(Modifier.navigationBarsPadding().height(44.dp))
+                }
             }
         }
-    }
-}
-
-/** One banner: its picture, what screen readers say, and what a tap does. */
-data class SettingsBanner(val id: String, @DrawableRes val image: Int, val description: String, val onClick: () -> Unit)
-
-/** The tab Settings opens on next (screenshots, links); used once. */
-object SettingsStart { @Volatile var tab: SettingsTab? = null }
-
-/** Turned off in tests that take screenshots (a moving banner would make them flaky). */
-object BannerAutoplay {
-    @Volatile var enabled = android.os.Build.FINGERPRINT != "robolectric"
-    @Volatile var intervalMs = 4500L
-}
-
-/**
- * Banners that move on by themselves every few seconds (and can be swiped), with dots
- * under them. They loop: after the last comes the first again.
- */
-@Composable
-fun BannerCarousel(banners: List<SettingsBanner>) {
-    if (banners.isEmpty()) return
-    val dark = isSystemInDarkTheme()
-    val loops = 1000
-    val start = (loops / 2) * banners.size
-    val pager = rememberPagerState(initialPage = start) { banners.size * loops }
-    val key = banners.joinToString { it.id }
-    LaunchedEffect(key) {
-        if (banners.size < 2 || !BannerAutoplay.enabled) return@LaunchedEffect
-        while (true) {
-            kotlinx.coroutines.delay(BannerAutoplay.intervalMs)
-            if (BannerAutoplay.enabled && !pager.isScrollInProgress && org.iosclone.keyboard.view.Motion.speed != 0f) {
-                try { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = tween(650)) } catch (_: Exception) {}
-            }
-        }
-    }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        HorizontalPager(
-            state = pager,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-            pageSpacing = 10.dp,
-            modifier = Modifier.fillMaxWidth().testTag("banners")
-        ) { page ->
-            val b = banners[page % banners.size]
-            val src = remember { MutableInteractionSource() }
-            val pressed by src.collectIsPressedAsState()
-            val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(dampingRatio = 0.6f, stiffness = 600f), label = "bannerScale")
-            val shape = RoundedCornerShape(26.dp)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(2f)
-                    .scale(scale)
-                    .shadow(if (dark) 0.dp else 8.dp, shape, ambientColor = Color(0x22000000), spotColor = Color(0x33000000))
-                    .clip(shape)
-                    .border(0.8.dp, if (dark) Color(0x2EFFFFFF) else Color(0x14000000), shape)
-                    .semantics { contentDescription = tr(b.description) }
-                    .testTag("banner_" + b.id)
-                    .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = b.onClick)
-            ) {
-                Image(painterResource(b.image), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(2f))
-            }
-        }
-        if (banners.size > 1) Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val current = pager.currentPage % banners.size
-            for (i in banners.indices) {
-                val on = i == current
-                val w by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, tween(250), label = "dot")
-                Box(
-                    Modifier.padding(horizontal = 3.dp).height(6.dp).size(w, 6.dp).clip(CircleShape)
-                        .background(if (on) settingsAccent(dark) else (if (dark) Color(0x4DFFFFFF) else Color(0x33000000)))
+        val bg = if (dark) Color.Black else Color(0xFFF0F0F4)
+        Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.matchParentSize().alpha(small).background(Brush.verticalGradient(0f to bg, 0.78f to bg.copy(alpha = 0.97f), 1f to bg.copy(alpha = 0f))))
+            Box(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 18.dp).height(60.dp)) {
+                if (onBack != null) GlassIconButton(
+                    R.drawable.ic_set_back, "Back", onBack, size = 44.dp,
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 14.dp).testTag("back")
+                )
+                if (small > 0f) Text(
+                    tr(title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = iosText(dark), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 66.dp).alpha(small).testTag("smallTitle")
                 )
             }
         }
     }
 }
 
-/** A row's icon: a drawable from the app or a Material icon. */
-sealed class RowIcon {
-    data class Res(@DrawableRes val id: Int) : RowIcon()
-    data class Vector(val image: ImageVector) : RowIcon()
+/** A graphite glass tile with a white symbol, in front of the front page's rows. */
+@Composable
+fun GlassTile(@DrawableRes icon: Int, size: Dp = 32.dp) {
+    val dark = isSystemInDarkTheme()
+    val shape = RoundedCornerShape(size * 0.29f)
+    Box(
+        Modifier.size(size)
+            .shadow(if (dark) 0.dp else 2.dp, shape, ambientColor = Color(0x33000000), spotColor = Color(0x40000000))
+            .clip(shape)
+            .background(Brush.verticalGradient(if (dark) listOf(Color(0xFF5A5A61), Color(0xFF37373C)) else listOf(Color(0xFF6A6A71), Color(0xFF38383D))))
+            .border(0.7.dp, Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x0AFFFFFF))), shape),
+        contentAlignment = Alignment.Center
+    ) { Icon(painterResource(icon), null, tint = Color.White, modifier = Modifier.size(size * 0.6f)) }
 }
 
-/**
- * The icon in front of a settings row, picked from its (English) title. Every row gets one,
- * so the text in each card lines up.
- */
-fun rowIconFor(title: String): RowIcon {
-    val t = title.lowercase()
-    fun has(vararg k: String) = k.any { t.contains(it) }
-    return when {
-        has("incognito") -> RowIcon.Res(R.drawable.ic_t_incognito)
-        has("toolbar", "in the prediction bar") -> RowIcon.Res(R.drawable.ic_more_vert)
-        has("link & email") -> RowIcon.Res(R.drawable.ic_link)
-        has("word list") -> RowIcon.Res(R.drawable.ic_text_doc)
-        has("colour editor", "picture", "save theme", "load theme", "share theme") -> RowIcon.Res(R.drawable.ic_s_palette)
-        has("landscape", "side padding") -> RowIcon.Res(R.drawable.ic_s_size)
-        has("symbol hints", "popup order", "popup delay") -> RowIcon.Res(R.drawable.ic_number)
-        has("custom layouts") -> RowIcon.Res(R.drawable.ic_kb_full)
-        has("translate") -> RowIcon.Res(R.drawable.ic_translate)
-        has("emoji", "zfont", "nothing phone") -> RowIcon.Res(R.drawable.ic_emoji)
-        has("clipboard") -> RowIcon.Res(R.drawable.ic_clipboard)
-        has("dictation", "engine", "voice", "high-accuracy", "microphone") -> RowIcon.Res(R.drawable.ic_dictation)
-        has("app language", "keyboards", "multilingual", "downloaded languages") -> RowIcon.Res(R.drawable.ic_globe)
-        has("theme", "accent", "tint", "custom look", "liquid glass", "glass", "blur", "transparency") -> RowIcon.Res(R.drawable.ic_s_palette)
-        has("customize individual keys", "remap", "your symbols") -> RowIcon.Vector(Icons.Outlined.Create)
-        has("one-handed") -> RowIcon.Res(R.drawable.ic_onehand_left)
-        has("floating", "dock") -> RowIcon.Res(R.drawable.ic_float)
-        has("height", "width", "position", "offset", "space below", "original key size", "split") -> RowIcon.Res(R.drawable.ic_s_size)
-        has("sound", "keystroke") -> RowIcon.Res(R.drawable.ic_s_volume)
-        has("haptic", "vibration", "pulse") -> RowIcon.Res(R.drawable.ic_s_vibration)
-        has("animation") -> RowIcon.Vector(Icons.Outlined.PlayArrow)
-        has("key font", "character preview") -> RowIcon.Res(R.drawable.ic_text_doc)
-        has("auto-correction", "spell check") -> RowIcon.Vector(Icons.Outlined.CheckCircle)
-        has("capitalization") -> RowIcon.Res(R.drawable.ic_shift)
-        has("predictive") -> RowIcon.Res(R.drawable.ic_wt_list)
-        has("glide", "swipe trail", "drag selected") -> RowIcon.Vector(Icons.Outlined.Edit)
-        has("undo") -> RowIcon.Res(R.drawable.ic_undo)
-        has("delete words") -> RowIcon.Res(R.drawable.ic_backspace)
-        has("number", "gboard", "long-press") -> RowIcon.Res(R.drawable.ic_number)
-        has("tools key") -> RowIcon.Res(R.drawable.ic_more_vert)
-        has("writing tools", "ai service", "server address", "model", "gemini") -> RowIcon.Res(R.drawable.ic_wt_compose)
-        has("api key", "privacy") -> RowIcon.Vector(Icons.Outlined.Lock)
-        has("text replacement") -> RowIcon.Res(R.drawable.ic_text_doc)
-        has("layout editor", "space", "comma", "period", "keys below") -> RowIcon.Res(R.drawable.ic_kb_full)
-        has("share my setup", "export") -> RowIcon.Vector(Icons.Outlined.Share)
-        has("import a setup") -> RowIcon.Res(R.drawable.ic_link)
-        has("update", "wi-fi") -> RowIcon.Vector(Icons.Outlined.Refresh)
-        has("credits") -> RowIcon.Vector(Icons.Outlined.Star)
-        has("open source") -> RowIcon.Vector(Icons.Outlined.FavoriteBorder)
-        has("legal", "version", "how ") -> RowIcon.Vector(Icons.Outlined.Info)
-        has("restore") -> RowIcon.Res(R.drawable.ic_retry)
-        has("back up", "backup") -> RowIcon.Res(R.drawable.ic_copy)
-        has("reset", "uninstall") -> RowIcon.Vector(Icons.Outlined.Delete)
-        else -> RowIcon.Vector(Icons.Outlined.Settings)
+/** A front-page row: tile, name, current value, chevron. */
+@Composable
+fun GlassNavRow(@DrawableRes icon: Int, title: String, value: String? = null, tag: String, showDivider: Boolean, onClick: () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    Column(Modifier.fillMaxWidth().testTag(tag).glassRowClick(onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassTile(icon)
+            Text(tr(title), fontSize = 17.sp, color = iosText(dark), modifier = Modifier.weight(1f).padding(start = 14.dp, end = 8.dp))
+            if (value != null) Text(tr(value), fontSize = 16.sp, color = iosSecondary(dark), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 150.dp).padding(end = 4.dp))
+            RowChevron()
+        }
+        if (showDivider) GlassDivider(60.dp)
     }
 }
-
-/** Width of the icon column (icon + gap), so dividers start under the text like iOS. */
-val RowIconInset = 40.dp
 
 @Composable
-fun RowIconView(icon: RowIcon, tint: Color) {
-    when (icon) {
-        is RowIcon.Res -> Icon(painterResource(icon.id), null, tint = tint, modifier = Modifier.padding(end = 14.dp).size(24.dp, 22.dp))
-        is RowIcon.Vector -> Icon(icon.image, null, tint = tint, modifier = Modifier.padding(end = 14.dp).size(24.dp, 22.dp))
-    }
+fun RowChevron() {
+    val dark = isSystemInDarkTheme()
+    Icon(painterResource(R.drawable.ic_set_chevron), null, tint = iosSecondary(dark).copy(alpha = 0.6f), modifier = Modifier.size(17.dp))
 }

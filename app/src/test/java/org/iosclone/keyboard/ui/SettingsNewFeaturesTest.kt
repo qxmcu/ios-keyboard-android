@@ -9,10 +9,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import org.iosclone.keyboard.settings.KeyboardPreferences
-import org.iosclone.keyboard.settings.ui.BannerAutoplay
 import org.iosclone.keyboard.settings.ui.IOSSettingsScreen
 import org.iosclone.keyboard.settings.ui.IOSSettingsTheme
-import org.iosclone.keyboard.settings.ui.SettingsTab
+import org.iosclone.keyboard.settings.ui.SettingsPage
 import org.iosclone.keyboard.theme.AppearanceStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,21 +34,21 @@ class SettingsNewFeaturesTest {
 
     @Before fun clean() {
         ctx.getSharedPreferences("ios_keyboard_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        // Folded sections open, so every row can be reached (CollapsibleSettingsTest covers folding).
         org.iosclone.keyboard.i18n.I18n.load(ctx, "en")
         prefs = KeyboardPreferences(ctx)
-        BannerAutoplay.enabled = false
         compose.setContent { IOSSettingsTheme { IOSSettingsScreen(prefs) } }
         compose.waitForIdle()
     }
 
-    private fun tap(text: String) { compose.inTabs(text).scrollAndTap(); compose.waitForIdle() }
+    private fun tap(text: String) { compose.onSomePage(text).scrollAndTap(); compose.waitForIdle() }
     private fun tapInSheet(text: String) { compose.onAllNodesWithText(text).fetchSemanticsNodes().let { assertTrue("$text shown", it.isNotEmpty()) }
         val node = compose.onAllNodesWithText(text)[compose.onAllNodesWithText(text).fetchSemanticsNodes().size - 1]
         try { node.performScrollTo() } catch (_: Throwable) {}
         node.performClick(); compose.waitForIdle() }
 
     @Test fun incognitoSwitches() {
-        compose.openTab(SettingsTab.TYPING)
+        compose.openPage(SettingsPage.PRIVACY)
         tap("Incognito Mode")
         assertTrue(prefs.incognitoMode)
         tap("Private Fields Go Incognito")
@@ -59,7 +58,7 @@ class SettingsNewFeaturesTest {
     }
 
     @Test fun toolbarAndClipboard() {
-        compose.openTab(SettingsTab.TOOLS)
+        compose.openPage(SettingsPage.TOOLBAR)
         tap("Toolbar Tools")
         compose.onNodeWithTag("toolbar_sheet").assertExists()
         tapInSheet("Cut")
@@ -75,7 +74,7 @@ class SettingsNewFeaturesTest {
     }
 
     @Test fun keysAndPopups() {
-        compose.openTab(SettingsTab.LANGUAGES)
+        compose.openPage(SettingsPage.KEYS)
         tap("Numbers & Symbols on Letters")
         assertTrue(prefs.symbolHints && prefs.longPressNumbers)
         assertEquals(200, prefs.longPressDelayMs)
@@ -109,7 +108,7 @@ class SettingsNewFeaturesTest {
     }
 
     @Test fun colourEditorAndSizes() {
-        compose.openTab(SettingsTab.KEYBOARD)
+        compose.openPage(SettingsPage.LOOK)
         tap("Colour Editor")
         compose.onNodeWithTag("color_editor").assertExists()
         tapInSheet("Keys")
@@ -123,8 +122,26 @@ class SettingsNewFeaturesTest {
         tapInSheet("Reset")
         tapInSheet("Done")
         assertTrue(AppearanceStore(ctx).load().colorsLight.isEmpty() && AppearanceStore(ctx).load().colorsDark.isEmpty())
-        compose.inTabs("Landscape Height").assertExists()
-        compose.inTabs("Side Padding").assertExists()
-        compose.inTabs("Background Picture").assertExists()
+        compose.onSomePage("Landscape Height").assertExists()
+        compose.onSomePage("Side Padding").assertExists()
+        compose.onSomePage("Background Picture").assertExists()
+    }
+
+    @Test fun myEmailAddressesListAddsAndDeletes() {
+        val mem = org.iosclone.keyboard.dictionary.EmailMemory(ctx)
+        mem.clear(); mem.record("john.doe@example.com"); mem.record("john.doe@example.com")
+        tap("My Email Addresses")
+        tapInSheet("john.doe@example.com")
+        tapInSheet("Delete")
+        assertTrue(mem.known().isEmpty())
+        tap("My Email Addresses")
+        tapInSheet("Add Email Address…")
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction() and !androidx.compose.ui.test.hasTestTag("settings_search")).performTextReplacement("me@work.org")
+        compose.waitForIdle()
+        tapInSheet("Add")
+        assertEquals(listOf("me@work.org"), mem.known())
+        // Reset Keyboard Dictionary forgets them too.
+        org.iosclone.keyboard.dictionary.DictionaryEngine.shared(ctx).forgetEverythingLearned()
+        assertTrue(mem.known().isEmpty())
     }
 }

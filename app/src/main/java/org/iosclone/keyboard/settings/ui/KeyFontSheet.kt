@@ -60,14 +60,10 @@ fun KeyFontSheet(
     onDelete: (FontOption) -> Unit,
     onImport: () -> Unit,
     onDone: () -> Unit
-) = CompactDialogText {
+) {
     val dark = isSystemInDarkTheme()
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    val red = if (dark) Color(0xFFFF453A) else Color(0xFFFF3B30)
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val appear by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "fonts")
     val listScroll = rememberScrollState()
     // A newly imported font goes to the end of the list: glide down to it.
     var knownCount by remember { mutableStateOf(fonts.size) }
@@ -75,27 +71,9 @@ fun KeyFontSheet(
         if (fonts.size > knownCount) { kotlinx.coroutines.delay(60); listScroll.animateScrollTo(listScroll.maxValue) }
         knownCount = fonts.size
     }
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * appear))
-            .tapOutsideToClose { onDone() }
-    ) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).systemBarsPadding()
-                .padding(12.dp).widthIn(max = 440.dp).fillMaxWidth()
-                .alpha(appear)
-                .clip(RoundedCornerShape(28.dp))
-                .background(glassCard(dark).copy(alpha = if (dark) 0.98f else 0.985f))
-                .border(0.8.dp, glassEdge(dark), RoundedCornerShape(28.dp))
-                .keepTapsInside()
-                .padding(20.dp)
-                .animateContentSize()
-        ) {
-            Text(tr("Key Font"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = text)
-            Spacer(Modifier.height(4.dp))
-            Text(tr("The lettering on the keys. Import your own .ttf or .otf font too."), fontSize = 14.sp, color = sub)
-            Spacer(Modifier.height(14.dp))
+    GlassSheet("Key Font", onDone, subtitle = "The lettering on the keys. Import your own .ttf or .otf font too.", tag = "key_font") {
             Column(
-                Modifier.clip(RoundedCornerShape(18.dp)).background(glassCapsule(dark))
+                Modifier.glassInset()
                     .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.52f).dp)
                     .verticalScroll(listScroll)
                     .testTag("fontList")
@@ -104,34 +82,24 @@ fun KeyFontSheet(
                     val on = f.id == selected
                     val family = remember(f.id) { FontFamily(f.typeface) }
                     Row(
-                        Modifier.fillMaxWidth().testTag("font_" + f.id).clickable { onPick(f) }
-                            .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                        Modifier.fillMaxWidth().testTag("font_" + f.id).glassRowClick { onPick(f) }
+                            .padding(start = 18.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(if (f.imported) f.name else tr(f.name), fontSize = 13.sp, color = sub, maxLines = 1)
                             Text("Aa Bb Cc  qwerty 123", fontSize = 22.sp, fontFamily = family, color = text, maxLines = 1)
                         }
-                        if (f.imported) Box(
-                            Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(red.copy(alpha = if (dark) 0.18f else 0.12f))
-                                .testTag("deleteFont_" + f.id).clickable { onDelete(f) }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) { Text(tr("Delete"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = red) }
-                        Box(
-                            Modifier.size(24.dp).clip(CircleShape)
-                                .background(if (on) (if (dark) Color(0xFFF2F2F7) else Color(0xFF1C1C1E)) else Color.Transparent)
-                                .border(1.5.dp, if (on) Color.Transparent else sub.copy(alpha = 0.5f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) { if (on) Text("✓", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFF1C1C1E) else Color.White) }
+                        if (f.imported) GlassCapsuleButton("Delete", { onDelete(f) }, Modifier.padding(end = 10.dp).testTag("deleteFont_" + f.id), tone = GlassTone.RED, compact = true)
+                        GlassCheck(on)
                     }
-                    if (i < fonts.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 14.dp).height(0.5.dp).background(sub.copy(alpha = 0.25f)))
+                    if (i < fonts.lastIndex) GlassDivider()
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassCapsuleButton("Import Font…", onImport, Modifier.weight(1f))
-                GlassCapsuleButton("Done", onDone, Modifier.weight(1f), prominent = true)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassWideButton("Import Font…", onImport, Modifier.weight(1f))
+                GlassWideButton("Done", onDone, Modifier.weight(1f), GlassTone.PROMINENT)
             }
-        }
     }
 }

@@ -747,3 +747,149 @@ Numbers & Symbols on Letters
 One tap: hold q–p for 1–0 and the other letters for symbols like @ # & ( ) ! ?, with popups after 200 ms
 Numbers and symbols are now on the letter keys
 Popup Delay
+Swipe Down to Close
+Pull down from the prediction bar to hide the keyboard. With glide typing off, from a letter key too
+Show Paste for two minutes after copying, including beside autofill.
+Shine at the Top
+A light fade behind the prediction bar
+Left of Predictions
+Right of Predictions
+Writing Tools shows only while Writing Tools is on
+⋮ Toolbar
+Keep Up To
+Unpinned clips kept in the history. Photos: up to 30
+Vietnamese
+Typing Method
+Telex: aa → â, dd → đ, s f r x j for tones. VNI: numbers 1–9.
+VNI
+Telex
+Tone Placement
+Classic (hòa)
+Modern (hoà)
+English Words Stay as Typed
+pass, test and boss stay English when you finish the word
+Persian
+Persian Digits
+۱۲۳ on the number page, with 123 on long-press
+Paste code
+This app doesn’t take photos from keyboards. Copied: hold the text box and tap Paste.
+No Clips Here
+Photo
+Move to Top
+All
+Pinned
+Links
+Emails
+Codes
+Numbers
+Photos
+Gentle correction (PT-BR)
+Keep slang and abbreviations. Suggest uncertain changes without replacing your words.
+Show an extra row of shortcuts below the space bar
+Language switch key
+You can also hold the emoji key to choose a language
+Show a shortcut for dictation
+Typing, learned words and clipboard history stay on your phone. No analytics, no tracking. The only optional network features are Writing Tools (Gemini, with your own key), GIFs (GIPHY, with your own key; what you type in GIF search is sent to GIPHY), the one-time Translate language downloads and update checks — each can be turned off.
+PG
+pg-13
+PG-13
+Get a free GIPHY key
+1. Tap Open GIPHY Developers and sign up (it’s free).\n2. Tap Create an API Key, choose API, give it any name (for example “My Keyboard”) and pick Android.\n3. Copy the key, come back and paste it below.\n\nFree keys allow 100 searches an hour. Your searches go straight from your phone to GIPHY.
+Paste your GIPHY key
+Open GIPHY Developers
+GIFs
+Search GIPHY from the emoji page, with your own free key
+GIF Service
+GIPHY
+Test Key
+Key works
+Content Rating
+This app doesn’t take GIFs from keyboards. Tap here to insert the link.
+Add your own free GIF key in Settings › GIFs.
+Search GIPHY
+Search GIFs
+No GIFs found
+GIF
+Your GIF key isn’t working. Check it in Settings › GIFs.
+You’ve used this hour’s free searches. Try again later.
+No internet connection.
+GIFs couldn’t load. Try again later.
+Expanded
+Collapsed
+Edit Words…
+Export…
+Delete List
+comments or headers
+too long
+not words
+New to the keyboard: {0}
+Lines left out: {0}
+{0} shortcuts go to Text Replacement
+Add to Your List
+Replace Your List
+Add Word…
+Word
+Add
+Search
+Region
+UK puts £ on the 123 page, with $ on long-press
+UK (£)
+US ($)
+Gestures
+Advanced
+Clipboard Advanced
+Typing, learned words and clipboard history stay on your phone. No analytics, no tracking. The only optional network features are Writing Tools (Gemini, with your own key), GIFs (GIPHY or KLIPY, with your own key; what you type in GIF search is sent to the service you picked), the one-time Translate language downloads and update checks — each can be turned off.
+Liquid Glass Details
+See-through
+Same as Keys
+Clear
+KLIPY
+Get a free KLIPY key
+1. Tap Open KLIPY Partner Panel and sign up (it’s free).\n2. Go to API Keys and create a platform for Android.\n3. Copy the key, come back and paste it below.\n\nTesting keys allow 100 requests an hour. Your searches go straight from your phone to KLIPY.
+Paste your KLIPY key
+Open KLIPY Partner Panel
+Search GIPHY or KLIPY from the emoji page, with your own free key
+My Email Addresses
+Offered in the bar when you type them. Learned after you type one twice.
+Add Email Address…
+Add Email Address
+That isn’t an email address
+Prediction Bar
+Bar Below Keys
+Paste Photo
+Name
+Search Clipboard
+Add Photo
+Rename
+No Results
+iOS Keyboard for Android is an independent, unofficial open-source project. It is not made, endorsed or sponsored by Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence and Liquid Glass are trademarks of Apple Inc. and are used only to describe the style this keyboard follows.\n\nThe code, icons and the round Writing Tools symbol are original work, not Apple assets. Writing Tools uses your own Google Gemini key and is not Apple Intelligence.\n\nProvided as is, without warranty (GNU GPL 3.0).
+GPL-3.0
+Animation
+Paste your own Google Gemini key. Writing Tools uses it to work on your text.
+Settings
+Move Up
+Move Down
+Emoji & GIFs
+Backup & Sharing
+Back
+In the prediction bar: Proofread, Rewrite, Summarize
+Lower it to bring the space bar closer to the bottom edge. To remove the bar under the keys completely, turn off Keys Below the Keyboard in Keys & Popups.
+Add your own free GIF key in Settings › Emoji & GIFs.
+Your GIF key isn’t working. Check it in Settings › Emoji & GIFs.
+Set the server address and model in Keyboard Settings › Writing Tools › AI Service.
+Move Buttons
+Drag comma, period, emoji, mic and the others where you want them
+Comma, period, emoji, mic and globe go anywhere: beside the space bar, between letters or in the bar below. 123, space and return move within their row. Turn buttons on or off in Keys & Popups.
+Hold a button and drag it where you want it. Changes are used right away.
+Codes from Notifications (off unless you turn it on) looks for login codes on your phone and keeps the last one in memory for three minutes.
+Number Pad
+Fields that only take numbers get big number keys (like iOS). ABC goes back to the letters
+Allow Notification Access
+Turn on iOS Keyboard on the next screen. If Android says the setting is restricted, open the phone's Settings › Apps › iOS Keyboard, tap ⋮ and choose Allow restricted settings, then try again.\n\nNotifications are read on your phone only, to find a code. Nothing is saved or sent.
+Codes from Notifications
+Waiting for notification access. Tap the row below to allow it
+When a login code arrives, the bar offers to paste it. Android 15 and newer hide some codes from apps, so it may miss a few
+When a login code arrives in a notification, the bar offers to paste it
+Notification Access
+Allowed
+Not allowed

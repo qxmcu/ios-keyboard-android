@@ -189,7 +189,7 @@ Apri fork
 Note legali
 Non affiliata ad Apple Inc.
 Avvertenza
-iOS Keyboard per Android è un progetto open source indipendente e non ufficiale. Non è realizzato, approvato né sponsorizzato da Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence e Liquid Glass sono marchi di Apple Inc. e sono usati solo per descrivere lo stile a cui si ispira questa tastiera.\n\nIl codice, le icone e il simbolo rotondo degli Strumenti di scrittura sono opere originali, non risorse Apple. Gli Strumenti di scrittura usano la tua chiave Google Gemini e non sono Apple Intelligence.\n\nFornita così com'è, senza garanzia (Licenza Apache 2.0).
+iOS Keyboard per Android è un progetto open source indipendente e non ufficiale. Non è realizzato, approvato né sponsorizzato da Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence e Liquid Glass sono marchi di Apple Inc. e sono usati solo per descrivere lo stile a cui si ispira questa tastiera.\n\nIl codice, le icone e il simbolo rotondo degli Strumenti di scrittura sono opere originali, non risorse Apple. Gli Strumenti di scrittura usano la tua chiave Google Gemini e non sono Apple Intelligence.\n\nFornita così com'è, senza garanzia (GNU GPL 3.0).
 Testo completo
 Versione
 Licenza open source
@@ -747,3 +747,149 @@ Numeri e simboli sulle lettere
 Un tocco: tieni premuto q–p per 1–0 e le altre lettere per simboli come @ # & ( ) ! ?, popup dopo 200 ms
 Numeri e simboli ora sono sui tasti delle lettere
 Ritardo dei popup
+Scorri giù per chiudere
+Trascina giù dalla barra dei suggerimenti per nascondere la tastiera. Senza la digitazione a scorrimento, anche da un tasto lettera
+Mostra Incolla per due minuti dopo una copia, anche accanto alla compilazione automatica.
+Riflesso in alto
+Una leggera sfumatura dietro la barra dei suggerimenti
+A sinistra dei suggerimenti
+A destra dei suggerimenti
+Strumenti di scrittura appare solo se attivi
+⋮ Barra strumenti
+Conserva fino a
+Elementi non fissati tenuti nella cronologia. Foto: fino a 30
+Vietnamita
+Metodo di digitazione
+Telex: aa → â, dd → đ, s f r x j per i toni. VNI: numeri 1–9.
+VNI
+Telex
+Posizione del tono
+Classica (hòa)
+Moderna (hoà)
+Le parole inglesi restano come scritte
+pass, test e boss restano in inglese a fine parola
+Persiano
+Cifre persiane
+۱۲۳ nella pagina dei numeri, 123 con pressione prolungata
+Incolla codice
+Questa app non accetta foto dalle tastiere. Copiata: tieni premuto il campo di testo e tocca Incolla.
+Nessun elemento qui
+Foto
+Sposta in cima
+Tutti
+Fissati
+Link
+Email
+Codici
+Numeri
+Foto
+Correzione delicata (PT-BR)
+Mantiene gergo e abbreviazioni. Suggerisce le modifiche incerte senza sostituire le tue parole.
+Mostra una riga di scorciatoie sotto la barra spaziatrice
+Tasto per cambiare lingua
+Puoi anche tenere premuto il tasto emoji per scegliere una lingua
+Mostra una scorciatoia per la dettatura
+Ciò che scrivi, le parole imparate e la cronologia degli appunti restano sul telefono. Nessuna statistica, nessun tracciamento. Le uniche funzioni di rete facoltative sono gli Strumenti di scrittura (Gemini, con la tua chiave), le GIF (GIPHY, con la tua chiave; ciò che scrivi nella ricerca GIF va a GIPHY), i download una tantum delle lingue di traduzione e il controllo degli aggiornamenti; ognuna si può disattivare.
+PG
+PG-13
+PG-13
+Ottieni una chiave GIPHY gratuita
+1. Tocca Apri GIPHY Developers e registrati (è gratis).\n2. Tocca Create an API Key, scegli API, dai un nome qualsiasi (ad esempio “La mia tastiera”) e scegli Android.\n3. Copia la chiave, torna qui e incollala qui sotto.\n\nLe chiavi gratuite consentono 100 ricerche all’ora. Le ricerche vanno direttamente dal telefono a GIPHY.
+Incolla la tua chiave GIPHY
+Apri GIPHY Developers
+GIF
+Cerca su GIPHY dalla pagina emoji, con la tua chiave gratuita
+Servizio GIF
+GIPHY
+Prova chiave
+La chiave funziona
+Classificazione dei contenuti
+Questa app non accetta GIF dalle tastiere. Tocca qui per inserire il link.
+Aggiungi la tua chiave GIF gratuita in Impostazioni › GIF.
+Cerca su GIPHY
+Cerca GIF
+Nessuna GIF trovata
+GIF
+La tua chiave GIF non funziona. Controllala in Impostazioni › GIF.
+Hai usato le ricerche gratuite di quest’ora. Riprova più tardi.
+Nessuna connessione Internet.
+Impossibile caricare le GIF. Riprova più tardi.
+Espanso
+Compresso
+Modifica parole…
+Esporta…
+Elimina elenco
+commenti o intestazioni
+troppo lunghe
+non sono parole
+Nuove per la tastiera: {0}
+Righe escluse: {0}
+{0} abbreviazioni vanno in Sostituzione testo
+Aggiungi al tuo elenco
+Sostituisci il tuo elenco
+Aggiungi parola…
+Parola
+Aggiungi
+Cerca
+Regione
+Regno Unito mette £ nella pagina 123, con $ tenendo premuto
+Regno Unito (£)
+Stati Uniti ($)
+Gesti
+Avanzate
+Appunti avanzati
+Ciò che scrivi, le parole imparate e la cronologia degli appunti restano sul telefono. Nessuna statistica, nessun tracciamento. Le uniche funzioni di rete facoltative sono gli Strumenti di scrittura (Gemini, con la tua chiave), le GIF (GIPHY/KLIPY, con la tua chiave; ciò che scrivi nella ricerca GIF va a GIPHY/KLIPY), i download una tantum delle lingue di traduzione e il controllo degli aggiornamenti; ognuna si può disattivare.
+Dettagli Liquid Glass
+Trasparente
+Come i tasti
+Cancella
+KLIPY
+Ottieni una chiave KLIPY gratuita
+1. Tocca Apri KLIPY Partner Panel e registrati (è gratis).\n2. Vai su API Keys e crea una piattaforma per Android.\n3. Copia la chiave, torna qui e incollala sotto.\n\nLe chiavi di prova consentono 100 richieste all’ora. Le tue ricerche vanno direttamente dal telefono a KLIPY.
+Incolla la tua chiave KLIPY
+Apri KLIPY Partner Panel
+Cerca su GIPHY/KLIPY dalla pagina emoji, con la tua chiave gratuita
+I miei indirizzi email
+Proposti nella barra quando li scrivi. Imparati dopo averne scritto uno due volte.
+Aggiungi indirizzo email…
+Aggiungi indirizzo email
+Questo non è un indirizzo email
+Barra dei suggerimenti
+Barra sotto i tasti
+Incolla foto
+Nome
+Cerca negli appunti
+Aggiungi foto
+Rinomina
+Nessun risultato
+iOS Keyboard per Android è un progetto open source indipendente e non ufficiale. Non è realizzato, approvato né sponsorizzato da Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence e Liquid Glass sono marchi di Apple Inc. e sono usati solo per descrivere lo stile a cui si ispira questa tastiera.\n\nIl codice, le icone e il simbolo rotondo degli Strumenti di scrittura sono opere originali, non risorse Apple. Gli Strumenti di scrittura usano la tua chiave Google Gemini e non sono Apple Intelligence.\n\nFornita così com'è, senza garanzia (GNU GPL 3.0).
+GPL-3.0
+Animazione
+Incolla la tua chiave Google Gemini. Gli strumenti di scrittura la usano per lavorare sul tuo testo.
+Impostazioni
+Sposta su
+Sposta giù
+Emoji e GIF
+Backup e condivisione
+Indietro
+Nella barra dei suggerimenti: correggi, riscrivi, riassumi
+Abbassalo per avvicinare la barra spaziatrice al bordo inferiore. Per togliere del tutto la barra sotto i tasti, disattiva Tasti sotto la tastiera in Tasti e popup.
+Aggiungi la tua chiave GIF gratuita in Impostazioni › Emoji e GIF.
+La tua chiave GIF non funziona. Controllala in Impostazioni › Emoji e GIF.
+Imposta indirizzo del server e modello in Impostazioni tastiera › Strumenti di scrittura › Servizio di IA.
+Sposta pulsanti
+Trascina virgola, punto, emoji, microfono e gli altri dove vuoi
+Virgola, punto, emoji, microfono e globo vanno ovunque: accanto alla barra spaziatrice, tra le lettere o nella barra sotto. 123, spazio e invio si spostano nella loro riga. Attiva o disattiva i pulsanti in Tasti e popup.
+Tieni premuto un pulsante e trascinalo dove vuoi. Le modifiche valgono subito.
+Codici dalle notifiche (disattivato finché non lo attivi) cerca i codici di accesso sul tuo telefono e tiene l'ultimo in memoria per tre minuti.
+Tastierino numerico
+I campi che accettano solo numeri mostrano tasti grandi (come su iOS). ABC torna alle lettere
+Consenti l'accesso alle notifiche
+Attiva iOS Keyboard nella schermata successiva. Se Android dice che l'impostazione è limitata, apri Impostazioni › App › iOS Keyboard sul telefono, tocca ⋮ e scegli Consenti impostazioni con limitazioni, poi riprova.\n\nLe notifiche vengono lette solo sul tuo telefono, per trovare un codice. Nulla viene salvato o inviato.
+Codici dalle notifiche
+In attesa dell'accesso alle notifiche. Tocca la riga sotto per consentirlo
+Quando arriva un codice di accesso, la barra propone di incollarlo. Android 15 e versioni successive nascondono alcuni codici alle app, quindi qualcuno può mancare
+Quando arriva un codice di accesso in una notifica, la barra propone di incollarlo
+Accesso alle notifiche
+Consentito
+Non consentito

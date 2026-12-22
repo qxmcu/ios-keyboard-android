@@ -134,7 +134,7 @@ class WritingToolsPanelView @JvmOverloads constructor(
         header.removeAllViews()
         if (back) {
             header.addView(ui.circleButton("ic_chevron_right", "Back") { cancelWork(); showMenu() }.apply {
-                rotation = 180f
+                scaleX = -1f
                 (layoutParams as LayoutParams).apply { marginStart = 0; marginEnd = ui.dp(10f) }
             })
         } else {
@@ -364,7 +364,7 @@ class WritingToolsPanelView @JvmOverloads constructor(
             orientation = VERTICAL; gravity = Gravity.CENTER
             setPadding(ui.dp(28f), 0, ui.dp(28f), 0)
         }
-        box.addView(ui.text("Couldn’t finish that", 17f, bold = true))
+        box.addView(ui.text("Couldn’t finish that", 17f, bold = true).apply { gravity = Gravity.CENTER })
         box.addView(ui.text(friendly(e), 14f, theme.textSecondary).apply {
             gravity = Gravity.CENTER; setPadding(0, ui.dp(6f), 0, ui.dp(16f))
         })

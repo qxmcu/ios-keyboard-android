@@ -33,23 +33,36 @@ class SuggestionStripView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     var onCandidateSelected: ((String) -> Unit)? = null
-    var onQuickPasteSelected: ((String) -> Unit)? = null
+    /** The Paste chip was tapped (text, code or private clip: the service knows which). */
+    var onQuickPasteSelected: (() -> Unit)? = null
     var onWritingToolsRequested: (() -> Unit)? = null
     var onClipboardRequested: (() -> Unit)? = null
     var onStatusTapped: (() -> Unit)? = null
+    /** The accent bar, dictation status or loupe came or went. */
+    var onTransientChanged: (() -> Unit)? = null
     /** Settings › Swipe Gestures: -1 = swiped left (undo), 1 = right (redo). Null = off. */
     var onSwipe: ((Int) -> Unit)? = null
     private var swipeDownX = 0f
     private var swipeDownY = 0f
     private var swiped = false
 
-    var showOrb = true
-        set(v) { field = v; invalidate() }
-    var showClipboardButton = true
-        set(v) { field = v; invalidate() }
+    /** A button beside the predictions: "writing_tools" (the orb), "tools" (⋮) or a toolbar tool id. */
+    data class BarButton(val id: String, val icon: Drawable?)
+
+    /** Settings › Toolbar › Left of Predictions (null = nothing). */
+    var leftButton: BarButton? = BarButton(WRITING_TOOLS, null)
+        set(v) { if (field != v) { field = v; invalidate() } }
+    /** Settings › Toolbar › Right of Predictions (null = nothing). */
+    var rightButton: BarButton? = BarButton("clipboard", null)
+        set(v) { if (field != v) { field = v; invalidate() } }
+    /** Any other bar button was tapped (writing tools, ⋮ and clipboard have their own callbacks). */
+    var onBarButton: ((String) -> Unit)? = null
+
+    val showOrb: Boolean get() = leftButton?.id == WRITING_TOOLS || rightButton?.id == WRITING_TOOLS
+    val showClipboardButton: Boolean get() = leftButton?.id == "clipboard" || rightButton?.id == "clipboard"
     /** Settings › Toolbar › ⋮ in the Prediction Bar: opens the tools bar. */
     var showToolsButton = false
-        set(v) { field = v; invalidate() }
+        set(v) { if (field != v) { field = v; invalidate() } }
     var onToolsRequested: (() -> Unit)? = null
     /** Incognito: a small eye-slash at the left of the bar says nothing is learned. */
     var incognito = false
@@ -61,6 +74,24 @@ class SuggestionStripView @JvmOverloads constructor(
     private var autocorrectSlot = -1
     private var emojiSlot = -1
     private var quickPaste: String? = null
+    /** A Paste chip is showing (a private clip has no text). */
+    private var pasteShown = false
+    private var pastePrivate = false
+    /** Paste Photo: a small picture of the photo in place of the paste icon. */
+    private var pasteThumb: android.graphics.Bitmap? = null
+    private val thumbPath = android.graphics.Path()
+    private var pasteLabel = ""
+    /**
+     * Password-manager accounts cover the bar ([InlineAutofillBar]): draw nothing.
+     * The accent bar, dictation status and trackpad loupe still draw (they win).
+     */
+    var autofillActive = false
+        set(v) { if (field != v) { field = v; invalidate() } }
+    /** Width kept free at the right end for the password manager's own icon. */
+    var reservedRight = 0
+        set(v) { if (field != v) { field = v; invalidate() } }
+    /** The accent bar, dictation status or loupe is up (they hide the autofill bar). */
+    val showsTransientContent: Boolean get() = accentItems != null || loupeBefore != null || status != null
     private var status: String? = null
     private var accentItems: List<String>? = null
     private var loupeBefore: String? = null
@@ -82,6 +113,8 @@ class SuggestionStripView @JvmOverloads constructor(
     private val incognitoIcon: Drawable? by lazy { drawable("ic_t_incognito") }
     private var pressed: Int = NONE
     private val clipboardIcon: Drawable? = drawable("ic_clipboard")
+    private val pasteIcon: Drawable? by lazy { drawable("ic_clipboard") }
+    private val lockIcon: Drawable? by lazy { drawable("ic_paste_lock") }
     private val regular: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     private val emojiTypeface: Typeface? get() = EmojiTextView.getBundledTypeface(context)
 
@@ -97,7 +130,11 @@ class SuggestionStripView @JvmOverloads constructor(
 
     // ---------------------------------------------------------------- API
 
+    /** The words as last shown: the same ones again need no new drawing. */
+    private fun showing() = listOf(raw, slots[0], slots[1], slots[2], emojiSlot, autocorrectSlot)
+
     fun setSuggestions(result: AutocorrectResult) {
+        val before = showing()
         raw = result.rawTypedWord
         slots[0] = result.leftCandidate
         slots[1] = result.centerCandidate
@@ -105,18 +142,19 @@ class SuggestionStripView @JvmOverloads constructor(
         emojiSlot = if (result.suggestedEmoji != null) 2 else -1
         autocorrectSlot = if (result.isAutocorrectCandidate && result.centerCandidate.isNotBlank() &&
             !result.centerCandidate.equals(raw, ignoreCase = true)) 1 else -1
-        invalidate()
+        if (showing() != before) invalidate()
     }
 
     /** Tests: the three words currently in the bar. */
     fun visibleSuggestionsForTest(): List<String> = slots.toList()
 
     fun clearSuggestions() {
+        val before = showing()
         slots.fill("")
         raw = ""
         autocorrectSlot = -1
         emojiSlot = -1
-        invalidate()
+        if (showing() != before) invalidate()
     }
 
     /** The clip the bar offers to paste right now, if any. */
@@ -124,19 +162,51 @@ class SuggestionStripView @JvmOverloads constructor(
 
     fun showQuickPaste(text: String?) {
         quickPaste = text?.takeIf { it.isNotBlank() }
+        pasteShown = quickPaste != null
+        pastePrivate = false
+        pasteLabel = quickPaste?.let { "Paste “${it.take(24).replace('\n', ' ')}${if (it.length > 24) "…" else ""}”" } ?: ""
         invalidate()
     }
 
+    /**
+     * Shows the Paste chip with a ready [label]. [text] is what pasting types (null for a
+     * private clip, which shows a lock and no preview).
+     */
+    fun showPasteChip(text: String?, label: String, private: Boolean, thumb: android.graphics.Bitmap? = null) {
+        pasteThumb = thumb
+        quickPaste = text
+        pasteShown = true
+        pastePrivate = private
+        pasteLabel = label
+        invalidate()
+    }
+
+    fun hidePasteChip() {
+        if (!pasteShown) return
+        quickPaste = null; pasteShown = false; pastePrivate = false; pasteLabel = ""; pasteThumb = null
+        invalidate()
+    }
+
+    /** Tests: what the Paste chip says (null when it isn't showing). */
+    fun pasteLabelForTest(): String? = if (pasteShown) pasteLabel else null
+    fun pasteThumbForTest(): android.graphics.Bitmap? = if (pasteShown) pasteThumb else null
+    fun pasteRectForTest(): RectF { computeRects(); return RectF(pasteRect) }
+
     fun setDictationStatus(text: String?) {
+        val was = showsTransientContent
         status = text
         invalidate()
+        if (was != showsTransientContent) onTransientChanged?.invoke()
     }
 
     /** Long-press accent bar; pass null to hide it. */
     fun showAccentBar(items: List<String>?, selected: Int) {
+        if (items == null && accentItems == null) return
+        val was = showsTransientContent
         accentItems = items
         accentSelected = selected
         invalidate()
+        if (was != showsTransientContent) onTransientChanged?.invoke()
     }
 
     /**
@@ -144,9 +214,12 @@ class SuggestionStripView @JvmOverloads constructor(
      * insertion point in it — like the iOS magnifier. Pass null to hide.
      */
     fun showLoupe(before: String?, after: String = "") {
+        if (before == null && loupeBefore == null) return
+        val was = showsTransientContent
         loupeBefore = before
         loupeAfter = after
         invalidate()
+        if (was != showsTransientContent) onTransientChanged?.invoke()
     }
 
     fun hasSuggestions() = slots.any { it.isNotBlank() }
@@ -158,18 +231,25 @@ class SuggestionStripView @JvmOverloads constructor(
         val w = width.toFloat()
         val btn = 44f * d
         var left = 6f * d
-        var right = w - 6f * d
+        var right = w - 6f * d - reservedRight
         orbRect.setEmpty(); clipRect.setEmpty(); toolsRect.setEmpty(); incognitoRect.setEmpty()
-        if (showOrb) { orbRect.set(left, 0f, left + btn, h); left += btn }
+        if (leftButton != null) { orbRect.set(left, 0f, left + btn, h); left += btn }
         if (incognito) { incognitoRect.set(left, 0f, left + 28f * d, h); left += 28f * d }
-        if (showClipboardButton) { clipRect.set(right - btn, 0f, right, h); right -= btn }
+        if (rightButton != null) { clipRect.set(right - btn, 0f, right, h); right -= btn }
         if (showToolsButton) { toolsRect.set(right - btn * 0.8f, 0f, right, h); right -= btn * 0.8f }
         val slotW = (right - left) / 3f
         for (i in 0..2) slotRects[i].set(left + slotW * i, 0f, left + slotW * (i + 1), h)
         pasteRect.setEmpty()
         // A fresh copy is offered whenever no word is being typed (iOS): over next-word
         // guesses too; typing a word brings its suggestions back.
-        quickPaste?.let { if (!hasSuggestions() || raw.isBlank()) pasteRect.set(left + 4f * d, h * 0.18f, right - 4f * d, h * 0.82f) }
+        if (pasteShown && (!hasSuggestions() || raw.isBlank())) {
+            // One pill in the middle of the bar, as wide as its icon and words.
+            textPaint.textSize = 15f * d; textPaint.typeface = regular
+            val want = 12f * d + 16f * d + 6f * d + textPaint.measureText(pasteLabel.take(60)) + 12f * d
+            val pw = minOf(want, right - left - 8f * d)
+            val cx = (left + right) / 2f
+            pasteRect.set(cx - pw / 2f, h * 0.18f, cx + pw / 2f, h * 0.82f)
+        }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -181,25 +261,33 @@ class SuggestionStripView @JvmOverloads constructor(
 
     // ---------------------------------------------------------------- drawing
 
+    private val stripFill = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** Text stays readable on a Prediction Bar colour: too close to it, it turns black or white. */
+    private fun readable(c: Int): Int {
+        val fill = theme.suggestionStripBackground
+        if (android.graphics.Color.alpha(fill) < 0x80) return c
+        val m = org.iosclone.keyboard.theme.ColorMath
+        return if (kotlin.math.abs(m.luminance(c) - m.luminance(fill)) < 0.25) m.contrastText(fill) else c
+    }
+    private val stripPath = android.graphics.Path()
+
     override fun onDraw(canvas: Canvas) {
         computeRects()
+        // Prediction Bar colour (Colour Editor): top corners follow the panel's 26 dp radius.
+        if (android.graphics.Color.alpha(theme.suggestionStripBackground) != 0) {
+            stripFill.color = theme.suggestionStripBackground
+            val r = 26f * d
+            stripPath.reset()
+            stripPath.addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f), android.graphics.Path.Direction.CW)
+            canvas.drawPath(stripPath, stripFill)
+        }
         accentItems?.let { drawAccentBar(canvas, it); return }
         loupeBefore?.let { drawLoupe(canvas, it, loupeAfter); return }
+        if (autofillActive && status == null) return
 
-        if (showOrb) {
-            val r = 12f * d
-            SiriOrb.draw(canvas, orbRect.centerX(), orbRect.centerY(), if (pressed == ORB) r * 0.9f else r, theme.isDark,
-                if (pressed == ORB) theme.textSecondary else theme.suggestionStripText)
-        }
-        if (showClipboardButton) {
-            clipboardIcon?.let {
-                val s = (21f * d).toInt()
-                val cx = clipRect.centerX().toInt(); val cy = clipRect.centerY().toInt()
-                it.setBounds(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2)
-                it.setTint(if (pressed == CLIP) theme.accentBlue else theme.textSecondary)
-                it.draw(canvas)
-            }
-        }
+        leftButton?.let { drawBarButton(canvas, it, orbRect, pressed == ORB) }
+        rightButton?.let { drawBarButton(canvas, it, clipRect, pressed == CLIP) }
 
         if (showToolsButton) toolsIcon?.let {
             val s = (22f * d).toInt()
@@ -224,11 +312,31 @@ class SuggestionStripView @JvmOverloads constructor(
         }
 
         if (!pasteRect.isEmpty) {
-            val qp = quickPaste ?: return
             fillPaint.color = if (pressed == PASTE) theme.selectionFill else theme.suggestionAutocorrectBackground
-            val r = pasteRect.height() / 2f
-            canvas.drawRoundRect(pasteRect, r, r, fillPaint)
-            drawText(canvas, "Paste  “${qp.take(160).replace('\n', ' ')}”", pasteRect, theme.suggestionStripText, 15f)
+            canvas.drawRoundRect(pasteRect, 9f * d, 9f * d, fillPaint)
+            val icon = if (pastePrivate) lockIcon else pasteIcon
+            val s = (16f * d).toInt()
+            val ix = (pasteRect.left + 12f * d).toInt(); val iy = (pasteRect.centerY() - s / 2f).toInt()
+            val thumb = pasteThumb
+            if (thumb != null && !thumb.isRecycled) {
+                // A rounded 22 dp picture, centred where the icon goes.
+                val t = 22f * d
+                val r = RectF(ix + s / 2f - t / 2f, pasteRect.centerY() - t / 2f, ix + s / 2f + t / 2f, pasteRect.centerY() + t / 2f)
+                thumbPath.reset(); thumbPath.addRoundRect(r, 4f * d, 4f * d, android.graphics.Path.Direction.CW)
+                canvas.save(); canvas.clipPath(thumbPath)
+                val scale = maxOf(r.width() / thumb.width, r.height() / thumb.height)
+                val sw = r.width() / scale; val sh = r.height() / scale
+                val src = android.graphics.Rect(((thumb.width - sw) / 2f).toInt(), ((thumb.height - sh) / 2f).toInt(),
+                    ((thumb.width + sw) / 2f).toInt(), ((thumb.height + sh) / 2f).toInt())
+                canvas.drawBitmap(thumb, src, r, null)
+                canvas.restore()
+            } else {
+                icon?.setBounds(ix, iy, ix + s, iy + s)
+                icon?.setTint(theme.suggestionStripText)
+                icon?.draw(canvas)
+            }
+            val textArea = RectF(pasteRect.left + 12f * d + s + 1f * d, pasteRect.top, pasteRect.right - 7f * d, pasteRect.bottom)
+            drawText(canvas, pasteLabel, textArea, theme.suggestionStripText, 15f)
             return
         }
 
@@ -254,6 +362,34 @@ class SuggestionStripView @JvmOverloads constructor(
             else drawText(canvas, display, r, theme.suggestionStripText, 16.5f)
         }
     }
+
+    private fun drawBarButton(canvas: Canvas, b: BarButton, area: RectF, down: Boolean) {
+        if (b.id == WRITING_TOOLS) {
+            val r = 12f * d
+            SiriOrb.draw(canvas, area.centerX(), area.centerY(), if (down) r * 0.9f else r, theme.isDark,
+                if (down) theme.textSecondary else theme.suggestionStripText)
+            return
+        }
+        val icon = b.icon ?: (if (b.id == "clipboard") clipboardIcon else null) ?: return
+        val s = ((if (b.id == "clipboard") 21f else 22f) * d).toInt()
+        val cx = area.centerX().toInt(); val cy = area.centerY().toInt()
+        icon.setBounds(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2)
+        icon.setTint(if (down) theme.accentBlue else theme.textSecondary)
+        icon.draw(canvas)
+    }
+
+    private fun tapBarButton(b: BarButton?) {
+        when (b?.id) {
+            null -> {}
+            WRITING_TOOLS -> onWritingToolsRequested?.invoke()
+            "tools" -> onToolsRequested?.invoke()
+            "clipboard" -> onClipboardRequested?.invoke() ?: onBarButton?.invoke("clipboard")
+            else -> onBarButton?.invoke(b.id)
+        }
+    }
+
+    /** Tests: where the left and right buttons sit. */
+    fun barButtonRectsForTest(): Pair<RectF, RectF> { computeRects(); return RectF(orbRect) to RectF(clipRect) }
 
     /** Left edge and width of the accent bar's cells (shared by drawing and hit testing). */
     private fun accentCells(n: Int): Pair<Float, Float> {
@@ -333,7 +469,7 @@ class SuggestionStripView @JvmOverloads constructor(
         canvas: Canvas, text: String, area: RectF, color: Int, sizeSp: Float,
         bold: Boolean = false, emoji: Boolean = false, ellipsizeStart: Boolean = false
     ) {
-        textPaint.color = color
+        textPaint.color = readable(color)
         textPaint.textSize = sizeSp * d
         textPaint.typeface = when {
             emoji -> emojiTypeface ?: Typeface.DEFAULT
@@ -369,6 +505,7 @@ class SuggestionStripView @JvmOverloads constructor(
         if (!orbRect.isEmpty && orbRect.contains(x, y)) return ORB
         if (!clipRect.isEmpty && clipRect.contains(x, y)) return CLIP
         if (!toolsRect.isEmpty && toolsRect.contains(x, y)) return TOOLS
+        if (autofillActive) return NONE
         if (!pasteRect.isEmpty && pasteRect.contains(x, y)) return PASTE
         for (i in 0..2) if (slotRects[i].contains(x, y) && slots[i].isNotBlank()) return i
         return NONE
@@ -406,10 +543,10 @@ class SuggestionStripView @JvmOverloads constructor(
                 if (p != NONE && hit(e.x, e.y) == p) {
                     performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
                     when (p) {
-                        ORB -> onWritingToolsRequested?.invoke()
-                        CLIP -> onClipboardRequested?.invoke()
+                        ORB -> tapBarButton(leftButton)
+                        CLIP -> tapBarButton(rightButton)
                         TOOLS -> onToolsRequested?.invoke()
-                        PASTE -> quickPaste?.let { onQuickPasteSelected?.invoke(it) }
+                        PASTE -> if (pasteShown) onQuickPasteSelected?.invoke()
                         STATUS -> onStatusTapped?.invoke()
                         else -> slots[p].takeIf { it.isNotBlank() }?.let { onCandidateSelected?.invoke(it) }
                     }
@@ -422,6 +559,7 @@ class SuggestionStripView @JvmOverloads constructor(
     }
 
     companion object {
+        const val WRITING_TOOLS = "writing_tools"
         private const val NONE = -1
         private const val ORB = 10
         private const val CLIP = 11

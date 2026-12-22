@@ -96,19 +96,25 @@ class SymSpellLexicon private constructor(
         if (prefix.isEmpty()) return emptyList()
         var lo = 0; var hi = sortedIdx.size
         while (lo < hi) { val m = (lo + hi) ushr 1; if (words[sortedIdx[m]] < prefix) lo = m + 1 else hi = m }
-        val best = ArrayList<Int>(limit + 1)
+        // The [limit] lowest ranks (= most frequent), kept in order. After the first few words
+        // almost every other one is turned away by a single comparison.
+        val best = IntArray(limit)
+        var n = 0
         var i = lo
         var scanned = 0
         while (i < sortedIdx.size && scanned < maxScan) {
             val idx = sortedIdx[i]
             if (!words[idx].startsWith(prefix)) break
             if (words[idx].length > prefix.length) {
-                // keep the [limit] lowest ranks (= most frequent)
-                if (best.size < limit) best.add(idx) else if (idx < best.max()) { best.remove(best.max()); best.add(idx) }
+                if (n < limit || (n > 0 && idx < best[n - 1])) {
+                    var at = if (n < limit) n++ else n - 1
+                    while (at > 0 && best[at - 1] > idx) { best[at] = best[at - 1]; at-- }
+                    best[at] = idx
+                }
             }
             i++; scanned++
         }
-        return best.sorted().map { Suggestion(words[it], 0, counts[it]) }
+        return List(n) { Suggestion(words[best[it]], 0, counts[best[it]]) }
     }
 
     private fun lowerBound(h: Long): Int {

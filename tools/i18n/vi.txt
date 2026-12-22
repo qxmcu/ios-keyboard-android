@@ -1,0 +1,895 @@
+Khôi phục thất bại: {0}
+v{0} (Hiện tại)
+Ngôn ngữ ứng dụng
+🌐  Ngôn ngữ ứng dụng
+Ngôn ngữ hệ thống
+English
+Giao diện
+Chủ đề
+Chọn chủ đề
+Theo hệ thống
+iOS Sáng
+iOS Tối
+Xem trước ký tự
+Hiện chữ phóng to phía trên ngón tay
+Kích thước & Vị trí
+Chiều cao bàn phím
+Chiều rộng bàn phím
+Tự động
+Vị trí ngang
+Trái
+Phải
+Giữa
+Khoảng cách đáy
+Bàn phím một tay
+Tắt
+Bàn phím tách đôi
+Trên máy gập và máy tính bảng, tách phím về phía hai ngón cái. Cũng có trong menu ⋯ của bàn phím.
+Âm thanh & Rung phím
+Âm thanh khi gõ
+Âm lượng
+Phản hồi rung
+Mô phỏng cú nhấp nhỏ của Apple Taptic Engine
+Cường độ rung
+Gõ & Tự sửa
+Tự động sửa
+Tự động sửa lỗi gõ bằng từ điển ngoại tuyến
+Tự động viết hoa
+Viết hoa chữ đầu mỗi câu
+Thanh gợi ý
+Hiện thanh gợi ý 3 cột kiểu iOS
+Gõ lướt
+Vuốt liên tục qua các chữ cái
+Chạm hai lần phím cách để thêm dấu chấm
+Phím cách làm bàn di chuột
+Giữ phím cách và kéo để di chuyển con trỏ mượt mà
+Kiểm tra chính tả trong ứng dụng
+Gạch chân đỏ và gợi ý sửa trong ứng dụng khác: chọn iOS Keyboard làm trình kiểm tra chính tả của Android
+Vuốt phím cách để di chuyển con trỏ
+Trượt dọc phím cách để di chuyển con trỏ mà không cần giữ trước
+Vuốt trái trên ⌫ để xóa từ
+Kéo sang trái từ phím xóa để chọn cả từ, thả ra để xóa
+Nút Công cụ viết
+Nút Siri trên thanh gợi ý (Soát lỗi, Viết lại, Tóm tắt)
+Khóa API Gemini
+Đã thiết lập
+Chưa đặt
+Nhập khóa API Google Gemini để dùng Công cụ viết kiểu Apple Intelligence mà không tốn pin.
+Dán khóa API Gemini
+Lưu
+Hủy
+Lấy khóa
+Đã lưu khóa API
+Thay thế văn bản
+Thêm phím tắt…
+Phím tắt mới
+Nhập dạng  phím tắt = cụm từ  (ví dụ: omw = On my way!)
+omw = On my way!
+Đã lưu phím tắt
+Dùng: phím tắt = cụm từ
+Xóa “{0}”?
+Xóa
+Đọc chính tả
+Bật đọc chính tả
+Hiện micrô dưới các phím
+Bộ máy
+Tự động
+Ngoại tuyến (Vosk)
+Google
+Bộ máy đọc chính tả
+Tự động (mô hình ngoại tuyến nếu đã tải, nếu không thì Google)
+Ngoại tuyến (Vosk, riêng tư, không cần mạng)
+Dịch vụ giọng nói Google
+Mô hình độ chính xác cao
+128 MB thay vì 40 MB; tốt hơn với số, tên và nói nhanh, dùng nhiều bộ nhớ hơn
+Mô hình giọng nói ngoại tuyến
+Đang tải… {0}%
+{0} sẵn sàng · hoạt động không cần mạng
+{0} · tải {1} MB (Vosk, mã nguồn mở)
+Tải xuống
+Đọc chính tả ngoại tuyến đã sẵn sàng
+Tải xuống thất bại — kiểm tra kết nối
+Viết hoa chữ đầu mỗi câu đọc chính tả
+Lệnh đọc chính tả
+Dấu câu: period (chấm), comma (phẩy), exclamation point (chấm than), question mark (chấm hỏi), dollar sign (đô la), open / close parenthesis (mở / đóng ngoặc), quote / end quote (mở / đóng nháy), colon (hai chấm), semicolon (chấm phẩy), hashtag.\n\nĐịnh dạng: cap, caps on / off, all caps, all caps on / off, no caps on / off, no space, no space on / off, new line (dòng mới), new paragraph (đoạn mới).\n\nChỉnh sửa: delete word (xóa từ), select all (chọn tất cả), clear all (xóa hết).\n\nDừng: chạm vào micrô, nói “stop dictation”, hoặc im lặng 30 giây.
+Ngôn ngữ & Bố cục
+Bàn phím
+Thêm nhiều hơn một để có phím quả địa cầu
+Gõ đa ngôn ngữ
+Gõ bằng bất kỳ ngôn ngữ nào trong các bàn phím của bạn mà không cần chuyển
+Hàng số riêng
+Hiện hàng thứ 5 với các số 1-0 phía trên QWERTY
+Phím chấm (.) cạnh phím cách
+Đặt phím dấu chấm cạnh phím cách
+Phím bên dưới bàn phím
+Quả địa cầu, emoji và micrô dưới các phím như iOS. Tắt: chúng chuyển vào hàng dưới cùng và khoảng trống bên dưới biến mất
+Dùng khoảng trống bên dưới
+Các phím kéo xuống tận mép dưới thay vì để trống vùng thanh cử chỉ
+Cần điều hướng bằng cử chỉ: với ba nút điều hướng, khoảng trống đó thuộc về chúng
+Nhấn giữ để nhập số
+Giữ q–p để nhập 1–0, có gợi ý nhỏ trên phím
+Phím emoji trong bàn phím
+Cạnh phím 123 ở hàng dưới cùng thay vì bên dưới các phím
+Phím micrô
+Hiện phím đọc chính tả bên dưới các phím
+Trình quản lý bộ nhớ tạm
+Lịch sử bộ nhớ tạm
+Lưu các mục sao chép gần đây, có ghim và xóa
+Nút bộ nhớ tạm
+Mở lịch sử từ thanh gợi ý
+Gợi ý mục vừa sao chép trên thanh
+Xóa lịch sử bộ nhớ tạm
+Đã xóa lịch sử bộ nhớ tạm
+Dịch
+Dịch trong bàn phím
+Giữ 🌐 hoặc 😀 và chọn Dịch. Chạy trên điện thoại: mỗi ngôn ngữ tải một lần (khoảng 30 MB), sau đó hoạt động ngoại tuyến
+Dịch sang
+Emoji iOS 26.4 (Nothing Phone)
+Emoji iOS 26.4 ({0})
+🚀 Tự áp dụng emoji iOS trên {0}
+Mở AppleColorEmoji trong trình cài 1 chạm zFont 3
+Cài zFont 3 & tự áp dụng phông chữ trong 1 chạm
+Cách áp dụng emoji iOS 1 chạm trên {0}
+Hướng dẫn không cần root cho {0}
+Hướng dẫn emoji iOS cho {0}
+Đã hiểu
+Cài zFont 3
+Xuất phông emoji iOS 26.4
+Lưu AppleColorEmoji.ttf thẳng vào Tải xuống
+Đã xuất phông chữ thành công
+AppleColorEmoji.ttf đã được lưu vào:\n\n{0}\n\n{1}
+Không xuất được phông chữ
+Cách áp dụng emoji iOS trên Nothing Phone
+Hướng dẫn 3 bước không cần root cho Nothing OS & mọi ứng dụng
+Hướng dẫn emoji iOS cho Nothing Phone (không root)
+Để có emoji iOS thật trong Notes, Instagram và mọi ứng dụng trên toàn hệ thống:\n\n1. Chạm 'Export iOS 26.4 Emoji Font' ở trên.\n\n2. Cài zFont 3 và Shizuku từ Google Play.\n\n3. Trong zFont 3, chạm 'Load Custom Font', chọn 'iOS_26.4_AppleColorEmoji.ttf' trong thư mục Tải xuống, rồi chạm 'Apply (Shizuku)'.\n\nMọi ứng dụng trên Nothing OS (Notes, Instagram, WhatsApp) giờ sẽ hiển thị emoji Apple iOS!
+Cập nhật phần mềm
+Đang tải bản cập nhật: {0}%…
+Đang kiểm tra…
+Kiểm tra
+Đang kiểm tra bản phát hành…
+Đang tải bản cập nhật…
+Cần cài lại
+Gỡ bản cũ trước
+Bản cập nhật này được ký bằng khóa khác với bản đã cài, và Android không bao giờ cài đè lên. Chạm Tiếp tục và ứng dụng sẽ lo phần còn lại:\n\n1. Mọi cài đặt, chủ đề, hình phím, phím tắt và từ đã học được sao lưu vào Tải xuống.\n2. Bản cập nhật được lưu vào Tải xuống.\n3. Android yêu cầu gỡ bản cũ.\n\nSau đó mở APK đã lưu, và trong ứng dụng mới chạm Cài đặt › Khôi phục bản sao lưu.
+Tiếp tục
+Đã lưu bản sao lưu + bản cập nhật vào Tải xuống
+Đã lưu bản sao lưu. Sau khi gỡ, tải APK từ GitHub Releases
+Tải xuống thất bại
+Tải bản cập nhật thất bại
+Tải trong ứng dụng bị gián đoạn: {0}\n\nBạn có muốn mở trình duyệt để tải APK trực tiếp không?
+Mở trình duyệt
+Có bản cập nhật: {0}
+Có bản cập nhật phần mềm
+Đã có phiên bản {0}.\n\n{1}
+Cập nhật ngay
+Để sau
+Trình duyệt
+iOS Keyboard đã là mới nhất ({0})
+Đã cài phiên bản mới nhất
+Bạn đang dùng phiên bản mới nhất ({0}). Bạn có muốn cài lại hoặc cập nhật từ bản dựng mới nhất không?
+Cài lại
+iOS Keyboard đã là mới nhất (v{0})
+Kiểm tra thất bại
+Không kiểm tra được cập nhật: {0}
+Tự động cập nhật
+Kiểm tra bản phát hành mới trên GitHub hai lần mỗi ngày và cài đặt
+Chỉ tải qua Wi-Fi
+Tiết kiệm dữ liệu di động (bản cập nhật khoảng 40 MB)
+Giới thiệu & Quyền riêng tư
+Quyền riêng tư
+Không ghi phím, không thu thập dữ liệu
+Cam kết quyền riêng tư
+Nội dung gõ, từ đã học và lịch sử bộ nhớ tạm đều ở trên điện thoại của bạn. Không phân tích, không theo dõi. Các tính năng mạng tùy chọn duy nhất là Công cụ viết (Gemini, với khóa của bạn), tải ngôn ngữ Dịch một lần và kiểm tra cập nhật — đều có thể tắt.
+Ghi công
+Bao gồm các bản sửa từ bản fork của Coopsec161
+Do qxmcu xây dựng.\n\nBản sửa khoảng trống đáy, bàn phím tiếng Đức, tự động viết hoa và hộp thoại cài đặt đến từ bản fork của Coopsec161 (github.com/Coopsec161/ios-keyboard-android). Cảm ơn bạn!\n\nTự sửa dùng SymSpell của Wolf Garbe (MIT) với tần suất từ từ Google Books Ngram (CC BY 3.0) và SCOWL.
+OK
+Mở bản fork
+Pháp lý
+Không liên kết với Apple Inc.
+Tuyên bố miễn trừ
+iOS Keyboard for Android là một dự án mã nguồn mở độc lập, không chính thức. Dự án không do Apple Inc. tạo ra, xác nhận hay tài trợ.\n\nApple, iOS, iPhone, Siri, Apple Intelligence và Liquid Glass là nhãn hiệu của Apple Inc. và chỉ được dùng để mô tả phong cách mà bàn phím này theo.\n\nMã nguồn, biểu tượng và biểu tượng tròn của Công cụ viết là tác phẩm gốc, không phải tài sản của Apple. Công cụ viết dùng khóa Google Gemini của bạn và không phải là Apple Intelligence.\n\nCung cấp nguyên trạng, không bảo hành (GNU GPL 3.0).
+Toàn văn
+Phiên bản
+Giấy phép mã nguồn mở
+Quản lý dữ liệu & Gỡ cài đặt
+Sao lưu mọi thứ
+Cài đặt, chủ đề, hình phím, phím tắt và từ đã học → Tải xuống
+Đã lưu vào {0}
+Không lưu được bản sao lưu
+Khôi phục bản sao lưu…
+Chọn {0} (ví dụ sau khi cài lại)
+Sao lưu dữ liệu đã học
+Lưu từ vựng và thói quen đã học vào Documents/iOSKeyboard
+Đã sao lưu {0} mục đã học vào Documents/iOSKeyboard
+Gỡ cài đặt iOS Keyboard
+Gỡ ứng dụng an toàn với sao lưu dữ liệu tự động
+Gỡ cài đặt iOS Keyboard?
+Từ vựng đã học, thói quen tự sửa và từ điển tùy chỉnh sẽ được sao lưu an toàn vào Documents/iOSKeyboard để bạn KHÔNG bị mất khi cài lại.\n\nTiếp tục gỡ cài đặt?
+Sao lưu & Gỡ cài đặt
+Đã giữ dữ liệu tự sửa. Đang mở trình gỡ cài đặt...
+Thiết lập
+Xong
+Bật iOS Keyboard
+Mở Cài đặt
+Chọn làm bàn phím của bạn
+Chọn
+Thử bàn phím tại đây…
+Kiểu bàn phím
+Liquid Glass
+Kính trong suốt, mờ như iOS 26
+Tắt: nền bàn phím đặc
+Độ trong suốt của kính
+Màu kính
+Độ đậm màu
+Làm mờ phía sau bàn phím
+Làm mờ ứng dụng phía sau lớp kính (Android 12+). Tắt để tiết kiệm chút pin.
+Cần Android 12 trở lên; kính sẽ giữ dạng mờ đục
+Giao diện tùy chỉnh
+Đang bật chủ đề, màu và kiểu riêng cho từng phím
+Tắt: bàn phím trông y như iOS
+Màu phím
+Độ đậm màu phím
+Màu nền
+Độ đậm màu nền
+Phím Liquid Glass
+Ánh bóng và viền sáng trên mọi phím
+Tùy chỉnh từng phím
+Màu, màu chữ hoặc ảnh PNG của bạn trên bất kỳ phím nào
+Đang bật làm mờ phía sau bàn phím.
+Mở bàn phím để kiểm tra làm mờ. Cho đến khi bắt đầu, kính giữ dạng mờ đục.
+Android đang tắt làm mờ, nên kính hiển thị mờ đục. Thường là do Tiết kiệm pin, Giảm độ trong suốt / Giảm làm mờ trong Hỗ trợ tiếp cận, hoặc "Allow window-level blurs" trong Tùy chọn nhà phát triển. Một số điện thoại hoàn toàn không cho phép.
+Làm mờ cần Android 12 trở lên. Kính giữ dạng mờ đục.
+Làm mờ đang tắt.
+Chi tiết: {0}
+Tùy chỉnh phím
+Chạm vào một phím để chỉnh.
+Phím “{0}”
+Màu
+Màu chữ
+Chọn ảnh…
+Thay ảnh…
+PNG có nền trong suốt cho kết quả tốt nhất
+Gỡ ảnh
+Ánh bóng phủ lên màu hoặc ảnh
+Ẩn nhãn
+Tất cả phím
+Áp dụng kiểu này cho mọi chữ cái
+Đặt lại phím này
+Đặt lại mọi phím
+Thường dùng
+Mặt cười & Cảm xúc
+Người & Cơ thể
+Động vật & Thiên nhiên
+Đồ ăn & Đồ uống
+Du lịch & Địa điểm
+Hoạt động
+Đồ vật
+Biểu tượng
+Cờ
+Mô tả thay đổi của bạn
+Hãy sao chép khóa API trước (bắt đầu bằng “AIza”).
+Hãy gõ hoặc chọn văn bản trước, hoặc mô tả nội dung cần viết ở trên.
+Chế độ cơ bản trên máy · thêm khóa Gemini để có kết quả đầy đủ
+Đang xử lý…
+Không thể hoàn tất
+Thiết lập Công cụ viết
+Soát lỗi, viết lại và tóm tắt với Google Gemini. Lấy khóa API miễn phí, sao chép, rồi chạm Dán khóa.
+Dùng công cụ cơ bản trên máy
+Thử lại
+Sao chép
+Thay thế
+Thiết lập
+Dùng trên máy
+Lấy khóa miễn phí
+Dán khóa
+Tải mô hình giọng nói ngoại tuyến…
+Đã sao chép nhãn dán emoji
+Cài đặt bàn phím…
+Góp ý về bàn phím…
+Bàn phím tay trái
+Bàn phím đầy đủ
+Bàn phím tay phải
+Đang tải…
+Không hỗ trợ
+Không tải được {0}. Kết nối Internet một lần rồi thử lại.
+Không dịch được nội dung này.
+Emoji
+Bộ nhớ tạm
+Đầy đủ
+Tách đôi
+Đổi ngôn ngữ
+Chèn bản dịch
+Đang tải {0} để dùng ngoại tuyến…
+Dịch sang {0}
+Dịch từ {0}
+Gõ bằng {0}
+Đóng Dịch
+Xóa lịch sử
+Đóng
+Chưa sao chép gì
+Lịch sử bộ nhớ tạm đang tắt
+Sao chép văn bản trong bất kỳ ứng dụng nào và nó sẽ ở đây, sẵn sàng để dán.
+Bật trong Cài đặt bàn phím › Bộ nhớ tạm.
+Giữ để ghim
+Liên kết & mã
+Vừa xong
+Bỏ ghim
+Ghim
+Xóa các mục chưa ghim
+Tìm emoji
+ABC
+Bàn phím tiếp theo
+Đọc chính tả
+🍎 Larp? (Nhãn dán iOS)
+🚀 Tự áp dụng emoji iOS ({0})
+🍎 Chèn dạng nhãn dán iOS
+Công cụ viết
+Soát lỗi
+Viết lại
+Thân thiện
+Chuyên nghiệp
+Ngắn gọn
+Tóm tắt
+Ý chính
+Danh sách
+Bảng
+Thay đổi của bạn
+Không có văn bản trả về — hãy thử lại.
+Bạn đang ngoại tuyến. Hãy kết nối Internet, hoặc dùng công cụ trên máy.
+Khóa API Gemini của bạn bị từ chối. Kiểm tra trong Cài đặt bàn phím › Khóa API Gemini.
+Gemini đang giới hạn khóa của bạn. Hãy thử lại sau một phút.
+Đã xảy ra lỗi.
+Mặt cười & Con người
+dấu cách
+xuống dòng
+tìm
+đi
+gửi
+tiếp
+xong
+chèn
+tham gia
+Hệ thống
+Sáng
+Tối
+Liên kết
+Email
+Mã
+Điện thoại
+Số
+Văn bản
+{0} phút trước
+{0} giờ trước
+{0} ngày trước
+Hôm qua
+Khoảng trống dưới phím
+Bình thường
+Không
+Hạ thấp để đưa phím cách gần mép dưới hơn. Để bỏ hẳn thanh dưới các phím, tắt Phím bên dưới bàn phím trong Ngôn ngữ & Bố cục.
+Hạ thấp để đưa phím cách gần mép dưới hơn. Ba nút điều hướng giữ khoảng riêng; với điều hướng cử chỉ, các phím có thể xuống tận đáy.
+Bàn phím nổi
+Bàn phím nhỏ hơn bạn có thể kéo đến bất cứ đâu bằng tay cầm, như trên iPad. Cũng có trong menu bàn phím (giữ 🌐 hoặc 😀). Kính hiển thị mờ đục thay vì làm mờ khi bàn phím nổi.
+Chiều rộng khi nổi
+Hiện vệt vuốt
+Vẽ một đường theo ngón tay khi gõ lướt
+Độ trễ nhấn giữ
+{0} ms
+Dịch vụ AI
+Thứ mà Công cụ viết sử dụng. Tùy chọn của riêng bạn hoạt động với mọi máy chủ tương thích OpenAI, kể cả mô hình chạy trên máy tính của bạn (LM Studio, Ollama).
+Của riêng bạn
+Google Gemini
+Của riêng bạn (tương thích OpenAI)
+Địa chỉ máy chủ
+Địa chỉ đến /v1. OpenAI: https://api.openai.com/v1 · OpenRouter: https://openrouter.ai/api/v1 · Ollama trên máy tính: http://<IP máy tính>:11434/v1
+Mô hình
+Tên mô hình trên máy chủ đó, ví dụ gpt-4o-mini, llama3.2 hoặc qwen2.5:7b
+gpt-4o-mini
+Khóa API
+Tùy chọn
+Chỉ khi dịch vụ cần. Máy chủ cục bộ thường không cần.
+sk-…
+Ký tự khi nhấn giữ
+Ký tự thêm khi bạn giữ phím này, ví dụ €£¥ hoặc ký hiệu bạn hay dùng
+Gắn bàn phím
+Di chuyển bàn phím
+ví dụ https://api.openai.com/v1 hoặc http://192.168.1.20:11434/v1
+Không kết nối được {0}. Kiểm tra địa chỉ và máy chủ đang chạy.
+Không kết nối được {0}. Kiểm tra địa chỉ và kết nối của bạn.
+Đặt địa chỉ máy chủ và mô hình trong Cài đặt bàn phím › Dịch vụ AI.
+Dịch vụ AI gửi về câu trả lời trống.
+Dịch vụ AI trả lời {0}: {1}
+Địa chỉ máy tính của bạn, ví dụ {0}
+Nhập địa chỉ IP máy tính của bạn (ví dụ 192.168.1.20). Điện thoại và máy tính cần dùng chung Wi-Fi, và máy chủ phải chấp nhận kết nối từ mạng.
+Dán khóa từ tài khoản {0} của bạn. Lấy khóa sẽ mở trang để bạn tạo khóa.
+OpenAI
+Groq
+OpenRouter
+Mistral
+Ollama (trên máy tính của bạn)
+LM Studio (trên máy tính của bạn)
+Khác (tương thích OpenAI)
+Ollama
+LM Studio
+Khác
+Hãy sao chép khóa API trước (Gemini, OpenAI, Groq hoặc OpenRouter).
+Chế độ cơ bản trên máy · thiết lập dịch vụ AI để có kết quả đầy đủ
+Soát lỗi, viết lại và tóm tắt bằng AI. Lấy khóa Gemini miễn phí, sao chép, rồi chạm Dán khóa. Khóa từ OpenAI, Groq và OpenRouter cũng dùng được.
+Thêm dịch vụ (Ollama, LM Studio, Mistral…)
+Ký hiệu của bạn
+Thêm một hàng ký hiệu của riêng bạn trên trang #+=
+Tối đa 10 ký tự hoặc emoji, hiển thị thành một hàng riêng trên trang #+=. Để trống để bỏ hàng này.
+Gán lại phím
+Cho bất kỳ phím chữ nào gõ ra thứ khác: mở Tùy chỉnh phím và chọn một phím
+Phím gõ ra
+Thứ phím này gõ ra thay thế (một chữ cái, ký hiệu hoặc emoji). Chữ gốc chuyển sang nhấn giữ. Để trống để giữ nguyên.
+Đặt lại từ điển bàn phím
+Xóa mọi từ và cụm từ bàn phím đã học, và các sửa lỗi bạn đã hoàn tác ({0} từ)
+Đặt lại từ điển bàn phím?
+Tự sửa và gợi ý trở về như khi bạn mới cài ứng dụng. Mẹo: Sao lưu dữ liệu đã học trước nếu bạn có thể muốn lấy lại.
+Đặt lại từ điển
+Đã xóa các từ đã học
+Đang tải mô hình…
+Nhập tên mô hình…
+Mô hình Gemini
+Chọn từ các mô hình mà khóa của bạn dùng được ngay bây giờ
+Khóa bị từ chối (HTTP {0}). Hãy kiểm tra và thử lại.
+Dịch vụ không liệt kê mô hình nào.
+Hãy đặt địa chỉ máy chủ trước.
+Toàn chiều rộng
+Chiều rộng tự động
+Để bàn phím chọn chiều rộng thoải mái trên màn hình rộng (máy gập, máy tính bảng, màn hình ngang)
+Hoàn tất trong zFont 3
+Nếu zFont 3 không tự hiện phông emoji iOS: mở thẻ Local (hoặc biểu tượng thư mục), vào Tải xuống và chọn {0}, rồi chạm Apply và làm theo các bước cho điện thoại của bạn.\n\nzFont 3 có thể đổi emoji trên Samsung, Xiaomi, OPPO, realme, OnePlus và vivo. Pixel và các điện thoại Android gốc khác không cho phép nếu không root; khi đó emoji trong bàn phím này vẫn mang phong cách iOS.
+iOS
+Nhẹ
+Máy đánh chữ
+Cơ học
+Bong bóng
+Tích iOS
+Giòn
+Mạnh
+Chạm đôi
+iOS (Xem trước chữ)
+Nảy
+Phát sáng
+Âm thanh
+Kiểu rung
+Hiệu ứng khi gõ
+Phản ứng của phím khi bạn chạm
+Phím phẩy (,) cạnh phím cách
+Đặt phím dấu phẩy bên trái phím cách
+Điểm nhấn màu xanh
+Màu xanh iOS cổ điển cho phím hành động, Dịch, Công cụ viết và vệt vuốt, thay vì màu than chì
+Kích thước phím gốc
+Phím như bản 1.5.6: hẹp và cao hơn một chút, khoảng cách giữa các phím rộng hơn
+Android cổ điển (Không có)
+Đang cài bản cập nhật…
+{0} MB · Bản cập nhật mới
+Bản cập nhật mới
+Đang cài…
+Cần một quyền
+Không cập nhật được
+Cho phép iOS Keyboard cài bản cập nhật, rồi quay lại. Cập nhật sẽ tự tiếp tục.
+Cập nhật
+Cho phép
+Android cổ điển
+Đã có ở hàng dưới cùng (Phím bên dưới bàn phím đang tắt)
+Bình thường (iOS)
+Nhanh
+Chậm
+Tốc độ hiệu ứng
+Tốc độ chuyển động của phím, cửa sổ bật lên và menu
+Phông chữ phím
+Kiểu chữ trên các phím
+Mặc định
+Ký hiệu kiểu Gboard
+Trang số và ký hiệu sắp xếp như Gboard thay vì iOS
+Vuốt để hoàn tác và làm lại
+Vuốt sang trái trên thanh gợi ý để hoàn tác, sang phải để làm lại
+Kéo văn bản đã chọn
+Khi đã chọn văn bản, giữ phím cách và trượt để di chuyển (không sao chép hay cắt). Đặt ngón thứ hai để chọn
+Tùy chỉnh
+Độ dài nhịp rung
+Dịch từ
+Tự động (ngôn ngữ bạn đang gõ)
+Giống ngôn ngữ ứng dụng
+Nút Dịch
+Thay phím micrô bằng phím Dịch
+Tải xuống thất bại. Kiểm tra kết nối và thử lại.
+Tải emoji iOS?
+Phông emoji iOS ({0} MB) được tải một lần, sau đó zFont 3 có thể áp dụng.
+Đã là emoji iOS
+Điện thoại của bạn đã hiển thị emoji iOS, nên không có gì thay đổi.
+Tải zFont 3
+zFont 3 (miễn phí trên Google Play) áp dụng emoji iOS cho mọi ứng dụng, không cần root, trên Samsung, Xiaomi, OPPO, realme, OnePlus và vivo. Cài đặt, rồi chạm Tự áp dụng lần nữa.
+Cách hoạt động
+Hướng dẫn emoji iOS
+Không mở được zFont 3
+Hãy tự mở zFont 3, vào thẻ Local và chọn {0} trong Tải xuống.
+Emoji iOS trong bàn phím
+Đang tải… ({0} MB)
+Chưa tải. Chạm để tải ({0} MB)
+Emoji phong cách Apple trong bàn phím emoji và gợi ý
+Một số tệp chưa tải xong. Chúng sẽ thử lại từ Cài đặt.
+Tải {0} MB
+Emoji phong cách Apple bên trong bàn phím
+Tiếng Anh có sẵn
+Danh sách từ cho các bàn phím của bạn
+Dịch trên máy; mỗi ngôn ngữ tải khi bạn dùng lần đầu
+Thiết lập iOS Keyboard
+Ứng dụng nhỏ gọn. Chọn những gì cần tải; bạn có thể đổi bất cứ lúc nào trong Cài đặt.
+Emoji iOS
+Tự sửa cho ngôn ngữ của bạn
+Bỏ qua
+Đang tải {0}…
+{0} MB · Tự sửa và gợi ý cho ngôn ngữ này
+Không tải được {0}
+Kiểm tra kết nối và thử lại.
+Dùng {0}
+Ngôn ngữ đã tải
+Xem và xóa các gói tự sửa và gợi ý đã tải
+Xóa {0}?
+Bàn phím trở lại emoji của điện thoại. Bạn có thể tải lại emoji iOS bất cứ lúc nào.
+{0} vẫn ở trong bàn phím của bạn. Tự sửa và gợi ý sẽ tải lại vào lần tới bạn chuyển sang.
+Giải phóng {0}. Sẽ tải lại nếu bạn thêm lại ngôn ngữ này.
+Chưa tải gì. Tiếng Anh có sẵn; các ngôn ngữ khác tải khi bạn chuyển sang.
+{0} trên điện thoại này. Tiếng Anh có sẵn và luôn được giữ.
+Hãy thiết lập khóa AI trước (Cài đặt bàn phím › Công cụ viết), hoặc dùng công cụ trên máy.
+Khóa AI của bạn bị từ chối. Kiểm tra trong Cài đặt bàn phím › Công cụ viết.
+Dịch vụ AI đang bận với khóa của bạn. Hãy thử lại sau một phút.
+Khóa AI của bạn đã hết hạn mức. Hãy kiểm tra gói với nhà cung cấp.
+Mô hình AI đó không còn khả dụng. Chọn mô hình khác trong Cài đặt bàn phím.
+Dịch vụ AI đang gặp sự cố. Hãy thử lại sau giây lát.
+Dịch vụ AI trả lời quá lâu. Hãy thử lại.
+Không tạo được kết nối an toàn đến dịch vụ AI. Kiểm tra địa chỉ và mạng của bạn.
+Dịch vụ AI từ chối trả lời văn bản này. Thử diễn đạt lại, hoặc dùng công cụ trên máy.
+Không có văn bản trả về. Hãy thử lại.
+Không kết nối được dịch vụ AI. Kiểm tra địa chỉ và kết nối của bạn.
+Dịch vụ AI không trả lời được lúc này. Thử lại, hoặc dùng công cụ trên máy.
+Phông emoji
+Bộ chuyển đổi từ
+Tự sửa và gợi ý
+Không phải liên kết thiết lập
+Sao chép toàn bộ liên kết thiết lập iOS Keyboard (bắt đầu bằng ioskeyboard://setup) và thử lại.
+Dùng thiết lập này?
+Cài đặt: {0} · Hình phím: {1} · Bố cục tùy chỉnh: {2}\n\nGiao diện và bố cục bàn phím của bạn sẽ được thay thế. Từ đã học, khóa AI và bộ nhớ tạm vẫn giữ nguyên.
+Dùng thiết lập
+Đã nhập thiết lập
+Bàn phím đang dùng thiết lập này. Mở bàn phím để xem.
+Hoàn tác
+Emoji iOS 26.4
+Chia sẻ thiết lập
+Trình chỉnh bố cục
+Kéo phím để sắp xếp lại, hoặc chọn Colemak, Dvorak và hơn nữa
+Tiêu chuẩn
+Chia sẻ thiết lập của tôi
+Chủ đề, bố cục, hình phím và âm thanh của bạn trong một liên kết
+Nhập thiết lập
+Dùng liên kết thiết lập ai đó gửi cho bạn
+Dán liên kết thiết lập:
+Nhập
+Thiết lập iOS Keyboard
+Đã sao chép liên kết
+Thiết lập iOS Keyboard của tôi. Mở liên kết này trên điện thoại có iOS Keyboard để dùng:
+Một liên kết với giao diện và bố cục bàn phím của bạn. Ai có iOS Keyboard đều có thể mở và dùng cùng thiết lập.
+Cài đặt: {0} (bố cục, hàng phím, âm thanh, rung, phông chữ, kích thước)
+Bố cục tùy chỉnh: {0}
+Hình phím: {0}
+Không bao giờ gồm: khóa API, từ đã học, bộ nhớ tạm, thay thế văn bản
+Giữ một phím và kéo lên phím khác để đổi chỗ. Thay đổi được áp dụng ngay.
+Bố cục có sẵn
+Đặt lại
+Sao chép liên kết
+Chia sẻ…
+Chủ đề và màu tùy chỉnh
+Chủ đề (giao diện iOS)
+Tiết kiệm dữ liệu di động (bản cập nhật khoảng 20 MB)
+Không dùng được phông chữ này
+Tệp đó không phải phông chữ Android dùng được. Hãy chọn tệp .ttf hoặc .otf.
+Phông chữ đó lớn hơn 10 MB. Hãy chọn tệp nhỏ hơn.
+Phông chữ đó không có các chữ cái mà phím cần (có thể là phông ký hiệu hoặc biểu tượng).
+Không mở được tệp đó. Hãy lưu vào điện thoại trước, rồi nhập lại.
+Các phím trở lại phông chữ Mặc định.
+Phông chữ phím: {0}
+Phông chữ phím bạn nhập quá lớn cho một liên kết; nó sẽ hiện là Mặc định
+Kiểu chữ trên các phím. Bạn cũng có thể nhập phông .ttf hoặc .otf của riêng mình.
+Nhập phông chữ…
+Vừa
+Đậm
+Hẹp
+Có chân
+Đơn cách
+Thân mật
+Phím Công cụ (⋮)
+Một phím ⋮ thay cho quả địa cầu, emoji và micrô ở hàng dưới cùng. Chạm để mở thanh nhỏ với mọi công cụ
+Tắt Phím bên dưới bàn phím để dùng: khi đó một phím ⋮ chứa quả địa cầu, emoji, micrô và hơn nữa
+Bàn phím tiếp theo
+Dán
+Trong phím Công cụ ⋮ (Phím bên dưới bàn phím đang tắt)
+Bàn phím
+Gõ phím
+Ngôn ngữ
+Công cụ
+Giới thiệu
+Trang web iOS Keyboard
+Có bản cập nhật
+Bạn đang dùng bản mới nhất
+Không tìm thấy trình duyệt
+Gợi ý phím
+Một ký tự hiển thị nhỏ trên phím; giữ phím để gõ. Để trống nếu không cần
+Không dùng được ảnh này
+Hãy chọn ảnh JPG, PNG hoặc WebP.
+Đã lưu chủ đề
+Không lưu được chủ đề
+Không phải tệp chủ đề
+Hãy chọn chủ đề đã lưu bằng Lưu chủ đề vào tệp.
+Đã tải chủ đề
+Màu & Nền
+Trình chỉnh màu
+Chọn bất kỳ màu nào, kèm độ trong suốt, cho từng phần của bàn phím, riêng cho sáng và tối
+Ảnh nền
+Ảnh của bạn phía sau các phím
+Bật
+Chọn ảnh khác
+Gỡ ảnh
+Ảnh khi xoay ngang
+Dùng khi điện thoại xoay ngang. Không: dùng ảnh nền
+Làm tối ảnh
+Lưu chủ đề vào tệp
+Màu, kính và kiểu phím dưới dạng tệp .json
+Tải chủ đề từ tệp
+Chia sẻ chủ đề
+Chiều cao khi xoay ngang
+Giống khi xoay dọc
+Lề hai bên
+Lề hai bên khi xoay ngang
+Bật Giao diện tùy chỉnh. Màu sáng hiển thị với bàn phím sáng, màu tối với bàn phím tối.
+Màu chủ đề
+Đặt lại tất cả
+Sắc độ
+Độ bão hòa
+Độ sáng
+Độ mờ đục
+Dùng màu
+Ẩn danh
+Chế độ ẩn danh
+Không học gì bạn gõ: không từ mới, không lịch sử từ, không emoji gần đây. Cũng có trên thanh công cụ ⋮
+Ô riêng tư tự bật ẩn danh
+Tự bật Ẩn danh trong các ứng dụng yêu cầu, như thẻ trình duyệt riêng tư
+Thanh công cụ
+Công cụ trên thanh
+Chọn và sắp xếp công cụ trên thanh ⋮: cắt, sao chép, dán, chọn, mũi tên, nhảy từ và trang, hoàn tác, tự sửa và hơn nữa
+⋮ trên thanh gợi ý
+Nút ⋮ cạnh bộ nhớ tạm mở thanh công cụ, dù có hay không có phím Công cụ
+Chạm để thêm hoặc bỏ. ↑ ↓ đổi thứ tự. Công cụ chỉnh sửa giữ thanh mở.
+Không bao giờ
+Sau 5 phút
+Sau 15 phút
+Sau 1 giờ
+Sau 1 ngày
+Sau 1 tuần
+Xóa mục bộ nhớ tạm cũ
+Mục đã ghim luôn được giữ
+{0} phút
+Gợi ý trước
+Dấu trước
+Của bạn trước
+Phím & Cửa sổ bật lên
+Chữ trên phím cách
+Từ của riêng bạn trên phím cách (để trống như iOS)
+Tối đa 24 ký tự. Để trống để phím cách không có chữ.
+Phím liên kết & email
+Ô địa chỉ có / và . cạnh phím cách, ô email có @ và . (như iOS). Giữ . để có .com, .org, .net…
+Gợi ý ký hiệu
+Ký hiệu nhỏ trên phím chữ; giữ phím để nhập ký hiệu (kiểu Gboard)
+Thứ tự cửa sổ bật lên
+Thứ hiện đầu tiên khi bạn giữ phím. Đặt gợi ý riêng của phím trong Tùy chỉnh phím
+Bố cục tùy chỉnh
+Trang chữ cái, 123 và #+= của riêng bạn từ văn bản hoặc tệp JSON
+Không mở được tệp đó.
+Đã nhập bố cục
+Không dùng được bố cục này
+Đã lưu bố cục
+Chữ cái ({0})
+Trang 123
+Mỗi dòng một hàng, các phím cách nhau bằng dấu cách. Thêm cửa sổ giữ của phím sau dấu gạch: e|é,è,ê. Shift, xóa và hàng dưới cùng được thêm sẵn. JSON cũng dùng được.
+Chỉnh sửa
+Nhập từ tệp
+Lưu vào tệp
+Dùng bố cục tiêu chuẩn
+Trông ổn.
+Đã thêm danh sách từ
+{0} từ cho {1}.
+Không tìm thấy từ
+Dùng tệp văn bản mỗi dòng một từ (có số sau mỗi từ cũng được), hoặc tệp từ điển Android .txt.
+Danh sách từ
+Nhập danh sách từ
+Thêm từ của riêng bạn vào bàn phím: một tệp văn bản, mỗi dòng một từ. Tiếng Hindi và tiếng Thái cũng dùng nó để tự sửa
+{0} từ
+Nền
+Phím
+Phím đang nhấn
+Phím chức năng
+Chữ trên phím
+Chữ gợi ý
+Phím hành động
+Chữ phím hành động
+Chữ gợi ý từ
+Cửa sổ bật lên
+Vệt vuốt
+Biểu tượng dưới phím
+Màu nhấn
+Làm lại
+Cắt
+Chọn tất cả
+Chọn từ
+Con trỏ trái
+Con trỏ phải
+Con trỏ lên
+Con trỏ xuống
+Từ bên trái
+Từ bên phải
+Trang trên
+Trang dưới
+Đầu văn bản
+Cuối văn bản
+Material You
+Bố cục đang trống.
+Dùng tối đa 5 hàng.
+Một hàng không có phím nào.
+Dùng tối đa 14 phím mỗi hàng.
+Phím cần nhãn ngắn (tối đa 8 ký tự).
+JSON đó không phải danh sách các hàng.
+Mỗi hàng phải là một danh sách phím.
+Số & Ký hiệu trên phím chữ
+Một chạm: giữ q–p để nhập 1–0 và các chữ khác để nhập ký hiệu như @ # & ( ) ! ?, cửa sổ hiện sau 200 ms
+Số và ký hiệu giờ đã có trên phím chữ
+Độ trễ cửa sổ bật lên
+Vuốt xuống để đóng
+Kéo xuống từ thanh gợi ý để ẩn bàn phím. Khi tắt gõ lướt, kéo từ phím chữ cũng được
+Hiện Dán trong hai phút sau khi sao chép, kể cả bên cạnh tự động điền.
+Ánh sáng phía trên
+Một dải sáng mờ phía sau thanh gợi ý
+Bên trái gợi ý
+Bên phải gợi ý
+Công cụ viết chỉ hiện khi Công cụ viết đang bật
+Thanh công cụ ⋮
+Giữ tối đa
+Mục chưa ghim được giữ trong lịch sử. Ảnh: tối đa 30
+Tiếng Việt
+Kiểu gõ
+Telex: aa → â, dd → đ, s f r x j để bỏ dấu. VNI: số 1–9.
+VNI
+Telex
+Vị trí dấu
+Kiểu cũ (hòa)
+Kiểu mới (hoà)
+Giữ nguyên từ tiếng Anh
+pass, test và boss giữ nguyên tiếng Anh khi bạn gõ xong từ
+Tiếng Ba Tư
+Chữ số Ba Tư
+۱۲۳ trên trang số, 123 khi nhấn giữ
+Dán mã
+Ứng dụng này không nhận ảnh từ bàn phím. Đã sao chép: giữ ô văn bản và chạm Dán.
+Không có mục nào
+Ảnh
+Chuyển lên đầu
+Tất cả
+Đã ghim
+Liên kết
+Email
+Mã
+Số
+Ảnh
+Sửa nhẹ (PT-BR)
+Giữ tiếng lóng và từ viết tắt. Gợi ý các thay đổi chưa chắc chắn mà không thay từ của bạn.
+Hiện thêm một hàng phím tắt dưới phím cách
+Phím chuyển ngôn ngữ
+Bạn cũng có thể giữ phím emoji để chọn ngôn ngữ
+Hiện phím tắt cho đọc chính tả
+Nội dung gõ, từ đã học và lịch sử bộ nhớ tạm đều ở trên điện thoại của bạn. Không phân tích, không theo dõi. Các tính năng mạng tùy chọn duy nhất là Công cụ viết (Gemini, với khóa của bạn), GIF (GIPHY, với khóa của bạn; nội dung bạn gõ khi tìm GIF được gửi đến GIPHY), tải ngôn ngữ Dịch một lần và kiểm tra cập nhật — đều có thể tắt.
+PG
+PG-13
+PG-13
+Lấy khóa GIPHY miễn phí
+1. Chạm Mở GIPHY Developers và đăng ký (miễn phí).\n2. Chạm Create an API Key, chọn API, đặt tên bất kỳ (ví dụ “Bàn phím của tôi”) và chọn Android.\n3. Sao chép khóa, quay lại và dán vào bên dưới.\n\nKhóa miễn phí cho phép 100 lượt tìm mỗi giờ. Lượt tìm đi thẳng từ điện thoại của bạn đến GIPHY.
+Dán khóa GIPHY của bạn
+Mở GIPHY Developers
+GIF
+Tìm trên GIPHY từ trang emoji, với khóa miễn phí của bạn
+Dịch vụ GIF
+GIPHY
+Thử khóa
+Khóa hoạt động
+Phân loại nội dung
+Ứng dụng này không nhận GIF từ bàn phím. Chạm vào đây để chèn liên kết.
+Thêm khóa GIF miễn phí của bạn trong Cài đặt › GIF.
+Tìm trên GIPHY
+Tìm GIF
+Không tìm thấy GIF
+GIF
+Khóa GIF của bạn không hoạt động. Kiểm tra trong Cài đặt › GIF.
+Bạn đã dùng hết lượt tìm miễn phí của giờ này. Hãy thử lại sau.
+Không có kết nối Internet.
+Không tải được GIF. Hãy thử lại sau.
+Đã mở rộng
+Đã thu gọn
+Sửa từ…
+Xuất…
+Xóa danh sách
+chú thích hoặc tiêu đề
+quá dài
+không phải từ
+Mới với bàn phím: {0}
+Dòng bị bỏ qua: {0}
+{0} phím tắt chuyển sang Thay thế văn bản
+Thêm vào danh sách của bạn
+Thay danh sách của bạn
+Thêm từ…
+Từ
+Thêm
+Tìm kiếm
+Khu vực
+Anh đặt £ ở trang 123, giữ để có $
+Anh (£)
+Mỹ ($)
+Cử chỉ
+Nâng cao
+Bảng nhớ tạm nâng cao
+Nội dung gõ, từ đã học và lịch sử bộ nhớ tạm đều ở trên điện thoại của bạn. Không phân tích, không theo dõi. Các tính năng mạng tùy chọn duy nhất là Công cụ viết (Gemini, với khóa của bạn), GIF (GIPHY/KLIPY, với khóa của bạn; nội dung bạn gõ khi tìm GIF được gửi đến GIPHY/KLIPY), tải ngôn ngữ Dịch một lần và kiểm tra cập nhật — đều có thể tắt.
+Chi tiết Liquid Glass
+Trong suốt
+Giống phím
+Xóa
+KLIPY
+Lấy khóa KLIPY miễn phí
+1. Chạm Mở KLIPY Partner Panel và đăng ký (miễn phí).\n2. Vào API Keys và tạo một nền tảng cho Android.\n3. Sao chép khóa, quay lại và dán vào bên dưới.\n\nKhóa thử nghiệm cho phép 100 yêu cầu mỗi giờ. Nội dung tìm kiếm đi thẳng từ điện thoại của bạn đến KLIPY.
+Dán khóa KLIPY của bạn
+Mở KLIPY Partner Panel
+Tìm trên GIPHY/KLIPY từ trang emoji, với khóa miễn phí của bạn
+Địa chỉ email của tôi
+Được gợi ý trên thanh khi bạn gõ. Được ghi nhớ sau khi bạn gõ một địa chỉ hai lần.
+Thêm địa chỉ email…
+Thêm địa chỉ email
+Đó không phải là địa chỉ email
+Thanh gợi ý
+Thanh dưới phím
+Dán ảnh
+Tên
+Tìm trong bảng nhớ tạm
+Thêm ảnh
+Đổi tên
+Không có kết quả
+iOS Keyboard for Android là một dự án mã nguồn mở độc lập, không chính thức. Dự án không do Apple Inc. tạo ra, xác nhận hay tài trợ.\n\nApple, iOS, iPhone, Siri, Apple Intelligence và Liquid Glass là nhãn hiệu của Apple Inc. và chỉ được dùng để mô tả phong cách mà bàn phím này theo.\n\nMã nguồn, biểu tượng và biểu tượng tròn của Công cụ viết là tác phẩm gốc, không phải tài sản của Apple. Công cụ viết dùng khóa Google Gemini của bạn và không phải là Apple Intelligence.\n\nCung cấp nguyên trạng, không bảo hành (GNU GPL 3.0).
+GPL-3.0
+Hoạt ảnh
+Dán khóa Google Gemini của bạn. Công cụ viết dùng khóa này để xử lý văn bản của bạn.
+Cài đặt
+Di chuyển lên
+Di chuyển xuống
+Emoji & GIF
+Sao lưu & chia sẻ
+Quay lại
+Trên thanh dự đoán: Soát lỗi, Viết lại, Tóm tắt
+Hạ thấp để đưa phím cách gần mép dưới hơn. Để bỏ hẳn thanh dưới các phím, tắt Phím bên dưới bàn phím trong Phím & Cửa sổ bật lên.
+Thêm khóa GIF miễn phí của bạn trong Cài đặt › Emoji & GIF.
+Khóa GIF của bạn không hoạt động. Kiểm tra trong Cài đặt › Emoji & GIF.
+Đặt địa chỉ máy chủ và mô hình trong Cài đặt bàn phím › Công cụ viết › Dịch vụ AI.
+Di chuyển nút
+Kéo dấu phẩy, dấu chấm, emoji, micrô và các nút khác đến nơi bạn muốn
+Dấu phẩy, dấu chấm, emoji, micrô và quả địa cầu đặt ở đâu cũng được: cạnh phím cách, giữa các chữ hoặc ở thanh bên dưới. 123, phím cách và return di chuyển trong hàng của chúng. Bật hoặc tắt nút trong Phím & Cửa sổ bật lên.
+Giữ một nút rồi kéo đến nơi bạn muốn. Thay đổi được dùng ngay.
+Mã từ thông báo (tắt cho đến khi bạn bật) tìm mã đăng nhập ngay trên điện thoại và giữ mã mới nhất trong bộ nhớ ba phút.
+Bàn phím số
+Ô chỉ nhận số sẽ có phím số lớn (như iOS). ABC quay lại chữ cái
+Cho phép truy cập thông báo
+Bật iOS Keyboard ở màn hình tiếp theo. Nếu Android báo cài đặt bị hạn chế, hãy mở Cài đặt › Ứng dụng › iOS Keyboard trên điện thoại, chạm ⋮ và chọn Cho phép cài đặt bị hạn chế, rồi thử lại.\n\nThông báo chỉ được đọc trên điện thoại của bạn để tìm mã. Không có gì được lưu hay gửi đi.
+Mã từ thông báo
+Đang chờ quyền truy cập thông báo. Chạm hàng bên dưới để cho phép
+Khi có mã đăng nhập, thanh sẽ gợi ý dán mã. Android 15 trở lên ẩn một số mã khỏi ứng dụng nên có thể sót vài mã
+Khi có mã đăng nhập trong thông báo, thanh sẽ gợi ý dán mã
+Truy cập thông báo
+Đã cho phép
+Chưa cho phép

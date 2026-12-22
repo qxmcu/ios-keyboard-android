@@ -36,11 +36,24 @@ object FirstRun {
      * shown): only missing files are fetched.
      */
     fun restoreAfterUpdate(context: Context, prefs: KeyboardPreferences = KeyboardPreferences(context)) {
+        migrateBarButtons(prefs)
         if (prefs.setupV160 != UPGRADE) return
         // Language data is not restored here: it downloads when the user switches to the
         // language (the keyboard shows "Downloading…" then).
         if (prefs.iosEmojiFont && !Packs.isAvailable(context, Packs.EMOJI_FONT) && Packs.unmetered(context))
             Packs.download(context, Packs.EMOJI_FONT) { ok -> if (ok) org.iosclone.keyboard.emoji.EmojiTextView.reset() }
+    }
+
+    /**
+     * 1.7.0: the orb and the clipboard button become Settings › Toolbar › Left / Right of
+     * Predictions. Written once, from the old switches (the ⋮ switch stays as it was).
+     */
+    fun migrateBarButtons(prefs: KeyboardPreferences) {
+        if (prefs.barButtonsChosen) return
+        val left = if (prefs.writingToolsEnabled) "writing_tools" else "none"
+        val right = if (prefs.showClipboardButton) "clipboard" else "none"
+        prefs.barLeftButton = left
+        prefs.barRightButton = right
     }
 
     /** The setup card's answer. */

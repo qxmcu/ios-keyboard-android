@@ -38,6 +38,8 @@
 
     <application
         android:allowBackup="true"
+        android:fullBackupContent="@xml/keyboard_backup_rules"
+        android:dataExtractionRules="@xml/keyboard_data_extraction"
         android:usesCleartextTraffic="true"
         android:largeHeap="true"
         android:hasFragileUserData="true"
@@ -75,16 +77,30 @@
                 android:resource="@xml/spellchecker" />
         </service>
 
+        <!-- Codes from Notifications (off by default): Android starts it only after the user allows access -->
+        <service
+            android:name=".codes.CodeNotificationService"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Settings & Configuration Activity -->
         <activity
             android:name=".settings.KeyCustomizationActivity"
             android:exported="false"
             android:label="Customize Keys"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.IOSKeyboard.Settings" />
 
         <activity
             android:name=".settings.SettingsActivity"
+            android:enableOnBackInvokedCallback="true"
             android:label="@string/settings_title"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.IOSKeyboard.Settings"
             android:exported="true">
             <intent-filter>
@@ -105,6 +121,13 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Clipboard page › photo button: the system photo picker (no storage permission) -->
+        <activity
+            android:name=".clipboard.ClipPhotoPickerActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
 
         <!-- Transparent Activity for Dictation Audio Permission Request -->
         <activity

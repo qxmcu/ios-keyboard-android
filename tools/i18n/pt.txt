@@ -189,7 +189,7 @@ Abrir fork
 Jurídico
 Sem vínculo com a Apple Inc.
 Aviso legal
-O iOS Keyboard para Android é um projeto de código aberto independente e não oficial. Não é feito, endossado nem patrocinado pela Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence e Liquid Glass são marcas da Apple Inc. e são usadas apenas para descrever o estilo que este teclado segue.\n\nO código, os ícones e o símbolo redondo das Ferramentas de Escrita são trabalho original, não recursos da Apple. As Ferramentas de Escrita usam sua própria chave do Google Gemini e não são Apple Intelligence.\n\nFornecido no estado em que se encontra, sem garantia (Licença Apache 2.0).
+O iOS Keyboard para Android é um projeto de código aberto independente e não oficial. Não é feito, endossado nem patrocinado pela Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence e Liquid Glass são marcas da Apple Inc. e são usadas apenas para descrever o estilo que este teclado segue.\n\nO código, os ícones e o símbolo redondo das Ferramentas de Escrita são trabalho original, não recursos da Apple. As Ferramentas de Escrita usam sua própria chave do Google Gemini e não são Apple Intelligence.\n\nFornecido no estado em que se encontra, sem garantia (GNU GPL 3.0).
 Texto completo
 Versão
 Licença de código aberto
@@ -747,3 +747,149 @@ Números e símbolos nas letras
 Um toque: segure q–p para 1–0 e as outras letras para símbolos como @ # & ( ) ! ?, pop-ups após 200 ms
 Números e símbolos agora estão nas letras
 Atraso dos pop-ups
+Deslizar para baixo para fechar
+Puxe para baixo a partir da barra de previsões para ocultar o teclado. Sem a digitação por deslize, também a partir de uma tecla de letra
+Mostrar Colar por dois minutos após copiar, inclusive ao lado do preenchimento automático.
+Brilho no topo
+Um leve degradê atrás da barra de previsões
+À esquerda das previsões
+À direita das previsões
+Ferramentas de Escrita só aparece quando estão ativadas
+⋮ Barra de ferramentas
+Manter até
+Itens não fixados guardados no histórico. Fotos: até 30
+Vietnamita
+Método de digitação
+Telex: aa → â, dd → đ, s f r x j para os tons. VNI: números 1–9.
+VNI
+Telex
+Posição do tom
+Clássica (hòa)
+Moderna (hoà)
+Palavras em inglês ficam como digitadas
+pass, test e boss continuam em inglês ao terminar a palavra
+Persa
+Dígitos persas
+۱۲۳ na página de números, 123 ao manter pressionado
+Colar código
+Este app não aceita fotos de teclados. Copiada: toque e segure a caixa de texto e toque em Colar.
+Nada aqui
+Foto
+Mover para o topo
+Tudo
+Fixados
+Links
+E-mails
+Códigos
+Números
+Fotos
+Correção leve (PT-BR)
+Preserva gírias e abreviações. Na dúvida, só sugere, sem trocar suas palavras.
+Mostrar uma faixa de atalhos abaixo da barra de espaço
+Tecla de troca de idioma
+Você também pode segurar a tecla de emoji para escolher o idioma
+Mostrar um atalho para o ditado
+O que você digita, as palavras aprendidas e o histórico da área de transferência ficam no seu celular. Sem estatísticas, sem rastreamento. As únicas funções de rede opcionais são as Ferramentas de Escrita (Gemini, com sua própria chave), os GIFs (GIPHY, com sua própria chave; o que você digita na busca de GIFs vai para o GIPHY), os downloads únicos dos idiomas de tradução e a verificação de atualizações — todas podem ser desativadas.
+PG
+PG-13
+PG-13
+Obtenha uma chave grátis do GIPHY
+1. Toque em Abrir GIPHY Developers e cadastre-se (é grátis).\n2. Toque em Create an API Key, escolha API, dê qualquer nome (por exemplo “Meu teclado”) e escolha Android.\n3. Copie a chave, volte e cole abaixo.\n\nChaves grátis permitem 100 buscas por hora. Suas buscas vão direto do seu celular para o GIPHY.
+Cole sua chave do GIPHY
+Abrir GIPHY Developers
+GIFs
+Busque no GIPHY pela página de emojis, com sua própria chave grátis
+Serviço de GIF
+GIPHY
+Testar chave
+A chave funciona
+Classificação do conteúdo
+Este app não aceita GIFs do teclado. Toque aqui para inserir o link.
+Adicione sua própria chave grátis de GIF em Ajustes › GIFs.
+Buscar no GIPHY
+Buscar GIFs
+Nenhum GIF encontrado
+GIF
+Sua chave de GIF não está funcionando. Confira em Ajustes › GIFs.
+Você usou as buscas grátis desta hora. Tente mais tarde.
+Sem conexão com a internet.
+Não foi possível carregar os GIFs. Tente mais tarde.
+Expandido
+Recolhido
+Editar palavras…
+Exportar…
+Apagar lista
+comentários ou cabeçalhos
+longas demais
+não são palavras
+Novas para o teclado: {0}
+Linhas ignoradas: {0}
+{0} atalhos vão para Substituição de texto
+Adicionar à sua lista
+Substituir sua lista
+Adicionar palavra…
+Palavra
+Adicionar
+Buscar
+Região
+Reino Unido põe £ na página 123, com $ ao manter pressionado
+Reino Unido (£)
+EUA ($)
+Gestos
+Avançado
+Área de transferência avançada
+O que você digita, as palavras aprendidas e o histórico da área de transferência ficam no seu celular. Sem estatísticas, sem rastreamento. As únicas funções de rede opcionais são as Ferramentas de Escrita (Gemini, com sua própria chave), os GIFs (GIPHY/KLIPY, com sua própria chave; o que você digita na busca de GIFs vai para o GIPHY/KLIPY), os downloads únicos dos idiomas de tradução e a verificação de atualizações — todas podem ser desativadas.
+Detalhes do Liquid Glass
+Transparente
+Igual às teclas
+Limpar
+KLIPY
+Obtenha uma chave grátis do KLIPY
+1. Toque em Abrir KLIPY Partner Panel e cadastre-se (é grátis).\n2. Vá em API Keys e crie uma plataforma para Android.\n3. Copie a chave, volte e cole abaixo.\n\nChaves de teste permitem 100 pedidos por hora. Suas buscas vão direto do seu telefone para o KLIPY.
+Cole sua chave do KLIPY
+Abrir KLIPY Partner Panel
+Busque no GIPHY/KLIPY pela página de emojis, com sua própria chave grátis
+Meus endereços de e-mail
+Oferecidos na barra quando você os digita. Aprendidos depois de digitar um duas vezes.
+Adicionar endereço de e-mail…
+Adicionar endereço de e-mail
+Isso não é um endereço de e-mail
+Barra de previsões
+Barra abaixo das teclas
+Colar foto
+Nome
+Buscar na área de transferência
+Adicionar foto
+Renomear
+Nenhum resultado
+O iOS Keyboard para Android é um projeto de código aberto independente e não oficial. Não é feito, endossado nem patrocinado pela Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence e Liquid Glass são marcas da Apple Inc. e são usadas apenas para descrever o estilo que este teclado segue.\n\nO código, os ícones e o símbolo redondo das Ferramentas de Escrita são trabalho original, não recursos da Apple. As Ferramentas de Escrita usam sua própria chave do Google Gemini e não são Apple Intelligence.\n\nFornecido no estado em que se encontra, sem garantia (GNU GPL 3.0).
+GPL-3.0
+Animação
+Cole sua própria chave do Google Gemini. As ferramentas de escrita a usam para trabalhar no seu texto.
+Ajustes
+Mover para cima
+Mover para baixo
+Emoji e GIFs
+Backup e compartilhamento
+Voltar
+Na barra de previsão: revisar, reescrever, resumir
+Diminua para aproximar a barra de espaço da borda inferior. Para tirar de vez a barra abaixo das teclas, desative Teclas abaixo do teclado em Teclas e pop-ups.
+Adicione sua própria chave grátis de GIF em Ajustes › Emoji e GIFs.
+Sua chave de GIF não está funcionando. Confira em Ajustes › Emoji e GIFs.
+Defina o endereço do servidor e o modelo em Configurações do teclado › Ferramentas de Escrita › Serviço de IA.
+Mover botões
+Arraste vírgula, ponto, emoji, microfone e os outros para onde quiser
+Vírgula, ponto, emoji, microfone e globo vão em qualquer lugar: ao lado da barra de espaço, entre letras ou na barra de baixo. 123, espaço e retorno se movem dentro da linha deles. Ative ou desative botões em Teclas e pop-ups.
+Segure um botão e arraste para onde quiser. As mudanças valem na hora.
+Códigos das notificações (desativado até você ativar) procura códigos de acesso no seu telefone e guarda o último na memória por três minutos.
+Teclado numérico
+Campos que só aceitam números ganham teclas grandes (como no iOS). ABC volta para as letras
+Permitir acesso às notificações
+Ative o iOS Keyboard na próxima tela. Se o Android disser que a configuração é restrita, abra Configurações › Apps › iOS Keyboard no telefone, toque em ⋮ e escolha Permitir configurações restritas; depois tente de novo.\n\nAs notificações são lidas só no seu telefone, para achar um código. Nada é salvo ou enviado.
+Códigos das notificações
+Aguardando o acesso às notificações. Toque na linha abaixo para permitir
+Quando chega um código de acesso, a barra oferece colá-lo. O Android 15 e versões mais novas escondem alguns códigos dos apps, então pode faltar algum
+Quando chega um código de acesso em uma notificação, a barra oferece colá-lo
+Acesso às notificações
+Permitido
+Não permitido

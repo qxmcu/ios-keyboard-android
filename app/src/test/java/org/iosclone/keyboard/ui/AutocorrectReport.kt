@@ -76,6 +76,54 @@ class AutocorrectReport {
             return Score(fixed, bar, wrong, typos.size, miss)
         }
 
+        /** A typo in a real sentence, with the words before and after it. */
+        class InContext(val typo: TypoBenchmark.Typo, val prev: List<String>, val next: String?)
+
+        /**
+         * Typos placed in held-out Tatoeba sentences (/tmp/tatoeba-ctx.txt, built from id % 50 == 0,
+         * which the word lists never saw). [half] 0 tunes, 1 reports.
+         */
+        fun contextTypos(half: Int, n: Int, seed: Long): List<InContext> {
+            val f = File("/tmp/tatoeba-ctx.txt")
+            if (!f.exists()) return emptyList()
+            val lines = f.readLines().filter { it.isNotBlank() }
+            val part = if (half == 0) lines.take(lines.size / 2) else lines.drop(lines.size / 2)
+            val l = KeyboardLayoutFactory.createLayout(LanguageLayout.QWERTY, KeyboardMode.LOWERCASE).apply { measure(1179f, 900f, 3f, 60f) }
+            val kw = l.rows[0][0].bounds.width()
+            val rnd = Random(seed)
+            val out = ArrayList<InContext>()
+            for (line in part.shuffled(rnd)) {
+                val ws = line.split(' ')
+                val idx = ws.indices.filter { ws[it].length >= 3 && ws[it].all { c -> c in 'a'..'z' } }
+                if (idx.isEmpty()) continue
+                val i = idx[rnd.nextInt(idx.size)]
+                val t = TypoBenchmark.makeTypo(ws[i], l.keyMatrix, kw, rnd) ?: continue
+                if (TypoBenchmark.realWords.contains(t.typed)) continue
+                out += InContext(t, ws.subList(0, i), ws.getOrNull(i + 1))
+                if (out.size >= n) break
+            }
+            return out
+        }
+
+        /** mode 0: no context, 1: words before, 2: words before and after. */
+        fun scoreInContext(e: DictionaryEngine, set: List<InContext>, mode: Int): Score {
+            val l = KeyboardLayoutFactory.createLayout(LanguageLayout.QWERTY, KeyboardMode.LOWERCASE).apply { measure(1179f, 900f, 3f, 60f) }
+            var fixed = 0; var bar = 0; var wrong = 0
+            val miss = ArrayList<String>()
+            for (c in set) {
+                val t = c.typo
+                val r = e.getSuggestions(t.typed, if (mode >= 1) c.prev else emptyList(), true, t.touches, l.keyMatrix, if (mode == 2) c.next else null)
+                val slots = listOf(r.leftCandidate, r.centerCandidate, r.rightCandidate).map { it.lowercase() }
+                if (r.isAutocorrectCandidate && r.centerCandidate.equals(t.intended, true)) fixed++
+                else {
+                    if (r.isAutocorrectCandidate) wrong++
+                    if (miss.size < 30) miss += "${c.prev.takeLast(2).joinToString(" ")} [${t.typed}→${if (r.isAutocorrectCandidate) r.centerCandidate else "(kept)"} want ${t.intended}] ${c.next ?: ""}"
+                }
+                if (t.intended in slots) bar++
+            }
+            return Score(fixed, bar, wrong, set.size, miss)
+        }
+
         fun run(): String {
             val e = engine()
             val sb = StringBuilder()
@@ -126,6 +174,12 @@ class AutocorrectReport {
             sb.append("real words changed: ${changed.size}/${real.size} ${changed.take(20)}\n")
             val vu = TypoBenchmark.validUnknown.filter { w -> e.getSuggestions(w).let { it.isAutocorrectCandidate && !it.centerCandidate.equals(w, true) } }
             sb.append("valid slang/brand words changed: ${vu.size}/${TypoBenchmark.validUnknown.size} ${vu.map { "$it→${e.getSuggestions(it).centerCandidate}" }}\n")
+            val inCtx = contextTypos(1, 1000, 31)
+            if (inCtx.isNotEmpty()) {
+                sb.append("typos in sentences, no context: ${scoreInContext(e, inCtx, 0)}\n")
+                sb.append("typos in sentences, words before: ${scoreInContext(e, inCtx, 1)}\n")
+                sb.append("typos in sentences, words before and after: ${scoreInContext(e, inCtx, 2)}\n")
+            }
             sb.append("misses: ${withTouch.misses}\n")
             return sb.toString()
         }

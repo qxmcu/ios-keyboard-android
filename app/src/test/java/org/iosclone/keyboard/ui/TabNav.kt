@@ -1,35 +1,39 @@
 package org.iosclone.keyboard.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import org.iosclone.keyboard.settings.ui.SettingsTab
+import org.iosclone.keyboard.settings.ui.SettingsPage
 
-/** Settings has tabs since 1.6.2: opens the tab that holds [text] and returns that node. */
-fun ComposeContentTestRule.inTabs(text: String, substring: Boolean = false): SemanticsNodeInteraction {
+/** Settings is a front page plus one page per topic (1.7.0): opens the page that holds [text] and returns that node. */
+fun ComposeContentTestRule.onSomePage(text: String, substring: Boolean = false): SemanticsNodeInteraction {
     waitForIdle()
     if (onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isEmpty()) {
-        for (t in SettingsTab.entries) {
-            openTab(t)
+        for (p in SettingsPage.entries) {
+            openPage(p)
             if (onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()) break
         }
     }
     return onNodeWithText(text, substring = substring)
 }
 
-fun ComposeContentTestRule.openTab(t: SettingsTab) {
-    onNodeWithTag("tab_" + t.name).performClick()
-    waitForIdle(); mainClock.advanceTimeBy(500); waitForIdle()
+/** Goes back to the front page if needed, then opens [p] by tapping its row. */
+fun ComposeContentTestRule.openPage(p: SettingsPage) {
+    fun settle() { waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle() }
+    if (onAllNodesWithTag("page_" + p.name).fetchSemanticsNodes().isNotEmpty()) return
+    if (onAllNodesWithTag("page_HOME").fetchSemanticsNodes().isEmpty()) {
+        onNodeWithTag("back").performSemanticsAction(SemanticsActions.OnClick); settle()
+    }
+    if (p == SettingsPage.HOME) return
+    onNodeWithTag("open_" + p.name).scrollAndTap(); settle()
 }
 
-/**
- * Scrolls to the row and taps it. The tab bar floats over the bottom of the page, so a
- * row that performScrollTo leaves at the very bottom is tapped through its click action.
- */
+/** Scrolls to the row and taps it through its click action (the page's title bar floats over the top). */
 fun SemanticsNodeInteraction.scrollAndTap(): SemanticsNodeInteraction =
-    performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    performScrollTo().performSemanticsAction(SemanticsActions.OnClick)

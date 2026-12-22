@@ -189,7 +189,7 @@ Buka fork
 Hukum
 Tidak berafiliasi dengan Apple Inc.
 Penafian
-iOS Keyboard untuk Android adalah proyek sumber terbuka yang independen dan tidak resmi. Tidak dibuat, didukung, atau disponsori oleh Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence, dan Liquid Glass adalah merek dagang Apple Inc. dan hanya dipakai untuk menggambarkan gaya yang diikuti keyboard ini.\n\nKode, ikon, dan simbol bulat Alat Menulis adalah karya asli, bukan aset Apple. Alat Menulis memakai kunci Google Gemini milikmu dan bukan Apple Intelligence.\n\nDisediakan apa adanya, tanpa jaminan (Lisensi Apache 2.0).
+iOS Keyboard untuk Android adalah proyek sumber terbuka yang independen dan tidak resmi. Tidak dibuat, didukung, atau disponsori oleh Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence, dan Liquid Glass adalah merek dagang Apple Inc. dan hanya dipakai untuk menggambarkan gaya yang diikuti keyboard ini.\n\nKode, ikon, dan simbol bulat Alat Menulis adalah karya asli, bukan aset Apple. Alat Menulis memakai kunci Google Gemini milikmu dan bukan Apple Intelligence.\n\nDisediakan apa adanya, tanpa jaminan (GNU GPL 3.0).
 Teks lengkap
 Versi
 Lisensi sumber terbuka
@@ -747,3 +747,149 @@ Angka & Simbol di Huruf
 Sekali ketuk: tahan q–p untuk 1–0 dan huruf lain untuk simbol seperti @ # & ( ) ! ?, popup setelah 200 md
 Angka dan simbol kini ada di tombol huruf
 Jeda Popup
+Geser ke Bawah untuk Menutup
+Tarik ke bawah dari bilah prediksi untuk menyembunyikan keyboard. Saat ketik geser mati, dari tombol huruf juga
+Tampilkan Tempel selama dua menit setelah menyalin, termasuk di samping isi otomatis.
+Kilau di Atas
+Gradasi tipis di belakang bilah prediksi
+Kiri Prediksi
+Kanan Prediksi
+Alat Menulis hanya tampil saat aktif
+⋮ Bilah Alat
+Simpan Hingga
+Item tanpa sematan yang disimpan di riwayat. Foto: hingga 30
+Vietnam
+Metode Ketik
+Telex: aa → â, dd → đ, s f r x j untuk nada. VNI: angka 1–9.
+VNI
+Telex
+Posisi Nada
+Klasik (hòa)
+Modern (hoà)
+Kata Inggris Tetap Seperti Diketik
+pass, test, dan boss tetap bahasa Inggris saat kata selesai
+Persia
+Angka Persia
+۱۲۳ di halaman angka, 123 dengan tekan lama
+Tempel kode
+Aplikasi ini tidak menerima foto dari keyboard. Disalin: tahan kotak teks lalu ketuk Tempel.
+Tidak Ada Apa-apa
+Foto
+Pindah ke Atas
+Semua
+Disematkan
+Tautan
+Email
+Kode
+Angka
+Foto
+Koreksi Lembut (PT-BR)
+Mempertahankan bahasa gaul dan singkatan. Perubahan yang belum pasti hanya disarankan.
+Tampilkan baris pintasan di bawah spasi
+Tombol ganti bahasa
+Anda juga bisa menahan tombol emoji untuk memilih bahasa
+Tampilkan pintasan dikte
+Ketikanmu, kata yang dipelajari, dan riwayat papan klip tetap di ponselmu. Tanpa statistik, tanpa pelacakan. Fitur jaringan opsional hanya Alat Menulis (Gemini, dengan kuncimu sendiri), GIF (GIPHY, dengan kuncimu sendiri; yang kamu ketik di pencarian GIF dikirim ke GIPHY), unduhan sekali untuk bahasa terjemahan, dan pemeriksaan pembaruan — semuanya bisa dimatikan.
+PG
+PG-13
+PG-13
+Dapatkan kunci GIPHY gratis
+1. Ketuk Buka GIPHY Developers dan daftar (gratis).\n2. Ketuk Create an API Key, pilih API, beri nama apa saja (misalnya “Keyboard Saya”) dan pilih Android.\n3. Salin kuncinya, kembali ke sini, lalu tempel di bawah.\n\nKunci gratis mengizinkan 100 pencarian per jam. Pencarianmu langsung dari ponselmu ke GIPHY.
+Tempel kunci GIPHY-mu
+Buka GIPHY Developers
+GIF
+Cari di GIPHY dari halaman emoji, dengan kunci gratismu sendiri
+Layanan GIF
+GIPHY
+Uji Kunci
+Kunci berfungsi
+Rating Konten
+Aplikasi ini tidak menerima GIF dari keyboard. Ketuk di sini untuk menyisipkan tautan.
+Tambahkan kunci GIF gratismu sendiri di Pengaturan › GIF.
+Cari di GIPHY
+Cari GIF
+GIF tidak ditemukan
+GIF
+Kunci GIF-mu tidak berfungsi. Periksa di Pengaturan › GIF.
+Pencarian gratis jam ini sudah habis. Coba lagi nanti.
+Tidak ada koneksi internet.
+GIF gagal dimuat. Coba lagi nanti.
+Terbuka
+Tertutup
+Edit Kata…
+Ekspor…
+Hapus Daftar
+komentar atau judul
+terlalu panjang
+bukan kata
+Baru bagi keyboard: {0}
+Baris yang dilewati: {0}
+{0} pintasan masuk ke Penggantian Teks
+Tambahkan ke Daftar Anda
+Ganti Daftar Anda
+Tambah Kata…
+Kata
+Tambah
+Cari
+Wilayah
+Inggris menaruh £ di halaman 123, dengan $ saat ditekan lama
+Inggris (£)
+AS ($)
+Gerakan
+Lanjutan
+Papan Klip Lanjutan
+Ketikanmu, kata yang dipelajari, dan riwayat papan klip tetap di ponselmu. Tanpa statistik, tanpa pelacakan. Fitur jaringan opsional hanya Alat Menulis (Gemini, dengan kuncimu sendiri), GIF (GIPHY/KLIPY, dengan kuncimu sendiri; yang kamu ketik di pencarian GIF dikirim ke GIPHY/KLIPY), unduhan sekali untuk bahasa terjemahan, dan pemeriksaan pembaruan — semuanya bisa dimatikan.
+Detail Liquid Glass
+Tembus pandang
+Sama seperti tombol
+Hapus
+KLIPY
+Dapatkan kunci KLIPY gratis
+1. Ketuk Buka KLIPY Partner Panel dan daftar (gratis).\n2. Buka API Keys dan buat platform untuk Android.\n3. Salin kuncinya, kembali ke sini, lalu tempel di bawah.\n\nKunci uji coba mengizinkan 100 permintaan per jam. Pencarianmu langsung dari ponselmu ke KLIPY.
+Tempel kunci KLIPY-mu
+Buka KLIPY Partner Panel
+Cari di GIPHY/KLIPY dari halaman emoji, dengan kunci gratismu sendiri
+Alamat Email Saya
+Ditawarkan di bilah saat kamu mengetiknya. Dipelajari setelah kamu mengetik satu alamat dua kali.
+Tambah Alamat Email…
+Tambah Alamat Email
+Itu bukan alamat email
+Bilah Prediksi
+Bilah di Bawah Tombol
+Tempel Foto
+Nama
+Cari di Papan Klip
+Tambah Foto
+Ganti Nama
+Tidak Ada Hasil
+iOS Keyboard untuk Android adalah proyek sumber terbuka yang independen dan tidak resmi. Tidak dibuat, didukung, atau disponsori oleh Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence, dan Liquid Glass adalah merek dagang Apple Inc. dan hanya dipakai untuk menggambarkan gaya yang diikuti keyboard ini.\n\nKode, ikon, dan simbol bulat Alat Menulis adalah karya asli, bukan aset Apple. Alat Menulis memakai kunci Google Gemini milikmu dan bukan Apple Intelligence.\n\nDisediakan apa adanya, tanpa jaminan (GNU GPL 3.0).
+GPL-3.0
+Animasi
+Tempel kunci Google Gemini Anda sendiri. Alat Penulisan memakainya untuk mengolah teks Anda.
+Pengaturan
+Pindah ke atas
+Pindah ke bawah
+Emoji & GIF
+Cadangan & Berbagi
+Kembali
+Di bilah prediksi: Periksa, Tulis Ulang, Ringkas
+Kurangi agar spasi lebih dekat ke tepi bawah. Untuk menghapus bilah di bawah tombol sepenuhnya, matikan Tombol di bawah keyboard di Tombol & Popup.
+Tambahkan kunci GIF gratismu sendiri di Pengaturan › Emoji & GIF.
+Kunci GIF-mu tidak berfungsi. Periksa di Pengaturan › Emoji & GIF.
+Atur alamat server dan model di Pengaturan keyboard › Alat Menulis › Layanan AI.
+Pindahkan Tombol
+Seret koma, titik, emoji, mikrofon, dan lainnya ke tempat yang kamu mau
+Koma, titik, emoji, mikrofon, dan globe bisa di mana saja: di samping spasi, di antara huruf, atau di bilah bawah. 123, spasi, dan return berpindah di barisnya sendiri. Nyalakan atau matikan tombol di Tombol & Popup.
+Tahan tombol lalu seret ke tempat yang kamu mau. Perubahan langsung dipakai.
+Kode dari Notifikasi (mati sampai Anda menyalakannya) mencari kode masuk di ponsel Anda dan menyimpan yang terakhir di memori selama tiga menit.
+Papan Angka
+Kolom yang hanya menerima angka mendapat tombol angka besar (seperti iOS). ABC kembali ke huruf
+Izinkan Akses Notifikasi
+Nyalakan iOS Keyboard di layar berikutnya. Jika Android bilang setelan ini dibatasi, buka Setelan › Aplikasi › iOS Keyboard di ponsel, ketuk ⋮ lalu pilih Izinkan setelan terbatas, kemudian coba lagi.\n\nNotifikasi hanya dibaca di ponsel Anda, untuk menemukan kode. Tidak ada yang disimpan atau dikirim.
+Kode dari Notifikasi
+Menunggu akses notifikasi. Ketuk baris di bawah untuk mengizinkannya
+Saat kode masuk tiba, bilah menawarkan untuk menempelnya. Android 15 dan yang lebih baru menyembunyikan sebagian kode dari aplikasi, jadi beberapa mungkin terlewat
+Saat kode masuk tiba di notifikasi, bilah menawarkan untuk menempelnya
+Akses Notifikasi
+Diizinkan
+Tidak diizinkan

@@ -1,3 +1,118 @@
+## What's new in 1.7.0
+
+Everything new is off (or looks exactly as before) until you turn it on. Nothing new goes over the network unless you turn it on. (The number pad, predictions in search boxes and the new Settings are on from the start.)
+
+### Faster and smoother
+- **Pages in Settings slide like on iOS**: the new page glides over the old one, which moves back a little and dims. The Back gesture drags the page along with your finger (Android 14+). Pages no longer stutter as they open.
+- **Less work for the phone.** Keys that don't change are no longer drawn again for every tap and swipe, the letter bubble's shadow is painted once instead of on every frame, and finding word endings while you type takes less than half the time.
+- **Cooler under load**: when Android says the phone is getting warm, the live blur behind the keyboard turns to frosted glass, and comes back once the phone has cooled down.
+
+### New
+- **Number Pad**: fields that only take numbers get big number keys like on iOS, with . , − + * # / : where the field takes them. ABC goes back to the letters. (Keys & Popups › Number Pad turns it off.)
+- **Codes from Notifications** (Clipboard, off by default): when a login code arrives in a notification, the prediction bar offers to paste it. It needs Android's notification access. Notifications are read on your phone only; the last code stays in memory for three minutes and is never saved, sent or added to the clipboard history. Android 15 and newer hide some codes from apps.
+- **Predictions and autocorrect in Google search** and other search boxes that used to leave the bar empty. In address bars, words are offered but never corrected. Nothing typed there is learned.
+
+### Updating from an older version
+- **Everything stays**: settings, themes, layouts, learned words and downloaded languages. Nothing looks different until you change it (except Settings itself).
+- **Languages you already downloaded get their new word lists by themselves**, once, on Wi-Fi. The old list keeps working until the new one is there.
+
+### New Settings
+- **Settings is redesigned from the ground up** in the keyboard's own graphite glass: one calm front page with a search field, a page for each subject, a floating glass back button and large titles that shrink as you scroll. The tabs, moving banners and blue accents are gone.
+- **Every button, switch, slider, list and card** is the same glass control, in light and dark. "Save" and "Use Colour" can be read in dark mode again.
+- **Nothing is folded away**: every option on a page is visible. Search takes you to the exact row and lights it up.
+- **The system Back gesture** closes the open card first, then the page.
+- **The Keyboards list has a search field**, with your own keyboards on top.
+
+### Move Buttons
+- **Put the added buttons where you want them** (Keys & Popups › Move Buttons): hold comma, period, emoji, mic or globe on the live keyboard and drop it beside the space bar, between letters or in the bar under the keys. 123, space and return can change places in their row. Reset puts the iOS places back, and nothing moves until you move it.
+
+### Fixes
+- **Writing Tools reads the whole paragraph**, wherever the cursor is. With the cursor inside a word it used to stop there, and Replace cut the word in two.
+- **Floating keyboard in landscape**: a keyboard dragged up in portrait stays whole on the screen when you turn the phone. In dark mode it is more solid, so text behind it no longer gets in the way.
+- **API key fields are treated like passwords**: nothing you type there appears in the prediction bar, and there's no automatic capital.
+- **Emoji stay whole**: sliding the cursor with the space bar no longer stops inside an emoji (typing there turned it into �), and one press of ⌫ removes a whole family, flag, heart or skin-tone emoji.
+- **Dark glass stays dark over white apps.** With blur on, a white app behind it turned the dark keyboard pale grey and the keys were hard to see. The Transparency slider still works.
+- **Settings follows Appearance › Theme** right away. Before, picking Light or Dark changed only the keyboard, and Settings kept the phone's look.
+- **Dark glass keyboards**: the strip under the keys has the same shade as the keyboard (it was painted twice and looked darker).
+- **Switching keyboards in the middle of a sentence**: autocorrect and predictions follow the new keyboard right away. Before, English words earlier in the sentence could leave the bar empty.
+- **Georgian** suggestions no longer start with an empty box, and **Turkish** suggestions start with İ, not I.
+- **Wide Tamil and Malayalam letters** stay inside their keys.
+- **"Tom" and "Mary"** are no longer offered as the first word (the sentences the predictions come from use them everywhere), and **Armenian** question words are whole in the predictions.
+
+### 32 new keyboards
+- **Afrikaans, Armenian, Basque, Bengali, Bulgarian, Catalan, Croatian, Czech, Esperanto, Estonian, Filipino, Finnish, Galician, Georgian, Greek, Hebrew, Hungarian, Icelandic, Kazakh, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Romanian, Serbian (Latin), Sinhala, Slovak, Slovenian, Tamil, Telugu and Urdu.** Each one has its own letters, long-press accents (hold e on Czech for ě é) and capitals where the language has them, in the same glass keys as the rest of the keyboard.
+- **Autocorrect, word completion and next-word predictions in every new language.** Word lists come from OpenSubtitles frequency lists, checked against LibreOffice's Hunspell dictionaries where one exists, and next-word data comes from Tatoeba sentences. Like the other languages, each list downloads the first time you switch to it.
+- Hebrew and Urdu type right to left, and Urdu uses the Arabic script rules.
+- The keyboard layouts come from [HeliBoard](https://github.com/Helium314/HeliBoard) (GPL-3.0). Thank you to its contributors.
+
+### License
+- **The app is now GPL-3.0** (it was Apache 2.0 up to 1.6.3), so it can use HeliBoard's layouts.
+
+### Languages
+- **Vietnamese keyboard** with **Telex** and **VNI** (Languages › Vietnamese): aa → â, dd → đ, s f r x j for tones, or numbers 1–9 with VNI. Choose classic (hòa) or modern (hoà) tone placement. English words like "pass", "test" and "boss" stay as typed. Its word list and predictions download when you first switch to it.
+- **Vietnamese app language**: Settings and the keyboard's own text can now be shown in Vietnamese. It's a first translation; corrections are welcome.
+- **Persian keyboard**, with the half-space (ZWNJ) key and optional **Persian Digits** (۱۲۳ on the number page, 123 on long-press). Its word list downloads like the others.
+- **Brazilian Portuguese**: a Brazilian Portuguese subtype with a bigger word list (downloads with Portuguese). Chat words like vc, pq, tb, blz, kkk and rsrs are never corrected, and fixes the keyboard isn't sure about are suggested in the bar instead of replacing your word (**Gentle correction (PT-BR)**, on by default). Clear accent fixes (nao → não, voce → você) still happen.
+- **Arabic punctuation**: ؟ ، ؛ ٪ ٫ ٬ are on the Arabic keyboard, and the punctuation keeps the right direction.
+
+### Autocorrect
+- **Badly mashed words are fixed the first time.** When a word is too far from anything for normal autocorrect ("bwautiifyl"), the keyboard reads your taps as a swipe and finds the word they trace (*beautiful*). Each candidate word is scored by how close every tap landed to its keys, allowing for doubled taps, plus how common the word is (the spatial model AOSP's keyboard uses). In our test of 200 mashed words, 83.5% are now fixed right away and 89.5% get the right word in the bar (before: none). When it isn't sure, it only suggests the word in the bar.
+- Normal typos improve a little too: 95.5% fixed (up from 94.8%), and the right word is in the bar 97.3% of the time (up from 96.8%). Wrong fixes stay at 2.3%, and real words and slang are still left alone. All numbers are in docs/ACCURACY.md.
+- **Fixing a word in the middle of a sentence** now looks at the word after it too: in our test of typos inside real sentences, 93.3% are fixed (up from 91.9%) and wrong fixes drop from 5.2% to 4.2%.
+- **Words you pick from the bar are learned faster** after a word pair: retyping the same messages, the next word is in the bar 67.2% of the time (up from 63.9%).
+- **German nouns get their capital** ("zeit" → "Zeit") and **names their accents** in Spanish, Portuguese, French and Italian ("maria" → "María", "francois" → "François"). The small list downloads with the language's word list.
+- **Korean autocorrect**: fixes work on the keys you typed (한 is ㅎㅏㄴ), so a slip onto a neighbouring key, a doubled key or a missed key is one small fix. Words with particles and endings (학교에서) are left alone when they look real. In our test, 57% of slips onto a neighbouring key are fixed on the space with 1% wrong fixes, and the bar finishes words while you type (keystrokes saved: 22.7%, up from 7.4%).
+- **Korean next-word predictions**: after a word and a space, the bar offers the likeliest next words.
+- **Russian, Ukrainian and Arabic word lists** are bigger (up to 100,000 words) and every word is checked against the LibreOffice Hunspell dictionary. The old lists had Russian words in the Ukrainian list and many misspellings; now Ukrainian typos fixed go from 76.0% to 78.8% on the same test, and rare real words are no longer changed (before: about half of them were "fixed"). Hyphenated words (что-то) and Arabic typed without hamza (انا, الى) are kept.
+
+### Layouts
+- **English (UK)**: £ on the 123 page with $ on long-press (Languages & Layouts › Region, or the English (UK) input language).
+- **Spanish (Latin America)** input language.
+
+### Prediction bar
+- **Paste chip**: for two minutes after you copy something, the bar offers "Paste" with a short preview, or "Paste code 123456" for one-time codes. Clips copied from password fields show a lock and no preview.
+- **Password-manager accounts in the bar** (Android 11+): your password manager's accounts and passwords appear in the prediction bar, like on iOS.
+- **Pick the bar's left and right buttons** (Toolbar › Left / Right of Predictions): Writing Tools, Clipboard, the ⋮ toolbar, Dictation, Translate, the globe, GIFs or nothing.
+- **Shine at the Top** (Appearance): a light fade behind the prediction bar on Liquid Glass. Off by default.
+- **Learned email addresses**: after you type an address twice, the bar offers it when you start typing it. See, add and delete them in Settings › Typing & Autocorrect › My Email Addresses.
+- **Bar colours**: give the prediction bar and the bar below the keys their own colour in the Colour Editor ("Same as Keys" or See-through by default).
+
+### Gestures
+- **Hold and slide on the globe or emoji menu**: keep your finger down after the menu opens, slide to an item and lift to pick it, like on iOS. Lifting without sliding leaves the menu open for a tap.
+- **Hold "." next to the space bar** (Period Key on) and slide for , ? ! ' " : ; and …
+- **Swipe Down to Close** (Typing & Autocorrect): pull down from the prediction bar to hide the keyboard. With glide typing off, it works from a letter key too.
+
+### Clipboard
+- **Photos**: pictures you copy in any app are kept in the clipboard history (up to 30). Tap one to send it to apps that take pictures from keyboards; otherwise it's copied for you to paste.
+- **Filters**: All, Pinned, Links, Emails, Codes, Numbers and Photos.
+- **Move to Top** for pinned clips, and **Keep Up To** to choose how many unpinned clips stay.
+- **Search** your clips by text or name, and **Rename** a clip (hold it).
+- **Add Photo**: the photo button picks a picture from your gallery into the history.
+- **Paste Photo**: right after you copy a picture, the bar offers it with a small preview.
+
+### Word Lists
+- **Preview before importing**: see how many words a file has, the first 20, how many are new to the keyboard and which lines were left out and why.
+- **Add to or replace** an existing list for that language.
+- **Edit a list**: tap it in Settings › Languages & Layouts to search it, delete words, add words, or export it as a .txt.
+- **More formats**: CSV (word,count), Gboard's personal dictionary export (a .zip; its shortcuts go to Text Replacement) and the keyboard's own dictionary export.
+
+### GIFs (with your own free key)
+- **GIFs** (Emoji & GIFs, off by default): search GIPHY from the emoji page with your own free GIPHY key. The settings show how to get one in a minute. Free keys allow 100 searches an hour. GIFs go into apps that take them; elsewhere, tap the note to insert the link. Your key stays on your phone and is never in backups or shared setups. What you type in GIF search goes straight from your phone to GIPHY.
+- **KLIPY** as a second GIF service (Emoji & GIFs › GIF Service), with its own free key. Each service keeps its own key. GIPHY results now show GIPHY's official "Powered by GIPHY" mark.
+
+### Fixes
+- **The first key press makes no sound**: the first tap after opening the keyboard now clicks.
+- **A key could stay looking pressed** after a very fast first tap.
+- **Black strip under the keyboard with blur on**: gone.
+- **Backspace right after an autocorrection undoes it**, now also when punctuation followed ("nao," then ⌫ gives "nao,"). This works in every language.
+- **Learned words were cleaned up**: words you typed only once are no longer treated as learned. Words you taught the keyboard stay learned.
+- **Learned words come back after a reinstall**: on a fresh install, your last learned-words backup is restored once, and never over words you already have.
+- "Reset Keyboard Dictionary" can no longer be undone by a word still being saved.
+
+### Thanks to
+- **GCIFALI** for the password-manager, paste and pull-to-close work (PR #13) and the Brazilian Portuguese work (PR #14).
+- Everyone who reported issues: ScoobyVI, AMJAK1, duckman142, bsqythanhbinh, kerolosatef67-eng, and everyone who reported the blur strip (on Reddit) and the silent first key.
+
 ## What's new in 1.6.3
 
 Everything below is off (or exactly as before) until you turn it on.

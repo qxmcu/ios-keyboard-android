@@ -52,54 +52,35 @@ fun SetupSheet(
     choices: List<SetupChoice>,
     onContinue: (List<Boolean>) -> Unit,
     onSkip: () -> Unit
-) = CompactDialogText {
+) {
     val dark = isSystemInDarkTheme()
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
     val values = remember { choices.map { mutableStateOf(it.initial) } }
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val appear by animateFloatAsState(if (shown) 1f else 0f, tween(260), label = "setup")
 
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * appear))) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).systemBarsPadding()
-                .padding(12.dp).widthIn(max = 420.dp).fillMaxWidth()
-                .alpha(appear)
-                .clip(RoundedCornerShape(28.dp))
-                .background(glassCard(dark).copy(alpha = if (dark) 0.98f else 0.985f))
-                .border(0.8.dp, glassEdge(dark), RoundedCornerShape(28.dp))
-                .keepTapsInside()
-                .padding(20.dp)
-        ) {
-            androidx.compose.material3.Text(tr("Set Up iOS Keyboard"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = text)
-            Spacer(Modifier.height(4.dp))
-            androidx.compose.material3.Text(tr("The app is small. Pick what to download; you can change any of it later in Settings."),
-                fontSize = 14.sp, color = sub)
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.clip(RoundedCornerShape(18.dp)).background(glassCapsule(dark))) {
+    GlassSheet("Set Up iOS Keyboard", onSkip, subtitle = "The app is small. Pick what to download; you can change any of it later in Settings.", tag = "setup", dismissable = false) {
+            Column(Modifier.glassInset()) {
                 choices.forEachIndexed { i, c ->
                     var on by values[i]
                     Row(
                         Modifier.fillMaxWidth()
                             .toggleable(value = on, role = Role.Switch, onValueChange = { on = it })
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                            .padding(horizontal = 18.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            androidx.compose.material3.Text(tr(c.title), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = text)
-                            androidx.compose.material3.Text(c.subtitle, fontSize = 12.sp, color = sub)
+                            androidx.compose.material3.Text(tr(c.title), fontSize = 17.sp, color = text)
+                            androidx.compose.material3.Text(c.subtitle, fontSize = 13.sp, color = sub, modifier = Modifier.padding(end = 12.dp))
                         }
                         IOSGlassSwitch(checked = on)
                     }
-                    if (i < choices.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 14.dp).height(0.5.dp).background(sub.copy(alpha = 0.25f)))
+                    if (i < choices.lastIndex) GlassDivider()
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassCapsuleButton("Skip", onSkip, Modifier.weight(1f))
-                GlassCapsuleButton("Continue", { onContinue(values.map { it.value }) }, Modifier.weight(1f), prominent = true)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassWideButton("Skip", onSkip, Modifier.weight(1f))
+                GlassWideButton("Continue", { onContinue(values.map { it.value }) }, Modifier.weight(1f), GlassTone.PROMINENT)
             }
-        }
     }
 }

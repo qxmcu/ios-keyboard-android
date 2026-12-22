@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -88,7 +89,6 @@ object IosEmojiStart { @Volatile var pending = false }
 private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateChanged: (Boolean) -> Unit, onLanguage: (String) -> Unit) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
-    val scrollState = rememberScrollState()
 
     // State bindings
     var themeMode by remember { mutableStateOf(prefs.themeMode) }
@@ -102,6 +102,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var hapticCustomMs by remember { mutableIntStateOf(prefs.hapticCustomMs) }
 
     var autocorrect by remember { mutableStateOf(prefs.autocorrectEnabled) }
+    var conservativePortuguese by remember { mutableStateOf(prefs.conservativePortuguese) }
     var autoCapitalization by remember { mutableStateOf(prefs.autoCapitalizationEnabled) }
     var predictiveText by remember { mutableStateOf(prefs.predictiveTextEnabled) }
     var gestureTyping by remember { mutableStateOf(prefs.gestureTypingEnabled) }
@@ -148,6 +149,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var showMicKey by remember { mutableStateOf(prefs.showMicKey) }
     var multilingual by remember { mutableStateOf(prefs.multilingualTyping) }
     var keysBelow by remember { mutableStateOf(prefs.keysBelowKeyboard) }
+    var globeInRow by remember { mutableStateOf(prefs.showGlobeInRow) }
     var toolsKey by remember { mutableStateOf(prefs.toolsKey) }
     var swipeDelete by remember { mutableStateOf(prefs.swipeToDeleteWords) }
     var spaceSwipe by remember { mutableStateOf(prefs.spaceSwipeCursor) }
@@ -257,6 +259,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var translationEnabled by remember { mutableStateOf(prefs.translationEnabled) }
     var showDownloads by remember { mutableStateOf(false) }
     var showLayoutEditor by remember { mutableStateOf(false) }
+    var showMoveButtons by remember { mutableStateOf(false) }
     var shareSummary by remember { mutableStateOf<org.iosclone.keyboard.settings.ShareSetup.Summary?>(null) }
     /** A setup from a link: ask first, apply, then offer Undo. */
     fun offerImport(code: String?) {
@@ -336,7 +339,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
 
     // iOS-style action sheets & alerts (replace the old system AlertDialogs)
 
-    val sectionJumps = remember { SectionJumps() }
     var overlay by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     val dialogs = remember { SettingsDialogs({ sheetSpec = it }, { alertSpec = it }, { overlay = it }) }
 
@@ -428,10 +430,22 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
             )
     }
 
-    // 1.6.2: categories in the bottom tab bar, each with its own scroll position.
-    var tab by rememberSaveable { mutableStateOf(SettingsStart.tab?.also { SettingsStart.tab = null } ?: SettingsTab.KEYBOARD) }
-    val scrollStates = SettingsTab.entries.associateWith { rememberScrollState() }
-    val scope = rememberCoroutineScope()
+    /** App Language: on the front page, with its own symbol, so anyone can find it without reading English. */
+    fun pickAppLanguage() {
+        val langs = org.iosclone.keyboard.i18n.I18n.LANGUAGES
+        val choice = prefs.appLanguage
+        sheetSpec = IOSActionSheetSpec(
+            title = "App Language",
+            options = listOf("System Language") + langs.map { it.second },
+            selectedIndex = if (choice == "system") 0 else langs.indexOfFirst { it.first == choice } + 1
+        ) { which -> onLanguage(if (which == 0) "system" else langs[which - 1].first) }
+    }
+    // The front page, or the page opened from it. The front page keeps its scroll position.
+    var page by rememberSaveable { mutableStateOf(SettingsStart.page?.also { SettingsStart.page = null } ?: SettingsPage.HOME) }
+    val homeScroll = rememberScrollState()
+    // Search across every page.
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val focus = remember { RowFocus() }
     // A quiet check when Settings opens (at most every 6 hours), so the banner is current.
     LaunchedEffect(Unit) {
         if (android.os.Build.FINGERPRINT == "robolectric" || !prefs.autoUpdateEnabled) return@LaunchedEffect
@@ -442,73 +456,59 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
             knownLatest = info.latestVersion
         }, onError = { })
     }
-    LaunchedEffect(Unit) { if (IosEmojiStart.pending) { IosEmojiStart.pending = false; tab = SettingsTab.TOOLS; runIosEmojiApply() } }
-    /** Opens [section]'s tab and scrolls to its header. */
-    fun openSection(section: String) {
-        tab = tabOfSection(section)
-        scope.launch {
-            kotlinx.coroutines.delay(260)
-            val y = sectionJumps.offsets[section] ?: return@launch
-            scrollStates.getValue(tabOfSection(section)).animateScrollTo((y - 24).toInt().coerceAtLeast(0))
-        }
+    LaunchedEffect(Unit) { if (IosEmojiStart.pending) { IosEmojiStart.pending = false; page = SettingsPage.EMOJI; runIosEmojiApply() } }
+    /** Opens a search result: its page, scrolled to the row, which glows for a moment. */
+    fun openEntry(e: SettingsEntry) {
+        if (e.page == SettingsPage.HOME) { searchQuery = ""; pickAppLanguage(); return }
+        focus.title = e.title
+        page = e.page
     }
     val updateAvailable = knownLatest?.let { AppUpdateChecker.compareVersions(it.removePrefix("v"), currentVersion.removePrefix("v")) > 0 } == true
-    val banners = listOf(
-        SettingsBanner("website", org.iosclone.keyboard.R.drawable.banner_ios_keyboard, "iOS Keyboard website") {
-            try {
-                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(WEBSITE_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (_: Exception) {
-                Toast.makeText(context, org.iosclone.keyboard.i18n.tr("No browser found"), Toast.LENGTH_SHORT).show()
-            }
-        },
-        SettingsBanner("customize", org.iosclone.keyboard.R.drawable.banner_customizable, "Keyboard Style") { openSection("Keyboard Style") },
-        if (updateAvailable) SettingsBanner("update", org.iosclone.keyboard.R.drawable.banner_update, "Update available") {
-            openSection("Software Update"); runUpdateCheck()
-        } else SettingsBanner("uptodate", org.iosclone.keyboard.R.drawable.banner_up_to_date, "You're up to date") {
-            openSection("Software Update")
-        }
-    )
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalSectionJumps provides sectionJumps) {
-    Box(Modifier.fillMaxSize()) {
-        GlassBackdrop(dark)
-        androidx.compose.runtime.CompositionLocalProvider(LocalRowIcons provides true) {
-        val t = tab
-        androidx.compose.runtime.key(t) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollStates.getValue(t))
-                .statusBarsPadding()
-                .testTag("page_${t.name}")
-        ) {
-            SettingsLargeTitle(t.label)
-            if (t == SettingsTab.KEYBOARD) {
-            BannerCarousel(banners)
-            Spacer(modifier = Modifier.height(6.dp))
-            // App Language: first thing in Settings, so anyone can find it without reading English.
-            IOSSectionHeader(title = "App Language")
+    /** What the front page shows at the right of each row. */
+    @Composable
+    fun pageValue(p: SettingsPage): String? = when (p) {
+        SettingsPage.LOOK -> when (themeMode) { ThemeMode.SYSTEM -> "System"; ThemeMode.LIGHT -> "Light"; ThemeMode.DARK -> "Dark" }
+        SettingsPage.WRITING -> if (writingTools) "On" else "Off"
+        SettingsPage.DICTATION -> if (dictationEnabled) "On" else "Off"
+        SettingsPage.LANGUAGES -> "${enabledLanguages.size}"
+        SettingsPage.TRANSLATE -> if (translationEnabled) "On" else "Off"
+        SettingsPage.UPDATE -> if (updateAvailable) "Update available" else null
+        SettingsPage.ABOUT -> currentVersion
+        else -> null
+    }
+
+    @Composable
+    fun HomePage() {
+        SettingsSearchField(searchQuery) { searchQuery = it }
+        if (searchQuery.isNotBlank()) { SettingsSearchResults(searchQuery) { openEntry(it) }; return }
+        KeyboardStatusCard()
+        for (group in HOME_GROUPS) {
+            Spacer(modifier = Modifier.height(18.dp))
             IOSGroupedCard {
-                val langs = org.iosclone.keyboard.i18n.I18n.LANGUAGES
-                val choice = prefs.appLanguage
-                IOSSettingsActionRow(
-                    title = "🌐  App Language",
-                    trailingText = if (choice == "system") "System Language" else langs.firstOrNull { it.first == choice }?.second ?: "English",
-                    onClick = {
-                        sheetSpec = IOSActionSheetSpec(
-                            title = "App Language",
-                            options = listOf("System Language") + langs.map { it.second },
-                            selectedIndex = if (choice == "system") 0 else langs.indexOfFirst { it.first == choice } + 1
-                        ) { which -> onLanguage(if (which == 0) "system" else langs[which - 1].first) }
-                    },
-                    showDivider = false
-                )
+                // App Language sits in the last card.
+                if (group === HOME_GROUPS.last()) {
+                    val choice = prefs.appLanguage
+                    GlassNavRow(org.iosclone.keyboard.R.drawable.ic_set_applang, "App Language",
+                        if (choice == "system") "System Language" else org.iosclone.keyboard.i18n.I18n.LANGUAGES.firstOrNull { it.first == choice }?.second ?: "English",
+                        "app_language", true) { pickAppLanguage() }
+                }
+                group.forEachIndexed { i, p ->
+                    GlassNavRow(p.icon, p.label, pageValue(p), "open_" + p.name, i < group.lastIndex) {
+                        page = p
+                        if (p == SettingsPage.UPDATE && updateAvailable) runUpdateCheck()
+                    }
+                }
             }
+        }
+    }
 
-            KeyboardStatusCard()
-            Spacer(modifier = Modifier.height(4.dp))
-
+    @Composable
+    fun PageBody(t: SettingsPage) {
+            if (t == SettingsPage.LOOK) {
             // Section 2: Appearance
+            KeyboardPreview(prefs, appearance, sizeKey = listOf(themeMode, blueAccents, fontChoice))
+            Spacer(modifier = Modifier.height(18.dp))
             IOSSectionHeader(title = "Appearance")
             IOSGroupedCard {
                 IOSSettingsActionRow(
@@ -542,13 +542,17 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Character Preview",
-                    subtitle = "Show the enlarged letter above your finger",
                     checked = keyPopups,
                     onCheckedChange = {
                         keyPopups = it
                         prefs.keyPopupsEnabled = it
-                    },
-                    showDivider = false
+                    }
+                )
+                IOSSettingsActionRow(
+                    title = "Key Font",
+                    trailingText = fontName(fontChoice),
+                    showDivider = false,
+                    onClick = { showFontSheet = true }
                 )
             }
 
@@ -561,9 +565,39 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 appearanceStore.save(it)
             }
 
+            IOSSectionHeader(title = "Animation")
+            IOSGroupedCard {
+                IOSSettingsActionRow(
+                    title = "Typing Animation",
+                    trailingText = animationNames[animationChoice] ?: "iOS",
+                    onClick = {
+                        val keys = animationNames.keys.toList()
+                        sheetSpec = IOSActionSheetSpec(
+                            title = "Typing Animation",
+                            options = keys.map { animationNames[it]!! },
+                            selectedIndex = keys.indexOf(animationChoice)
+                        ) { which -> animationChoice = keys[which]; prefs.keyPressAnimation = animationChoice }
+                    }
+                )
+                IOSSettingsActionRow(
+                    title = "Animation Speed",
+                    trailingText = speedNames[speedChoice] ?: "Normal (iOS)",
+                    showDivider = false,
+                    onClick = {
+                        val keys = speedNames.keys.toList()
+                        sheetSpec = IOSActionSheetSpec(
+                            title = "Animation Speed",
+                            options = keys.map { speedNames[it]!! },
+                            selectedIndex = keys.indexOf(speedChoice)
+                        ) { which -> speedChoice = keys[which]; prefs.animationSpeed = speedChoice }
+                    }
+                )
+            }
+            }
+            if (t == SettingsPage.SIZE) {
+            KeyboardPreview(prefs, appearance, sizeKey = listOf(keyHeight, widthPercent, horizontalBias, bottomSpacing, spaceBelow, oneHanded, dictationEnabled, blueAccents, originalKeySize, fontChoice, showLayoutEditor, showMoveButtons, keysBelow, toolsKey, emojiKeyInRow))
+            Spacer(modifier = Modifier.height(14.dp))
             IOSSectionHeader(title = "Size & Position")
-            KeyboardPreview(prefs, appearance, sizeKey = listOf(keyHeight, widthPercent, horizontalBias, bottomSpacing, spaceBelow, oneHanded, dictationEnabled, blueAccents, originalKeySize, fontChoice, showLayoutEditor, keysBelow, toolsKey, emojiKeyInRow))
-            Spacer(modifier = Modifier.height(10.dp))
             IOSGroupedCard {
                 IOSSettingsSliderRow(
                     title = "Keyboard Height",
@@ -638,15 +672,17 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         spaceBelow = it.toInt()
                         prefs.spaceBelowPercent = it.toInt()
                     },
+                    showDivider = false,
                     valueDisplay = if (spaceBelow >= 100) "Normal" else if (spaceBelow <= 0) "None" else "$spaceBelow%"
                 )
                 Text(
                     if (org.iosclone.keyboard.service.IOSInputMethodService.usesGestureNavigation(context))
-                        "Lower it to bring the space bar closer to the bottom edge. To remove the bar under the keys completely, turn off Keys Below the Keyboard in Languages & Layouts."
+                        "Lower it to bring the space bar closer to the bottom edge. To remove the bar under the keys completely, turn off Keys Below the Keyboard in Keys & Popups."
                     else "Lower it to bring the space bar closer to the bottom. The three navigation buttons keep their own space; with gesture navigation the keys can go all the way down.",
                     fontSize = 13.sp, color = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 13.dp)
                 )
+                GlassDivider()
                 IOSSettingsActionRow(
                     title = "One-Handed Keyboard",
                     trailingText = when (oneHanded) {
@@ -691,9 +727,10 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     showDivider = false
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             SizeExtrasSection(prefs)
-
+            }
+            if (t == SettingsPage.SOUND) {
             // Section 3: Audio & Haptics
             IOSSectionHeader(title = "Key Sounds & Haptics")
             IOSGroupedCard {
@@ -735,7 +772,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 }
                 IOSSettingsToggleRow(
                     title = "Haptic Feedback",
-                    subtitle = "Apple Taptic Engine micro-click replication",
                     checked = hapticsEnabled,
                     onCheckedChange = {
                         hapticsEnabled = it
@@ -786,49 +822,14 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         )
                     }
                 }
-                IOSSettingsActionRow(
-                    title = "Typing Animation",
-                    subtitle = "What a key does when you tap it",
-                    trailingText = animationNames[animationChoice] ?: "iOS",
-                    onClick = {
-                        val keys = animationNames.keys.toList()
-                        sheetSpec = IOSActionSheetSpec(
-                            title = "Typing Animation",
-                            options = keys.map { animationNames[it]!! },
-                            selectedIndex = keys.indexOf(animationChoice)
-                        ) { which -> animationChoice = keys[which]; prefs.keyPressAnimation = animationChoice }
-                    }
-                )
-                IOSSettingsActionRow(
-                    title = "Animation Speed",
-                    subtitle = "How fast keys, popups and menus animate",
-                    trailingText = speedNames[speedChoice] ?: "Normal (iOS)",
-                    onClick = {
-                        val keys = speedNames.keys.toList()
-                        sheetSpec = IOSActionSheetSpec(
-                            title = "Animation Speed",
-                            options = keys.map { speedNames[it]!! },
-                            selectedIndex = keys.indexOf(speedChoice)
-                        ) { which -> speedChoice = keys[which]; prefs.animationSpeed = speedChoice }
-                    }
-                )
-                IOSSettingsActionRow(
-                    title = "Key Font",
-                    subtitle = "The lettering on the keys",
-                    trailingText = fontName(fontChoice),
-                    showDivider = false,
-                    onClick = { showFontSheet = true }
-                )
             }
-
             }
-            if (t == SettingsTab.TYPING) {
+            if (t == SettingsPage.TYPING) {
             // Section 4: Typing & Autocorrect
             IOSSectionHeader(title = "Typing & Autocorrect")
             IOSGroupedCard {
                 IOSSettingsToggleRow(
                     title = "Auto-Correction",
-                    subtitle = "Automatically corrects typos using offline dictionary",
                     checked = autocorrect,
                     onCheckedChange = {
                         autocorrect = it
@@ -836,8 +837,16 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     }
                 )
                 IOSSettingsToggleRow(
+                    title = "Gentle correction (PT-BR)",
+                    subtitle = "Keep slang and abbreviations. Suggest uncertain changes without replacing your words.",
+                    checked = conservativePortuguese,
+                    onCheckedChange = {
+                        conservativePortuguese = it
+                        prefs.conservativePortuguese = it
+                    }
+                )
+                IOSSettingsToggleRow(
                     title = "Auto-Capitalization",
-                    subtitle = "Capitalize the first word of each sentence",
                     checked = autoCapitalization,
                     onCheckedChange = {
                         autoCapitalization = it
@@ -846,7 +855,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Predictive Text Bar",
-                    subtitle = "Show 3-column iOS suggestion strip",
                     checked = predictiveText,
                     onCheckedChange = {
                         predictiveText = it
@@ -855,7 +863,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Glide / Gesture Typing",
-                    subtitle = "Continuous swipe gestures across letters",
                     checked = gestureTyping,
                     onCheckedChange = {
                         gestureTyping = it
@@ -864,10 +871,67 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 if (gestureTyping) IOSSettingsToggleRow(
                     title = "Show Swipe Trail",
-                    subtitle = "Draw a line behind your finger while you glide",
                     checked = glideTrail,
                     onCheckedChange = { glideTrail = it; prefs.showGlideTrail = it }
                 )
+                IOSSettingsToggleRow(
+                    title = "Double-Tap Space for Period",
+                    checked = doubleSpacePeriod,
+                    onCheckedChange = {
+                        doubleSpacePeriod = it
+                        prefs.doubleSpacePeriodEnabled = it
+                    }
+                )
+                IOSSettingsToggleRow(
+                    title = "Spacebar Cursor Trackpad",
+                    checked = spacebarTrackpad,
+                    onCheckedChange = {
+                        spacebarTrackpad = it
+                        prefs.spacebarTrackpadEnabled = it
+                    },
+                    showDivider = false
+                )
+            }
+            IOSSectionHeader(title = "Gestures")
+            run {
+            IOSGroupedCard {
+                IOSSettingsToggleRow(
+                    title = "Swipe Space Bar to Move Cursor",
+                    subtitle = "Slide along the space bar to move the cursor without holding first",
+                    checked = spaceSwipe,
+                    onCheckedChange = { spaceSwipe = it; prefs.spaceSwipeCursor = it }
+                )
+                IOSSettingsToggleRow(
+                    title = "Swipe to Undo and Redo",
+                    subtitle = "Swipe left across the prediction bar to undo, right to redo",
+                    checked = swipeUndo,
+                    onCheckedChange = { swipeUndo = it; prefs.swipeUndoRedo = it }
+                )
+                var swipeClose by remember { mutableStateOf(prefs.swipeDownToClose) }
+                IOSSettingsToggleRow(
+                    title = "Swipe Down to Close",
+                    subtitle = "Pull down from the prediction bar to hide the keyboard. With glide typing off, from a letter key too",
+                    checked = swipeClose,
+                    onCheckedChange = { swipeClose = it; prefs.swipeDownToClose = it }
+                )
+                IOSSettingsToggleRow(
+                    title = "Drag Selected Text",
+                    subtitle = "With text selected, hold the space bar and slide to move it (no copy or cut). Rest a second finger to select",
+                    checked = dragSel,
+                    onCheckedChange = { dragSel = it; prefs.dragSelectedText = it }
+                )
+                IOSSettingsToggleRow(
+                    title = "Swipe Left on ⌫ to Delete Words",
+                    subtitle = "Drag left from delete to select whole words, let go to delete them",
+                    checked = swipeDelete,
+                    onCheckedChange = { swipeDelete = it; prefs.swipeToDeleteWords = it },
+                    showDivider = false
+                )
+            }
+            }
+            IOSSectionHeader(title = "Advanced")
+            run {
+            IOSGroupedCard {
                 IOSSettingsSliderRow(
                     title = "Long-Press Delay",
                     value = longPressDelay.toFloat(),
@@ -899,23 +963,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         context.startActivity(Intent(context, org.iosclone.keyboard.settings.KeyCustomizationActivity::class.java))
                     }
                 )
-                IOSSettingsToggleRow(
-                    title = "Double-Tap Space for Period",
-                    checked = doubleSpacePeriod,
-                    onCheckedChange = {
-                        doubleSpacePeriod = it
-                        prefs.doubleSpacePeriodEnabled = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Spacebar Cursor Trackpad",
-                    subtitle = "Hold spacebar and drag to smoothly move cursor",
-                    checked = spacebarTrackpad,
-                    onCheckedChange = {
-                        spacebarTrackpad = it
-                        prefs.spacebarTrackpadEnabled = it
-                    }
-                )
                 IOSSettingsActionRow(
                     title = "Spell Check in Apps",
                     subtitle = "Red underlines and fixes in other apps: choose iOS Keyboard as Android's spell checker",
@@ -928,35 +975,158 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         for (i in intents) {
                             try { context.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); break } catch (_: Exception) {}
                         }
+                    },
+                    showDivider = false
+                )
+            }
+            }
+            IOSSectionHeader(title = "Text Replacement")
+            IOSGroupedCard {
+                IOSSettingsActionRow(
+                    title = "Text Replacement",
+                    trailingText = "${replacements.getAllShortcuts().size}",
+                    onClick = {
+                        val all = replacements.getAllShortcuts().toList()
+                        sheetSpec = IOSActionSheetSpec(
+                            title = "Text Replacement",
+                            options = listOf("Add Shortcut…") + all.map { (k, v) -> "$k  →  $v" }
+                        ) { which ->
+                            if (which == 0) {
+                                alertSpec = IOSAlertSpec(
+                                    title = "New Shortcut",
+                                    message = "Type it as  shortcut = phrase  (e.g. omw = On my way!)",
+                                    inputHint = "omw = On my way!",
+                                    inputInitial = "",
+                                    confirmText = "Save",
+                                    dismissText = "Cancel",
+                                    onConfirm = { raw ->
+                                        val parts = raw.split("=", limit = 2).map { it.trim() }
+                                        if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) {
+                                            replacements.addOrUpdateShortcut(parts[0], parts[1])
+                                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Shortcut saved"), Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Use: shortcut = phrase"), Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                )
+                            } else {
+                                val (k, v) = all[which - 1]
+                                alertSpec = IOSAlertSpec(
+                                    title = "Delete “$k”?",
+                                    message = v,
+                                    confirmText = "Delete",
+                                    dismissText = "Cancel",
+                                    destructive = true,
+                                    onConfirm = { replacements.deleteShortcut(k) }
+                                )
+                            }
+                        }
+                    }
+                )
+                MyEmailAddressesRow(onSheet = { sheetSpec = it }, onAlert = { alertSpec = it })
+            }
+            }
+            if (t == SettingsPage.KEYS) {
+            IOSSectionHeader(title = "Keys")
+            IOSGroupedCard {
+                IOSSettingsToggleRow(
+                    title = "Dedicated Number Row",
+                    checked = showNumberRow,
+                    onCheckedChange = {
+                        showNumberRow = it
+                        prefs.showNumberRow = it
                     }
                 )
                 IOSSettingsToggleRow(
-                    title = "Swipe Space Bar to Move Cursor",
-                    subtitle = "Slide along the space bar to move the cursor without holding first",
-                    checked = spaceSwipe,
-                    onCheckedChange = { spaceSwipe = it; prefs.spaceSwipeCursor = it }
+                    title = "Comma Key (,) Near Spacebar",
+                    checked = showCommaKey,
+                    onCheckedChange = {
+                        showCommaKey = it
+                        prefs.showCommaKey = it
+                    }
                 )
                 IOSSettingsToggleRow(
-                    title = "Swipe to Undo and Redo",
-                    subtitle = "Swipe left across the prediction bar to undo, right to redo",
-                    checked = swipeUndo,
-                    onCheckedChange = { swipeUndo = it; prefs.swipeUndoRedo = it }
+                    title = "Period Key (.) Near Spacebar",
+                    checked = showPeriodKey,
+                    onCheckedChange = {
+                        showPeriodKey = it
+                        prefs.showPeriodKey = it
+                    }
                 )
                 IOSSettingsToggleRow(
-                    title = "Drag Selected Text",
-                    subtitle = "With text selected, hold the space bar and slide to move it (no copy or cut). Rest a second finger to select",
-                    checked = dragSel,
-                    onCheckedChange = { dragSel = it; prefs.dragSelectedText = it }
+                    title = "Gboard-Style Symbols",
+                    subtitle = "Number and symbol pages laid out like Gboard instead of iOS",
+                    checked = gboardSymbols,
+                    onCheckedChange = { gboardSymbols = it; prefs.gboardSymbols = it }
                 )
                 IOSSettingsToggleRow(
-                    title = "Swipe Left on ⌫ to Delete Words",
-                    subtitle = "Drag left from delete to select whole words, let go to delete them",
-                    checked = swipeDelete,
-                    onCheckedChange = { swipeDelete = it; prefs.swipeToDeleteWords = it }
+                    title = "Keys Below the Keyboard",
+                    subtitle = "Show an extra row of shortcuts below the space bar",
+                    checked = keysBelow,
+                    onCheckedChange = { keysBelow = it; prefs.keysBelowKeyboard = it }
                 )
+                if (!keysBelow && !toolsKey && prefs.enabledLanguages.size > 1) {
+                    IOSSettingsToggleRow(
+                        title = "Language switch key",
+                        subtitle = "You can also hold the emoji key to choose a language",
+                        checked = globeInRow,
+                        onCheckedChange = { globeInRow = it; prefs.showGlobeInRow = it }
+                    )
+                }
+                IOSSettingsToggleRow(
+                    title = "Tools Key (⋮)",
+                    subtitle = if (!keysBelow) "One ⋮ key instead of the globe, emoji and mic in the bottom row. Tap it for a small bar with every tool"
+                        else "Turn off Keys Below the Keyboard to use it: one ⋮ key then holds the globe, emoji, mic and more",
+                    enabled = !keysBelow,
+                    checked = toolsKey,
+                    onCheckedChange = { toolsKey = it; prefs.toolsKey = it }
+                )
+                IOSSettingsToggleRow(
+                    title = "Long-Press for Numbers",
+                    subtitle = "Hold q–p for 1–0, with small hints on the keys",
+                    checked = longPressNumbers,
+                    onCheckedChange = { longPressNumbers = it; prefs.longPressNumbers = it }
+                )
+                IOSSettingsToggleRow(
+                    title = "Emoji Key in Keyboard",
+                    subtitle = if (keysBelow) "Next to 123 in the bottom row instead of below the keys"
+                        else if (toolsKey) "In the ⋮ Tools key (Keys Below the Keyboard is off)"
+                        else "Already in the bottom row (Keys Below the Keyboard is off)",
+                    enabled = keysBelow,
+                    checked = emojiKeyInRow || !keysBelow,
+                    onCheckedChange = {
+                        emojiKeyInRow = it
+                        prefs.emojiKeyInRow = it
+                    }
+                )
+                IOSSettingsToggleRow(
+                    title = "Microphone Key",
+                    checked = showMicKey,
+                    onCheckedChange = {
+                        showMicKey = it
+                        prefs.showMicKey = it
+                    },
+                    showDivider = true
+                )
+                IOSSettingsActionRow(
+                    title = "Move Buttons",
+                    subtitle = "Drag comma, period, emoji, mic and the others where you want them",
+                    trailingText = if (remember(showMoveButtons) { prefs.buttonSpots.isStandard }) "Standard" else "Custom",
+                    onClick = { showMoveButtons = true },
+                    showDivider = false
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            KeysPopupsSection(prefs, dialogs, popupDelay = longPressDelay,
+                onPopupDelay = { longPressDelay = it; prefs.longPressDelayMs = it },
+                onQuickSymbols = { longPressNumbers = true; longPressDelay = prefs.longPressDelayMs })
+            }
+            if (t == SettingsPage.WRITING) {
+            IOSSectionHeader(title = "Writing Tools")
+            IOSGroupedCard {
                 IOSSettingsToggleRow(
                     title = "Writing Tools Button",
-                    subtitle = "Siri button in the prediction bar (Proofread, Rewrite, Summarize)",
+                    subtitle = "In the prediction bar: Proofread, Rewrite, Summarize",
                     checked = writingTools,
                     onCheckedChange = {
                         writingTools = it
@@ -1053,7 +1223,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 }
                 if (aiProvider != "custom" && geminiApiKey.isNotBlank()) IOSSettingsActionRow(
                     title = "Gemini Model",
-                    subtitle = "Pick from the models your key can use right now",
                     trailingText = if (loadingModels == "gemini") "Loading models…" else geminiModelName,
                     onClick = {
                         pickModel("gemini", prefs.geminiApiKey, "", geminiModelName) { v ->
@@ -1067,7 +1236,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     onClick = {
                         alertSpec = IOSAlertSpec(
                             title = "Gemini API Key",
-                            message = "Enter your Google Gemini API key to power Apple Intelligence Writing Tools with zero battery drain.",
+                            message = "Paste your own Google Gemini key. Writing Tools uses it to work on your text.",
                             inputInitial = prefs.geminiApiKey,
                             inputHint = "Paste Gemini API Key",
                             inputPassword = true,
@@ -1091,57 +1260,13 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         )
                     }
                 )
-                IOSSettingsActionRow(
-                    title = "Text Replacement",
-                    trailingText = "${replacements.getAllShortcuts().size}",
-                    onClick = {
-                        val all = replacements.getAllShortcuts().toList()
-                        sheetSpec = IOSActionSheetSpec(
-                            title = "Text Replacement",
-                            options = listOf("Add Shortcut…") + all.map { (k, v) -> "$k  →  $v" }
-                        ) { which ->
-                            if (which == 0) {
-                                alertSpec = IOSAlertSpec(
-                                    title = "New Shortcut",
-                                    message = "Type it as  shortcut = phrase  (e.g. omw = On my way!)",
-                                    inputHint = "omw = On my way!",
-                                    inputInitial = "",
-                                    confirmText = "Save",
-                                    dismissText = "Cancel",
-                                    onConfirm = { raw ->
-                                        val parts = raw.split("=", limit = 2).map { it.trim() }
-                                        if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) {
-                                            replacements.addOrUpdateShortcut(parts[0], parts[1])
-                                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Shortcut saved"), Toast.LENGTH_SHORT).show()
-                                        } else {
-                                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Use: shortcut = phrase"), Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                )
-                            } else {
-                                val (k, v) = all[which - 1]
-                                alertSpec = IOSAlertSpec(
-                                    title = "Delete “$k”?",
-                                    message = v,
-                                    confirmText = "Delete",
-                                    dismissText = "Cancel",
-                                    destructive = true,
-                                    onConfirm = { replacements.deleteShortcut(k) }
-                                )
-                            }
-                        }
-                    },
-                    showDivider = false
-                )
             }
-
-            PrivacySection(prefs)
-
+            }
+            if (t == SettingsPage.DICTATION) {
             IOSSectionHeader(title = "Dictation")
             IOSGroupedCard {
                 IOSSettingsToggleRow(
                     title = "Enable Dictation",
-                    subtitle = "Shows the mic under the keys",
                     checked = dictationEnabled,
                     onCheckedChange = {
                         dictationEnabled = it
@@ -1191,6 +1316,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                             else -> "${prefs.activeLanguage.localName} · ${modelInfo.sizeMb} MB download (Vosk, open source)"
                         },
                         trailingText = if (voiceModelReady) "Delete" else if (voiceModelProgress >= 0) null else "Download",
+                        asButton = true,
                         showChevron = false,
                         onClick = {
                             if (voiceModelProgress in 0..99) return@IOSSettingsActionRow
@@ -1216,7 +1342,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 }
                 IOSSettingsToggleRow(
                     title = "Auto-Capitalization",
-                    subtitle = "Capitalize the first word of each dictated sentence",
                     checked = dictationAutoPunctuation,
                     onCheckedChange = {
                         dictationAutoPunctuation = it
@@ -1234,9 +1359,8 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     }
                 )
             }
-
             }
-            if (t == SettingsTab.LANGUAGES) {
+            if (t == SettingsPage.LANGUAGES) {
             // Section 5: Languages & Layouts
             IOSSectionHeader(title = "Languages & Layouts")
             IOSGroupedCard {
@@ -1256,7 +1380,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsActionRow(
                     title = "Downloaded Languages",
-                    subtitle = "See and delete autocorrect and prediction downloads",
                     trailingText = downloadedItems.takeIf { it.isNotEmpty() }?.let { org.iosclone.keyboard.settings.DownloadedPacks.size(org.iosclone.keyboard.settings.DownloadedPacks.totalBytes(it)) },
                     onClick = { downloadedItems = org.iosclone.keyboard.settings.DownloadedPacks.list(context); showDownloads = true },
                     showDivider = true
@@ -1270,133 +1393,11 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         prefs.multilingualTyping = it
                     }
                 )
-                IOSSettingsToggleRow(
-                    title = "Dedicated Number Row",
-                    subtitle = "Display 5th row with numbers 1-0 above QWERTY",
-                    checked = showNumberRow,
-                    onCheckedChange = {
-                        showNumberRow = it
-                        prefs.showNumberRow = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Comma Key (,) Near Spacebar",
-                    subtitle = "Place a comma key left of the spacebar",
-                    checked = showCommaKey,
-                    onCheckedChange = {
-                        showCommaKey = it
-                        prefs.showCommaKey = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Period Key (.) Near Spacebar",
-                    subtitle = "Place full-stop key next to spacebar",
-                    checked = showPeriodKey,
-                    onCheckedChange = {
-                        showPeriodKey = it
-                        prefs.showPeriodKey = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Gboard-Style Symbols",
-                    subtitle = "Number and symbol pages laid out like Gboard instead of iOS",
-                    checked = gboardSymbols,
-                    onCheckedChange = { gboardSymbols = it; prefs.gboardSymbols = it }
-                )
-                IOSSettingsToggleRow(
-                    title = "Keys Below the Keyboard",
-                    subtitle = "Globe, emoji and mic under the keys like iOS. Off: they move into the bottom row and the space below goes away",
-                    checked = keysBelow,
-                    onCheckedChange = { keysBelow = it; prefs.keysBelowKeyboard = it }
-                )
-                IOSSettingsToggleRow(
-                    title = "Tools Key (⋮)",
-                    subtitle = if (!keysBelow) "One ⋮ key instead of the globe, emoji and mic in the bottom row. Tap it for a small bar with every tool"
-                        else "Turn off Keys Below the Keyboard to use it: one ⋮ key then holds the globe, emoji, mic and more",
-                    enabled = !keysBelow,
-                    checked = toolsKey,
-                    onCheckedChange = { toolsKey = it; prefs.toolsKey = it }
-                )
-                IOSSettingsToggleRow(
-                    title = "Long-Press for Numbers",
-                    subtitle = "Hold q–p for 1–0, with small hints on the keys",
-                    checked = longPressNumbers,
-                    onCheckedChange = { longPressNumbers = it; prefs.longPressNumbers = it }
-                )
-                IOSSettingsToggleRow(
-                    title = "Emoji Key in Keyboard",
-                    subtitle = if (keysBelow) "Next to 123 in the bottom row instead of below the keys"
-                        else if (toolsKey) "In the ⋮ Tools key (Keys Below the Keyboard is off)"
-                        else "Already in the bottom row (Keys Below the Keyboard is off)",
-                    enabled = keysBelow,
-                    checked = emojiKeyInRow || !keysBelow,
-                    onCheckedChange = {
-                        emojiKeyInRow = it
-                        prefs.emojiKeyInRow = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Microphone Key",
-                    subtitle = "Show the dictation key below the keys",
-                    checked = showMicKey,
-                    onCheckedChange = {
-                        showMicKey = it
-                        prefs.showMicKey = it
-                    },
-                    showDivider = false
-                )
             }
-            KeysPopupsSection(prefs, dialogs, popupDelay = longPressDelay,
-                onPopupDelay = { longPressDelay = it; prefs.longPressDelayMs = it },
-                onQuickSymbols = { longPressNumbers = true; longPressDelay = prefs.longPressDelayMs })
             WordListsSection(prefs, dialogs)
-
+            LanguageOptionsSection(prefs, enabledLanguages, dialogs)
             }
-            if (t == SettingsTab.TOOLS) {
-            // Section 6: Clipboard Manager
-            IOSSectionHeader(title = "Clipboard Manager")
-            IOSGroupedCard {
-                IOSSettingsToggleRow(
-                    title = "Clipboard History",
-                    subtitle = "Save recent clips with pin and delete options",
-                    checked = clipboardHistory,
-                    onCheckedChange = {
-                        clipboardHistory = it
-                        prefs.clipboardHistoryEnabled = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Clipboard Button",
-                    subtitle = "Opens your history from the prediction bar",
-                    checked = showClipboardButton,
-                    onCheckedChange = {
-                        showClipboardButton = it
-                        prefs.showClipboardButton = it
-                    }
-                )
-                IOSSettingsToggleRow(
-                    title = "Suggest Recent Clipboard in Strip",
-                    checked = clipboardAutoSuggest,
-                    onCheckedChange = {
-                        clipboardAutoSuggest = it
-                        prefs.clipboardAutoSuggest = it
-                    }
-                )
-                ClipboardExpiryRow(prefs, dialogs)
-                IOSSettingsActionRow(
-                    title = "Clear Clipboard History",
-                    showChevron = false,
-                    onClick = {
-                        ClipboardDatabase(context).clearAll()
-                        Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Clipboard history cleared"), Toast.LENGTH_SHORT).show()
-                    },
-                    showDivider = false
-                )
-            }
-            ToolbarSection(prefs, dialogs)
-
-            }
-            if (t == SettingsTab.LANGUAGES) {
+            if (t == SettingsPage.TRANSLATE) {
             // Section 7: Translate (on-device)
             IOSSectionHeader(title = "Translate")
             IOSGroupedCard {
@@ -1441,16 +1442,65 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsToggleRow(
                     title = "Translate Button",
-                    subtitle = "Replace the mic key with a Translate key",
                     checked = translateKey,
                     enabled = translationEnabled,
                     showDivider = false,
                     onCheckedChange = { translateKey = it; prefs.translateKey = it }
                 )
             }
-
             }
-            if (t == SettingsTab.TOOLS) {
+            if (t == SettingsPage.CLIPBOARD) {
+            // Section 6: Clipboard Manager
+            IOSSectionHeader(title = "Clipboard")
+            IOSGroupedCard {
+                IOSSettingsToggleRow(
+                    title = "Clipboard History",
+                    checked = clipboardHistory,
+                    onCheckedChange = {
+                        clipboardHistory = it
+                        prefs.clipboardHistoryEnabled = it
+                    }
+                )
+                IOSSettingsToggleRow(
+                    title = "Clipboard Button",
+                    checked = showClipboardButton,
+                    onCheckedChange = {
+                        showClipboardButton = it
+                        prefs.showClipboardButton = it
+                    }
+                )
+                IOSSettingsActionRow(
+                    title = "Clear Clipboard History",
+                    showChevron = false,
+                    onClick = {
+                        ClipboardDatabase(context).clearAll()
+                        Toast.makeText(context, org.iosclone.keyboard.i18n.tr("Clipboard history cleared"), Toast.LENGTH_SHORT).show()
+                    },
+                    showDivider = false
+                )
+            }
+            IOSSectionHeader(title = "Clipboard Advanced")
+            run {
+            IOSGroupedCard {
+                IOSSettingsToggleRow(
+                    title = "Suggest Recent Clipboard in Strip",
+                    subtitle = "Show Paste for two minutes after copying, including beside autofill.",
+                    checked = clipboardAutoSuggest,
+                    onCheckedChange = {
+                        clipboardAutoSuggest = it
+                        prefs.clipboardAutoSuggest = it
+                    }
+                )
+                CodesFromNotificationsRow(prefs, dialogs)
+                ClipboardExpiryRow(prefs, dialogs)
+                ClipboardKeepRow(prefs, dialogs, showDivider = false)
+            }
+            }
+            }
+            if (t == SettingsPage.TOOLBAR) {
+            ToolbarSection(prefs, dialogs)
+            }
+            if (t == SettingsPage.EMOJI) {
             // Section 8: iOS 26.4 Emojis (Device Adaptive)
             val isNothing = DeviceDetector.isNothingPhone()
             val brandDisplay = DeviceDetector.getBrandDisplayName()
@@ -1531,7 +1581,27 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 }
             }
 
-            // Section 9: Software Update
+            GifsSection(prefs, dialogs)
+            }
+            if (t == SettingsPage.PRIVACY) {
+            PrivacySection(prefs)
+            Spacer(modifier = Modifier.height(16.dp))
+            IOSSectionHeader(title = "Privacy")
+            IOSGroupedCard {
+                IOSSettingsActionRow(
+                    title = "Privacy Guarantee",
+                    showDivider = false,
+                    onClick = {
+                        alertSpec = IOSAlertSpec(
+                            title = "Privacy Guarantee",
+                            message = org.iosclone.keyboard.i18n.tr("Typing, learned words and clipboard history stay on your phone. No analytics, no tracking. The only optional network features are Writing Tools (Gemini, with your own key), GIFs (GIPHY or KLIPY, with your own key; what you type in GIF search is sent to the service you picked), the one-time Translate language downloads and update checks — each can be turned off.") + "\n\n" +
+                                org.iosclone.keyboard.i18n.tr("Codes from Notifications (off unless you turn it on) looks for login codes on your phone and keeps the last one in memory for three minutes.")
+                        )
+                    }
+                )
+            }
+            }
+            if (t == SettingsPage.BACKUP) {
             IOSSectionHeader(title = "Share Setup")
             IOSGroupedCard {
                 IOSSettingsActionRow(
@@ -1541,7 +1611,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsActionRow(
                     title = "Import a Setup",
-                    subtitle = "Use a setup link someone sent you",
                     onClick = {
                         val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
                             ?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
@@ -1553,108 +1622,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                             confirmText = "Import", dismissText = "Cancel"
                         ) { v -> offerImport(org.iosclone.keyboard.settings.ShareSetup.findCode(v)) }
                     },
-                    showDivider = false
-                )
-            }
-
-            }
-            if (t == SettingsTab.ABOUT) {
-            IOSSectionHeader(title = "Software Update")
-            IOSGroupedCard {
-                IOSSettingsActionRow(
-                    title = "Software Update",
-                    subtitle = if (updateProgress in 0..99) "Downloading update: $updateProgress%…" else updateSubtitle,
-                    trailingText = when {
-                        isCheckingUpdate -> "Checking…"
-                        updateProgress in 0..99 -> "$updateProgress%"
-                        else -> "Check"
-                    },
-                    onClick = { runUpdateCheck() }
-                )
-                IOSSettingsToggleRow(
-                    title = "Automatic Updates",
-                    subtitle = "Check GitHub for new releases twice a day and install them",
-                    checked = autoUpdate,
-                    onCheckedChange = {
-                        autoUpdate = it
-                        prefs.autoUpdateEnabled = it
-                        onAutoUpdateChanged(it)
-                    },
-                    showDivider = autoUpdate
-                )
-                if (autoUpdate) {
-                    IOSSettingsToggleRow(
-                        title = "Download on Wi-Fi Only",
-                        subtitle = "Saves mobile data (updates are ~20 MB)",
-                        checked = autoUpdateWifiOnly,
-                        onCheckedChange = {
-                            autoUpdateWifiOnly = it
-                            prefs.autoUpdateWifiOnly = it
-                            onAutoUpdateChanged(autoUpdate)
-                        },
-                        showDivider = false
-                    )
-                }
-            }
-
-            // Section 10: About & Privacy
-            IOSSectionHeader(title = "About & Privacy")
-            IOSGroupedCard {
-                IOSSettingsActionRow(
-                    title = "Privacy",
-                    subtitle = "No keylogging, no telemetry",
-                    onClick = {
-                        alertSpec = IOSAlertSpec(
-                            title = "Privacy Guarantee",
-                            message = "Typing, learned words and clipboard history stay on your phone. No analytics, no tracking. The only optional network features are Writing Tools (Gemini, with your own key), the one-time Translate language downloads and update checks — each can be turned off."
-                        )
-                    }
-                )
-                IOSSettingsActionRow(
-                    title = "Credits",
-                    subtitle = "Includes fixes from Coopsec161's fork",
-                    onClick = {
-                        alertSpec = IOSAlertSpec(
-                            title = "Credits",
-                            message = "Built by qxmcu.\n\nThe bottom-gap fix, German keyboard, auto-capitalization and settings dialog work come from Coopsec161's fork (github.com/Coopsec161/ios-keyboard-android). Thank you!\n\nAutocorrect uses SymSpell by Wolf Garbe (MIT) with word frequencies from Google Books Ngram (CC BY 3.0) and SCOWL.",
-                            confirmText = "OK",
-                            neutralText = "Open Fork",
-                            onNeutral = {
-                                try {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Coopsec161/ios-keyboard-android")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                } catch (_: Exception) {}
-                            }
-                        )
-                    }
-                )
-                IOSSettingsActionRow(
-                    title = "Legal",
-                    subtitle = "Not affiliated with Apple Inc.",
-                    onClick = {
-                        alertSpec = IOSAlertSpec(
-                            title = "Disclaimer",
-                            message = "iOS Keyboard for Android is an independent, unofficial open-source project. It is not made, endorsed or sponsored by Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence and Liquid Glass are trademarks of Apple Inc. and are used only to describe the style this keyboard follows.\n\nThe code, icons and the round Writing Tools symbol are original work, not Apple assets. Writing Tools uses your own Google Gemini key and is not Apple Intelligence.\n\nProvided as is, without warranty (Apache License 2.0).",
-                            confirmText = "OK",
-                            neutralText = "Full Text",
-                            onNeutral = {
-                                try {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/qxmcu/ios-keyboard-android/blob/main/DISCLAIMER.md")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                } catch (_: Exception) {}
-                            }
-                        )
-                    }
-                )
-                IOSSettingsActionRow(
-                    title = "Version",
-                    trailingText = currentVersion,
-                    showChevron = false,
-                    onClick = {}
-                )
-                IOSSettingsActionRow(
-                    title = "Open Source License",
-                    trailingText = "Apache 2.0",
-                    showChevron = false,
-                    onClick = {},
                     showDivider = false
                 )
             }
@@ -1708,7 +1675,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 )
                 IOSSettingsActionRow(
                     title = "Uninstall iOS Keyboard",
-                    subtitle = "Safely uninstalls app with automatic data backup",
                     titleColor = Color(0xFFFF3B30),
                     showChevron = true,
                     showDivider = false,
@@ -1735,16 +1701,118 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     }
                 )
             }
-
             }
-            Spacer(modifier = Modifier.navigationBarsPadding().height(118.dp))
+            if (t == SettingsPage.UPDATE) {
+            IOSSectionHeader(title = "Software Update")
+            IOSGroupedCard {
+                IOSSettingsActionRow(
+                    title = "Software Update",
+                    subtitle = if (updateProgress in 0..99) "Downloading update: $updateProgress%…" else updateSubtitle,
+                    trailingText = when {
+                        isCheckingUpdate -> "Checking…"
+                        updateProgress in 0..99 -> "$updateProgress%"
+                        else -> "Check"
+                    },
+                    asButton = true,
+                    onClick = { runUpdateCheck() }
+                )
+                IOSSettingsToggleRow(
+                    title = "Automatic Updates",
+                    subtitle = "Check GitHub for new releases twice a day and install them",
+                    checked = autoUpdate,
+                    onCheckedChange = {
+                        autoUpdate = it
+                        prefs.autoUpdateEnabled = it
+                        onAutoUpdateChanged(it)
+                    },
+                    showDivider = autoUpdate
+                )
+                if (autoUpdate) {
+                    IOSSettingsToggleRow(
+                        title = "Download on Wi-Fi Only",
+                        checked = autoUpdateWifiOnly,
+                        onCheckedChange = {
+                            autoUpdateWifiOnly = it
+                            prefs.autoUpdateWifiOnly = it
+                            onAutoUpdateChanged(autoUpdate)
+                        },
+                        showDivider = false
+                    )
+                }
+            }
+            }
+            if (t == SettingsPage.ABOUT) {
+            // About
+            IOSSectionHeader(title = "About")
+            IOSGroupedCard {
+                IOSSettingsActionRow(
+                    title = "iOS Keyboard website",
+                    onClick = {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        } catch (_: Exception) {
+                            Toast.makeText(context, org.iosclone.keyboard.i18n.tr("No browser found"), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                )
+                IOSSettingsActionRow(
+                    title = "Credits",
+                    onClick = {
+                        alertSpec = IOSAlertSpec(
+                            title = "Credits",
+                            message = "Built by qxmcu.\n\nThe bottom-gap fix, German keyboard, auto-capitalization and settings dialog work come from Coopsec161's fork (github.com/Coopsec161/ios-keyboard-android). Thank you!\n\nAutocorrect uses SymSpell by Wolf Garbe (MIT) with word frequencies from Google Books Ngram (CC BY 3.0) and SCOWL.",
+                            confirmText = "OK",
+                            neutralText = "Open Fork",
+                            onNeutral = {
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Coopsec161/ios-keyboard-android")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } catch (_: Exception) {}
+                            }
+                        )
+                    }
+                )
+                IOSSettingsActionRow(
+                    title = "Legal",
+                    onClick = {
+                        alertSpec = IOSAlertSpec(
+                            title = "Disclaimer",
+                            message = "iOS Keyboard for Android is an independent, unofficial open-source project. It is not made, endorsed or sponsored by Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence and Liquid Glass are trademarks of Apple Inc. and are used only to describe the style this keyboard follows.\n\nThe code, icons and the round Writing Tools symbol are original work, not Apple assets. Writing Tools uses your own Google Gemini key and is not Apple Intelligence.\n\nProvided as is, without warranty (GNU GPL 3.0).",
+                            confirmText = "OK",
+                            neutralText = "Full Text",
+                            onNeutral = {
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/qxmcu/ios-keyboard-android/blob/main/DISCLAIMER.md")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } catch (_: Exception) {}
+                            }
+                        )
+                    }
+                )
+                IOSSettingsActionRow(
+                    title = "Version",
+                    trailingText = currentVersion,
+                    showChevron = false,
+                    onClick = {}
+                )
+                IOSSettingsActionRow(
+                    title = "Open Source License",
+                    trailingText = "GPL-3.0",
+                    showChevron = false,
+                    onClick = {},
+                    showDivider = false
+                )
+            }
+            }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalRowFocus provides focus) {
+            PageStack(page, onHome = { page = SettingsPage.HOME },
+                home = { GlassPage("Settings", homeScroll, "page_HOME", null) { HomePage() } },
+                detail = { t -> GlassPage(t.label, rememberScrollState(), "page_${t.name}", { page = SettingsPage.HOME }) { PageBody(t) } })
         }
-        }
-        }
-        SettingsTabBar(tab, { picked ->
-            // Like iOS: tapping the tab you are on scrolls it back to the top.
-            if (picked == tab) scope.launch { scrollStates.getValue(picked).animateScrollTo(0) } else tab = picked
-        }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp))
+        // Back closes the keyboard first (so the results can be read), then clears the search.
+        val keyboardUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+        androidx.activity.compose.BackHandler(enabled = page == SettingsPage.HOME && searchQuery.isNotEmpty() && !keyboardUp) { searchQuery = "" }
 
         if (showLanguagePicker) {
             IOSMultiSelectSheet(
@@ -1796,6 +1864,9 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                 },
                 onDone = { shareSummary = null }
             )
+        }
+        if (showMoveButtons) {
+            MoveButtonsSheet(prefs, appearance) { showMoveButtons = false }
         }
         if (showLayoutEditor) {
             LayoutEditorSheet(prefs, appearance) { showLayoutEditor = false }
@@ -1850,7 +1921,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
         }
         // 1.6.3 sheets (Colour Editor, Toolbar Tools, Custom Layouts) over the whole screen.
         overlay?.let { sheet ->
-            androidx.activity.compose.BackHandler { overlay = null }
             sheet()
         }
         sheetSpec?.let { spec ->
@@ -1860,7 +1930,6 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
             // Only close this alert: a button may already have opened the next one.
             IOSAlertDialog(spec) { if (alertSpec === spec) alertSpec = null }
         }
-    }
     }
 }
 
@@ -1907,62 +1976,47 @@ private fun KeyboardStatusCard() {
         }
     }
     val (enabled, selected) = state
-    val green = Color(0xFF34C759)
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
 
-    IOSSectionHeader(title = "Setup")
+    if (!enabled || !selected) IOSSectionHeader(title = "Setup") else Spacer(Modifier.height(14.dp))
     IOSGroupedCard {
         @Composable
-        fun step(n: Int, title: String, done: Boolean, action: String, onClick: () -> Unit, divider: Boolean) {
+        fun step(n: Int, title: String, done: Boolean, action: String, onClick: () -> Unit) {
             androidx.compose.foundation.layout.Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (!done) Modifier.clickable(onClick = onClick) else Modifier)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(if (done) glassAccent(dark) else glassCapsule(dark)),
-                    contentAlignment = androidx.compose.ui.Alignment.Center
-                ) {
-                    Text(if (done) "✓" else "$n", color = if (done) (if (dark) Color.Black else Color.White) else text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                if (done) GlassCheck(true, Modifier.padding(horizontal = 2.dp))
+                else Box(Modifier.size(28.dp).glassButtonFace(dark, androidx.compose.foundation.shape.CircleShape), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text("$n", color = text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Text(title, fontSize = 16.sp, color = text, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                if (!done) GlassCapsuleButton(action, onClick = onClick)
-                else Text("Done", fontSize = 15.sp, color = sub)
+                Text(title, fontSize = 17.sp, color = text, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+                if (!done) GlassCapsuleButton(action, onClick = onClick, prominent = true)
+                else Text("Done", fontSize = 16.sp, color = sub)
             }
-            if (divider) androidx.compose.material3.HorizontalDivider(
-                modifier = Modifier.padding(start = 54.dp), thickness = 0.5.dp,
-                color = if (dark) IOSDarkSeparator else IOSLightSeparator
-            )
+            GlassDivider(56.dp)
         }
-        step(1, "Turn on iOS Keyboard", enabled, "Open Settings", {
-            context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }, true)
-        step(2, "Choose it as your keyboard", selected, "Choose", {
-            (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showInputMethodPicker()
-        }, true)
-        // 3. Try it here
+        // The steps go away once the keyboard is on and chosen.
+        if (!enabled || !selected) {
+            step(1, "Turn on iOS Keyboard", enabled, "Open Settings") {
+                context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            step(2, "Choose it as your keyboard", selected, "Choose") {
+                (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showInputMethodPicker()
+            }
+        }
+        // Try it here
         var sample by remember { mutableStateOf("") }
         androidx.compose.foundation.text.BasicTextField(
             value = sample,
             onValueChange = { sample = it },
-            textStyle = androidx.compose.ui.text.TextStyle(color = text, fontSize = 16.sp),
+            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = SettingsFont, color = text, fontSize = 17.sp),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(glassAccent(dark)),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
             decorationBox = { inner ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(glassCapsule(dark))
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                ) {
-                    if (sample.isEmpty()) Text("Try the keyboard here…", fontSize = 16.sp, color = sub)
+                Box(Modifier.fillMaxWidth().glassField().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    if (sample.isEmpty()) Text("Try the keyboard here…", fontSize = 17.sp, color = sub)
                     inner()
                 }
             }

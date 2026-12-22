@@ -43,9 +43,15 @@ object ShareSetup {
         "bottom_spacing_dp" to 'i', "space_below_percent" to 'i', "use_space_below" to 'b', "original_key_size" to 'b',
         "show_glide_trail" to 'b', "ios_emoji_font" to 'b', "translate_key" to 'b', "split_keyboard" to 'b',
         // 1.6.3
-        "appearance_colors_light" to 's', "appearance_colors_dark" to 's', "web_keys" to 'b', "toolbar_tools" to 's',
+        "appearance_colors_light" to 's', "appearance_colors_dark" to 's', "web_keys" to 'b', "number_pad" to 'b', "toolbar_tools" to 's',
         "tools_button_in_bar" to 'b', "space_bar_text" to 's', "landscape_height_factor" to 'f', "side_padding_dp" to 'i',
-        "landscape_side_padding_dp" to 'i', "symbol_hints" to 'b', "custom_hints" to 's', "popup_order" to 's'
+        "landscape_side_padding_dp" to 'i', "symbol_hints" to 'b', "custom_hints" to 's', "popup_order" to 's',
+        // 1.7.0 (never API keys, learned emails or clips)
+        "vi_method" to 's', "vi_tone_style" to 's', "vi_english_passthrough" to 'b', "fa_persian_digits" to 'b',
+        "swipe_down_to_close" to 'b', "bar_left_button" to 's', "bar_right_button" to 's', "glass_top_shine" to 'b',
+        "clipboard_max_items" to 'i', "gif_rating" to 's', "english_region" to 's',
+        // 1.7.0
+        "button_spots" to 's'
     )
     private const val LAYOUT_PREFIX = "layout_rows_"
 
@@ -212,6 +218,7 @@ object ShareSetup {
                                 val rows = v.split('|')
                                 if (org.iosclone.keyboard.layout.KeyboardLayoutFactory.isValidArrangement(lang, rows)) edit.putString(k, v)
                             }
+                            k == "button_spots" -> edit.putString(k, org.iosclone.keyboard.layout.ButtonSpots.parse(v).toString())
                             k == "key_remap" -> edit.putString(k, JSONObject(v).toString())
                             k == "key_font" && v.startsWith(CustomFonts.PREFIX) -> {
                                 // The font comes from this link (checked like an import), else Default.

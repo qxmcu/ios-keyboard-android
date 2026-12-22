@@ -189,7 +189,7 @@ Fork'u aç
 Yasal
 Apple Inc. ile bağlantısı yoktur
 Sorumluluk reddi
-Android için iOS Keyboard bağımsız ve resmi olmayan açık kaynaklı bir projedir. Apple Inc. tarafından yapılmamış, onaylanmamış veya desteklenmemiştir.\n\nApple, iOS, iPhone, Siri, Apple Intelligence ve Liquid Glass, Apple Inc.'in ticari markalarıdır ve yalnızca bu klavyenin izlediği tarzı anlatmak için kullanılır.\n\nKod, simgeler ve Yazma Araçlarının yuvarlak simgesi özgün çalışmadır, Apple varlıkları değildir. Yazma Araçları kendi Google Gemini anahtarını kullanır ve Apple Intelligence değildir.\n\nOlduğu gibi, garantisiz sunulur (Apache Lisansı 2.0).
+Android için iOS Keyboard bağımsız ve resmi olmayan açık kaynaklı bir projedir. Apple Inc. tarafından yapılmamış, onaylanmamış veya desteklenmemiştir.\n\nApple, iOS, iPhone, Siri, Apple Intelligence ve Liquid Glass, Apple Inc.'in ticari markalarıdır ve yalnızca bu klavyenin izlediği tarzı anlatmak için kullanılır.\n\nKod, simgeler ve Yazma Araçlarının yuvarlak simgesi özgün çalışmadır, Apple varlıkları değildir. Yazma Araçları kendi Google Gemini anahtarını kullanır ve Apple Intelligence değildir.\n\nOlduğu gibi, garantisiz sunulur (GNU GPL 3.0).
 Tam metin
 Sürüm
 Açık kaynak lisansı
@@ -747,3 +747,149 @@ Harflerde sayılar ve semboller
 Tek dokunuş: 1–0 için q–p'yi, @ # & ( ) ! ? gibi semboller için diğer harfleri basılı tutun, açılır pencereler 200 ms'de
 Sayılar ve semboller artık harf tuşlarında
 Açılır pencere gecikmesi
+Kapatmak için aşağı kaydır
+Klavyeyi gizlemek için tahmin çubuğundan aşağı çekin. Kaydırarak yazma kapalıyken bir harf tuşundan da olur
+Kopyaladıktan sonra iki dakika boyunca Yapıştır'ı göster, otomatik doldurmanın yanında da.
+Üstte parlama
+Tahmin çubuğunun arkasında hafif bir geçiş
+Tahminlerin solunda
+Tahminlerin sağında
+Yazma Araçları yalnızca açıkken görünür
+⋮ Araç çubuğu
+Şu kadarını sakla
+Geçmişte tutulan sabitlenmemiş öğeler. Fotoğraflar: en fazla 30
+Vietnamca
+Yazma yöntemi
+Telex: aa → â, dd → đ, tonlar için s f r x j. VNI: 1–9 rakamları.
+VNI
+Telex
+Ton yeri
+Klasik (hòa)
+Modern (hoà)
+İngilizce kelimeler yazıldığı gibi kalır
+pass, test ve boss kelime bitince İngilizce kalır
+Farsça
+Farsça rakamlar
+Sayı sayfasında ۱۲۳, uzun basınca 123
+Kodu yapıştır
+Bu uygulama klavyeden fotoğraf almıyor. Kopyalandı: metin kutusuna basılı tutup Yapıştır'a dokunun.
+Burada bir şey yok
+Fotoğraf
+En üste taşı
+Tümü
+Sabitlenenler
+Bağlantılar
+E-postalar
+Kodlar
+Sayılar
+Fotoğraflar
+Nazik düzeltme (PT-BR)
+Argo ve kısaltmaları korur. Emin olmadığı değişiklikleri kelimelerinizi değiştirmeden önerir.
+Boşluk tuşunun altında bir kısayol satırı göster
+Dil değiştirme tuşu
+Dil seçmek için emoji tuşunu basılı da tutabilirsiniz
+Dikte için bir kısayol göster
+Yazdıkların, öğrenilen kelimeler ve pano geçmişi telefonunda kalır. İstatistik yok, takip yok. İsteğe bağlı ağ özellikleri yalnızca Yazma Araçları (Gemini, kendi anahtarınla), GIF’ler (GIPHY, kendi anahtarınla; GIF aramasına yazdıkların GIPHY’ye gönderilir), çeviri dillerinin bir kerelik indirmeleri ve güncelleme denetimidir; hepsi kapatılabilir.
+PG
+PG-13
+PG-13
+Ücretsiz GIPHY anahtarı al
+1. GIPHY Developers’ı Aç’a dokun ve kaydol (ücretsiz).\n2. Create an API Key’e dokun, API’yi seç, istediğin bir ad ver (örneğin “Klavyem”) ve Android’i seç.\n3. Anahtarı kopyala, geri gel ve aşağıya yapıştır.\n\nÜcretsiz anahtarlar saatte 100 aramaya izin verir. Aramaların doğrudan telefonundan GIPHY’ye gider.
+GIPHY anahtarını yapıştır
+GIPHY Developers’ı Aç
+GIF’ler
+Emoji sayfasından GIPHY’de ara, kendi ücretsiz anahtarınla
+GIF Hizmeti
+GIPHY
+Anahtarı Test Et
+Anahtar çalışıyor
+İçerik Derecelendirmesi
+Bu uygulama klavyeden GIF kabul etmiyor. Bağlantıyı eklemek için buraya dokun.
+Kendi ücretsiz GIF anahtarını Ayarlar › GIF’ler bölümünde ekle.
+GIPHY’de ara
+GIF ara
+GIF bulunamadı
+GIF
+GIF anahtarın çalışmıyor. Ayarlar › GIF’ler bölümünden kontrol et.
+Bu saatin ücretsiz aramalarını kullandın. Daha sonra tekrar dene.
+İnternet bağlantısı yok.
+GIF’ler yüklenemedi. Daha sonra tekrar dene.
+Genişletildi
+Daraltıldı
+Sözcükleri Düzenle…
+Dışa Aktar…
+Listeyi Sil
+yorum veya başlık
+çok uzun
+sözcük değil
+Klavye için yeni: {0}
+Dışarıda kalan satırlar: {0}
+{0} kısayol Metin Değiştirme’ye gider
+Listene Ekle
+Listeni Değiştir
+Sözcük Ekle…
+Sözcük
+Ekle
+Ara
+Bölge
+Birleşik Krallık 123 sayfasına £ koyar, $ uzun basınca
+Birleşik Krallık (£)
+ABD ($)
+Hareketler
+Gelişmiş
+Pano – Gelişmiş
+Yazdıkların, öğrenilen kelimeler ve pano geçmişi telefonunda kalır. İstatistik yok, takip yok. İsteğe bağlı ağ özellikleri yalnızca Yazma Araçları (Gemini, kendi anahtarınla), GIF’ler (GIPHY/KLIPY, kendi anahtarınla; GIF aramasına yazdıkların GIPHY/KLIPY’ye gönderilir), çeviri dillerinin bir kerelik indirmeleri ve güncelleme denetimidir; hepsi kapatılabilir.
+Liquid Glass Ayrıntıları
+Saydam
+Tuşlarla aynı
+Temizle
+KLIPY
+Ücretsiz KLIPY anahtarı al
+1. KLIPY Partner Panel’i Aç’a dokunun ve kaydolun (ücretsiz).\n2. API Keys bölümüne gidin ve Android için bir platform oluşturun.\n3. Anahtarı kopyalayın, geri gelin ve aşağıya yapıştırın.\n\nTest anahtarları saatte 100 isteğe izin verir. Aramalarınız telefonunuzdan doğrudan KLIPY’ye gider.
+KLIPY anahtarını yapıştır
+KLIPY Partner Panel’i Aç
+Emoji sayfasından GIPHY/KLIPY’de ara, kendi ücretsiz anahtarınla
+E-posta Adreslerim
+Yazdığınızda çubukta önerilir. Birini iki kez yazdıktan sonra öğrenilir.
+E-posta Adresi Ekle…
+E-posta Adresi Ekle
+Bu bir e-posta adresi değil
+Öneri Çubuğu
+Tuşların Altındaki Çubuk
+Fotoğrafı Yapıştır
+Ad
+Panoda Ara
+Fotoğraf Ekle
+Yeniden Adlandır
+Sonuç yok
+Android için iOS Keyboard bağımsız ve resmi olmayan açık kaynaklı bir projedir. Apple Inc. tarafından yapılmamış, onaylanmamış veya desteklenmemiştir.\n\nApple, iOS, iPhone, Siri, Apple Intelligence ve Liquid Glass, Apple Inc.'in ticari markalarıdır ve yalnızca bu klavyenin izlediği tarzı anlatmak için kullanılır.\n\nKod, simgeler ve Yazma Araçlarının yuvarlak simgesi özgün çalışmadır, Apple varlıkları değildir. Yazma Araçları kendi Google Gemini anahtarını kullanır ve Apple Intelligence değildir.\n\nOlduğu gibi, garantisiz sunulur (GNU GPL 3.0).
+GPL-3.0
+Animasyon
+Kendi Google Gemini anahtarınızı yapıştırın. Yazma Araçları metninizle çalışmak için bunu kullanır.
+Ayarlar
+Yukarı taşı
+Aşağı taşı
+Emoji ve GIF’ler
+Yedekleme ve paylaşım
+Geri
+Tahmin çubuğunda: Düzelt, Yeniden Yaz, Özetle
+Boşluk tuşunu alt kenara yaklaştırmak için azalt. Tuşların altındaki çubuğu tamamen kaldırmak için Tuşlar ve açılır pencereler'de Klavyenin altındaki tuşlar'ı kapat.
+Kendi ücretsiz GIF anahtarını Ayarlar › Emoji ve GIF’ler bölümünde ekle.
+GIF anahtarın çalışmıyor. Ayarlar › Emoji ve GIF’ler bölümünden kontrol et.
+Sunucu adresini ve modeli Klavye ayarları › Yazma Araçları › Yapay zekâ hizmeti'nden ayarla.
+Düğmeleri Taşı
+Virgül, nokta, emoji, mikrofon ve diğerlerini istediğin yere sürükle
+Virgül, nokta, emoji, mikrofon ve küre her yere konabilir: boşluk tuşunun yanına, harflerin arasına ya da alttaki çubuğa. 123, boşluk ve return kendi sırasında taşınır. Düğmeleri Tuşlar ve açılır pencereler bölümünde açıp kapat.
+Bir düğmeyi basılı tut ve istediğin yere sürükle. Değişiklikler hemen kullanılır.
+Bildirimlerdeki Kodlar (siz açana kadar kapalıdır) giriş kodlarını telefonunuzda arar ve sonuncusunu üç dakika bellekte tutar.
+Sayı Tuşları
+Yalnızca sayı alan alanlarda büyük sayı tuşları çıkar (iOS'taki gibi). ABC harflere döner
+Bildirim Erişimine İzin Ver
+Sonraki ekranda iOS Keyboard'u açın. Android ayarın kısıtlı olduğunu söylerse telefonda Ayarlar › Uygulamalar › iOS Keyboard'u açın, ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver'i seçin ve yeniden deneyin.\n\nBildirimler yalnızca telefonunuzda, bir kod bulmak için okunur. Hiçbir şey kaydedilmez veya gönderilmez.
+Bildirimlerdeki Kodlar
+Bildirim erişimi bekleniyor. İzin vermek için aşağıdaki satıra dokunun
+Giriş kodu geldiğinde çubuk yapıştırmayı önerir. Android 15 ve üstü bazı kodları uygulamalardan gizler, bu yüzden birkaçı kaçabilir
+Bildirimde giriş kodu geldiğinde çubuk yapıştırmayı önerir
+Bildirim Erişimi
+İzin verildi
+İzin verilmedi

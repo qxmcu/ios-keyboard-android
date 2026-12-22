@@ -74,6 +74,8 @@ data class AppearanceConfig(
     val glassTransparency: Float = 0.45f,
     /** Blur what is behind the keyboard (Android 12+ window blur). */
     val glassBlur: Boolean = true,
+    /** Liquid Glass: the light fade at the top, behind the prediction bar (off since 1.7.0). */
+    val glassTopShine: Boolean = false,
     /** Colour Editor: element id (ThemeElements) → ARGB, for the light and the dark look. */
     val colorsLight: Map<String, Int> = emptyMap(),
     val colorsDark: Map<String, Int> = emptyMap(),
@@ -129,6 +131,7 @@ class AppearanceStore(context: Context) {
         glassTintStrength = prefs.getFloat("glass_tint_strength", 0.25f),
         glassTransparency = prefs.getFloat("glass_transparency", 0.45f),
         glassBlur = prefs.getBoolean("glass_blur", true),
+        glassTopShine = prefs.getBoolean("glass_top_shine", false),
         colorsLight = ThemeElements.parse(prefs.getString("appearance_colors_light", null)),
         colorsDark = ThemeElements.parse(prefs.getString("appearance_colors_dark", null)),
         dynamicKey = dynamicColor(appContext, "system_accent1_500"),
@@ -161,6 +164,7 @@ class AppearanceStore(context: Context) {
             .putFloat("glass_tint_strength", c.glassTintStrength)
             .putFloat("glass_transparency", c.glassTransparency)
             .putBoolean("glass_blur", c.glassBlur)
+            .putBoolean("glass_top_shine", c.glassTopShine)
             .putString("appearance_colors_light", ThemeElements.toJson(c.colorsLight))
             .putString("appearance_colors_dark", ThemeElements.toJson(c.colorsDark))
             .apply()
@@ -281,6 +285,9 @@ object ThemeElements {
 
     private fun item(label: String, id: String) = Element(label, id)
 
+    /** Bar colours: transparent by default, with Same as Keys / Clear in the editor. */
+    val BAR_FILLS = setOf("suggestionStripBackground", "bottomBarBackground")
+
     val ALL = listOf(
         item("Background", "keyboardBackground"),
         item("Keys", "keyBackground"),
@@ -294,6 +301,8 @@ object ThemeElements {
         item("Popups", "popupBackground"),
         item("Swipe Trail", "gestureTrailColor"),
         item("Icons Below Keys", "bottomIcon"),
+        item("Prediction Bar", "suggestionStripBackground"),
+        item("Bar Below Keys", "bottomBarBackground"),
         item("Accent", "accentBlue")
     )
 
@@ -312,6 +321,8 @@ object ThemeElements {
         "gestureTrailColor" -> t.gestureTrailColor
         "bottomIcon" -> t.bottomIcon
         "accentBlue" -> t.accentBlue
+        "suggestionStripBackground" -> t.suggestionStripBackground
+        "bottomBarBackground" -> t.bottomBarBackground
         else -> 0
     }
 
@@ -331,6 +342,8 @@ object ThemeElements {
             "gestureTrailColor" -> r.copy(gestureTrailColor = c)
             "bottomIcon" -> r.copy(bottomIcon = c)
             "accentBlue" -> r.copy(accentBlue = c)
+            "suggestionStripBackground" -> r.copy(suggestionStripBackground = c)
+            "bottomBarBackground" -> r.copy(bottomBarBackground = c)
             else -> r
         }
         return r
@@ -362,7 +375,7 @@ object ThemeFile {
         put("panelTint", c.panelTint.toLong() and 0xFFFFFFFFL); put("panelTintStrength", c.panelTintStrength.toDouble())
         put("glassKeys", c.glassKeys); put("glassBackground", c.glassBackground)
         put("glassTint", c.glassTint.toLong() and 0xFFFFFFFFL); put("glassTintStrength", c.glassTintStrength.toDouble())
-        put("glassTransparency", c.glassTransparency.toDouble()); put("glassBlur", c.glassBlur)
+        put("glassTransparency", c.glassTransparency.toDouble()); put("glassBlur", c.glassBlur); put("glassTopShine", c.glassTopShine)
         put("colorsLight", JSONObject(ThemeElements.toJson(c.colorsLight)))
         put("colorsDark", JSONObject(ThemeElements.toJson(c.colorsDark)))
         val keys = JSONObject()
@@ -389,6 +402,7 @@ object ThemeFile {
                 glassKeys = o.optBoolean("glassKeys", current.glassKeys), glassBackground = o.optBoolean("glassBackground", current.glassBackground),
                 glassTint = color("glassTint", current.glassTint), glassTintStrength = f("glassTintStrength", current.glassTintStrength),
                 glassTransparency = f("glassTransparency", current.glassTransparency), glassBlur = o.optBoolean("glassBlur", current.glassBlur),
+                glassTopShine = o.optBoolean("glassTopShine", current.glassTopShine),
                 colorsLight = ThemeElements.parse(o.optJSONObject("colorsLight")?.toString()),
                 colorsDark = ThemeElements.parse(o.optJSONObject("colorsDark")?.toString()),
                 perKey = merged

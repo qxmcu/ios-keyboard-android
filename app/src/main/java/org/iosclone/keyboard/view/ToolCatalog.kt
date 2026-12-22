@@ -15,6 +15,7 @@ object ToolCatalog {
         item("Dictation", "dictation", "ic_dictation"),
         item("Translate", "translate", "ic_translate"),
         item("Clipboard", "clipboard", "ic_clipboard"),
+        item("GIFs", "gifs", "ic_gif"),
         item("Floating Keyboard", "float", "ic_float"),
         item("Keyboard Settings…", "settings", "ic_settings"),
         item("Undo", "undo", "ic_undo", true),

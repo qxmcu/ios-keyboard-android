@@ -67,6 +67,31 @@ class EndToEndTypingTest {
         assertEquals("teh", h.text.lowercase().trimEnd().let { if (it == "teh") "teh" else h.text })
     }
 
+    @Test fun deletingAnUndoneWordDoesNotBlockTheFix() {
+        val h = TypingHarness()
+        h.type("thier \b\b\b\b\b\b")
+        assertEquals("", h.text)
+        h.type("thier ")
+        assertEquals("Their ", h.text)
+    }
+
+    @Test fun keepingAnUndoneWordStopsTheFix() {
+        val h = TypingHarness()
+        h.type("thier \b ok ")
+        assertEquals("Thier ok ", h.text)
+        h.type("thier ")
+        assertEquals("Thier ok thier ", h.text)
+    }
+
+    @Test fun aWordIsCheckedAfterTheAppClearsTheField() {
+        val h = TypingHarness()
+        h.reportSelectionChanges()
+        h.type("half typed wor")
+        h.field.setText(""); h.settle()
+        h.type("teh ")
+        assertEquals("The ", h.text)
+    }
+
     @Test fun tappingAPredictionTypesIt() {
         val h = TypingHarness()
         h.type("thank ")

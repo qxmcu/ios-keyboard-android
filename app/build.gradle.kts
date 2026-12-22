@@ -30,6 +30,13 @@ val copyRobolectricJars = tasks.register<Sync>("copyRobolectricJars") {
     into(robolectricJarsDir)
 }
 
+val mergedPacksDir = layout.buildDirectory.dir("test-packs")
+val mergePacks = tasks.register<Sync>("mergePacks") {
+    from(rootProject.file("packs-v2"))
+    from(rootProject.file("packs")) { eachFile { if (rootProject.file("packs-v2/$path").exists()) exclude() } }
+    into(mergedPacksDir)
+}
+
 android {
     namespace = "org.iosclone.keyboard"
     compileSdk = 35
@@ -38,8 +45,8 @@ android {
         applicationId = "org.iosclone.keyboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "1.6.3"
+        versionCode = 28
+        versionName = "1.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -75,6 +82,13 @@ android {
             applicationIdSuffix = ".debug"
             isDebuggable = true
             signingConfig = appSigning
+        }
+        // The APK to try out: installs over the debug app, but shrunk and optimised like a
+        // release. A debuggable build runs several times slower and warms the phone.
+        create("tryout") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            matchingFallbacks += "release"
         }
     }
 
@@ -127,7 +141,9 @@ android {
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
             it.systemProperty("screenshots.dir", rootProject.file("docs/screenshots").absolutePath)
             // Optional downloads (not in the APK) are read straight from the repo in tests.
-            it.systemProperty("packs.dir", rootProject.file("packs").absolutePath)
+            // packs/ (as 1.6.x knows it) with the new and changed files of packs-v2/ on top.
+            it.dependsOn(mergePacks)
+            it.systemProperty("packs.dir", mergedPacksDir.get().asFile.absolutePath)
             for (k in listOf("glide.tune", "glide.report", "ac.report", "ac.tune", "pred.report", "pred.tune", "showcase.dir", "ml.report")) System.getProperty(k)?.let { v -> it.systemProperty(k, v) }
             it.maxHeapSize = "6g"
             // A fresh test JVM every 30 test classes: Robolectric keeps memory across classes,
@@ -154,6 +170,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    // Password-manager accounts in the prediction bar (inline autofill, Android 11+).
+    implementation("androidx.autofill:autofill:1.1.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.activity:activity-compose:1.9.2")

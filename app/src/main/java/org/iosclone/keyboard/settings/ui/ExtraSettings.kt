@@ -122,6 +122,7 @@ fun LookExtrasSection(prefs: KeyboardPreferences, config: AppearanceConfig, dial
     }
 
     IOSSectionHeader(title = "Colours & Background")
+    run {
     IOSGroupedCard {
         val count = config.colorsLight.size + config.colorsDark.size
         IOSSettingsActionRow(
@@ -185,6 +186,7 @@ fun LookExtrasSection(prefs: KeyboardPreferences, config: AppearanceConfig, dial
             showDivider = false
         )
     }
+    }
 }
 
 /** Landscape size and side padding (Size & Position). */
@@ -223,7 +225,7 @@ fun SizeExtrasSection(prefs: KeyboardPreferences) {
 
 /** Every part of the keyboard with its colour; tap one to change it. Light and dark are separate. */
 @Composable
-fun ColorEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onChange: (AppearanceConfig) -> Unit, onDone: () -> Unit) = CompactDialogText {
+fun ColorEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onChange: (AppearanceConfig) -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
     var editDark by remember { mutableStateOf(dark) }
@@ -241,56 +243,38 @@ fun ColorEditorSheet(prefs: KeyboardPreferences, config: AppearanceConfig, onCha
     }
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).tapOutsideToClose(onDone),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Column(
-            Modifier.systemBarsPadding().padding(8.dp).widthIn(max = 460.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp)).background(if (dark) IOSDarkCardBackground else IOSLightCardBackground)
-                .keepTapsInside().testTag("color_editor")
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Colour Editor", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = text, modifier = Modifier.weight(1f))
-                Text("Done", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = glassAccent(dark), modifier = Modifier.clickable { onDone() })
-            }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((label, d) in listOf("Light" to false, "Dark" to true)) {
-                    val on = editDark == d
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
-                            .background(if (on) glassAccent(dark) else if (dark) Color(0xFF2C2C2E) else Color(0xFFE9E9EE))
-                            .clickable { editDark = d }.padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) { Text(label, fontSize = 15.sp, color = if (on) Color.White else text) }
-                }
-            }
+    GlassSheet("Colour Editor", onDone, tag = "color_editor", actions = {
+        GlassCapsuleButton("Done", onDone, prominent = true)
+    }) {
+            GlassSegmented(listOf("Light", "Dark"), if (editDark) 1 else 0, { editDark = it == 1 })
             Text(
                 "Turns on Custom Look. Light colours show with a light keyboard, dark ones with a dark keyboard.",
-                fontSize = 12.sp, color = sub, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                fontSize = 13.sp, color = sub, modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp)
             )
-            Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.55f).dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxWidth().glassInset().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.55f).dp).verticalScroll(rememberScrollState())) {
                 for (el in ThemeElements.ALL) {
                     val mine = map[el.id]
                     val c = mine ?: ThemeElements.get(base, el.id)
                     Row(
-                        Modifier.fillMaxWidth().clickable { editing = el }.padding(horizontal = 16.dp, vertical = 11.dp),
+                        Modifier.fillMaxWidth().glassRowClick { editing = el }.padding(horizontal = 16.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Swatch(c, 28.dp)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(el.label, fontSize = 16.sp, color = text)
-                            Text(if (mine != null) hex(c) else tr("Theme colour"), fontSize = 12.sp, color = sub)
+                            Text(if (mine != null) hex(c) else if (el.id in ThemeElements.BAR_FILLS) tr("See-through") else tr("Theme colour"), fontSize = 12.sp, color = sub)
                         }
-                        if (mine != null) Text("Reset", fontSize = 14.sp, color = glassAccent(dark), modifier = Modifier.clickable { update(map - el.id) }.padding(6.dp))
+                        if (el.id in ThemeElements.BAR_FILLS) {
+                            // The bars are see-through until given a colour: match the keys, or clear it.
+                            GlassCapsuleButton("Same as Keys", {
+                                update(map + (el.id to (map["keyBackground"] ?: ThemeElements.get(base, "keyBackground"))))
+                            }, Modifier.testTag("same_as_keys_${el.id}"), compact = true)
+                            if (mine != null) GlassIconButton(org.iosclone.keyboard.R.drawable.ic_set_close, "Clear", { update(map - el.id) }, Modifier.padding(start = 6.dp), size = 32.dp)
+                        } else if (mine != null) GlassCapsuleButton("Reset", { update(map - el.id) }, compact = true)
                     }
                 }
-                if (map.isNotEmpty()) Text(
-                    "Reset All", fontSize = 16.sp, color = Color(0xFFFF3B30),
-                    modifier = Modifier.fillMaxWidth().clickable { update(emptyMap()) }.padding(horizontal = 16.dp, vertical = 14.dp)
-                )
+                if (map.isNotEmpty()) GlassWideButton("Reset All", { update(emptyMap()) }, Modifier.fillMaxWidth().padding(14.dp), GlassTone.RED)
             }
-        }
     }
     editing?.let { el ->
         ColorPickerDialog(
@@ -341,14 +325,15 @@ fun ColorPickerDialog(title: String, initial: Int, onCancel: () -> Unit, onPick:
     if (!hexFocusedEdit) hexText = hex(color)
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
+    androidx.activity.compose.BackHandler { onCancel() }
     Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).tapOutsideToClose(onCancel),
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (dark) 0.55f else 0.32f)).tapOutsideToClose(onCancel),
         contentAlignment = Alignment.Center
     ) {
         Column(
             Modifier.systemBarsPadding().imePadding().padding(20.dp).widthIn(max = 380.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp)).background(if (dark) IOSDarkCardBackground else IOSLightCardBackground)
-                .keepTapsInside().padding(16.dp).testTag("color_picker")
+                .glassPanel(dark, RoundedCornerShape(34.dp))
+                .keepTapsInside().padding(20.dp).testTag("color_picker")
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Swatch(color, 44.dp)
@@ -377,17 +362,12 @@ fun ColorPickerDialog(title: String, initial: Int, onCancel: () -> Unit, onPick:
                 },
                 singleLine = true,
                 textStyle = TextStyle(color = text, fontSize = 15.sp, fontFamily = FontFamily.Monospace),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                    .background(if (dark) Color(0xFF2C2C2E) else Color(0xFFEFEFF4)).padding(10.dp).testTag("hex_field")
+                modifier = Modifier.fillMaxWidth().glassField().padding(horizontal = 14.dp, vertical = 12.dp).testTag("hex_field")
             )
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (dark) Color(0xFF2C2C2E) else Color(0xFFE9E9EE))
-                    .clickable { onCancel() }.padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text("Cancel", fontSize = 16.sp, color = text) }
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(glassAccent(dark))
-                    .clickable { onPick(color) }.padding(vertical = 11.dp), contentAlignment = Alignment.Center) {
-                    Text("Use Colour", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassWideButton("Cancel", onCancel, Modifier.weight(1f))
+                GlassWideButton("Use Colour", { onPick(color) }, Modifier.weight(1f), GlassTone.PROMINENT)
             }
         }
     }
@@ -425,8 +405,27 @@ fun PrivacySection(prefs: KeyboardPreferences) {
 fun ToolbarSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
     var tools by remember { mutableStateOf(prefs.toolbarTools) }
     var inBar by remember { mutableStateOf(prefs.toolsButtonInBar) }
+    var left by remember { mutableStateOf(prefs.barLeftButton) }
+    var right by remember { mutableStateOf(prefs.barRightButton) }
     IOSSectionHeader(title = "Toolbar")
     IOSGroupedCard {
+        fun pick(title: String, current: String, set: (String) -> Unit) {
+            val names = BAR_BUTTON_CHOICES.map { it.second }
+            dialogs.sheet(IOSActionSheetSpec(title, names, BAR_BUTTON_CHOICES.indexOfFirst { it.first == current }) { which ->
+                set(BAR_BUTTON_CHOICES[which].first)
+            })
+        }
+        IOSSettingsActionRow(
+            title = "Left of Predictions",
+            trailingText = barButtonName(left),
+            onClick = { pick("Left of Predictions", left) { left = it; prefs.barLeftButton = it } }
+        )
+        IOSSettingsActionRow(
+            title = "Right of Predictions",
+            subtitle = "Writing Tools shows only while Writing Tools is on",
+            trailingText = barButtonName(right),
+            onClick = { pick("Right of Predictions", right) { right = it; prefs.barRightButton = it } }
+        )
         IOSSettingsActionRow(
             title = "Toolbar Tools",
             subtitle = "Pick and order the ⋮ bar's tools: cut, copy, paste, select, arrows, word and page jumps, undo, autocorrect and more",
@@ -443,37 +442,49 @@ fun ToolbarSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
     }
 }
 
+/** Settings › Toolbar › Left / Right of Predictions: what can sit beside the predictions. */
+val BAR_BUTTON_CHOICES = listOf(
+    "none" to "None",
+    "writing_tools" to "Writing Tools",
+    "tools" to "⋮ Toolbar",
+    "emoji" to "Emoji",
+    "dictation" to "Dictation",
+    "translate" to "Translate",
+    "clipboard" to "Clipboard",
+    "globe" to "Next Keyboard",
+    "undo" to "Undo",
+    "redo" to "Redo",
+    "paste" to "Paste",
+    "select_all" to "Select All",
+    "left" to "Cursor Left",
+    "right" to "Cursor Right",
+    "incognito" to "Incognito",
+    "float" to "Floating Keyboard",
+    "settings" to "Keyboard Settings…",
+)
+
+private fun barButtonName(id: String) = BAR_BUTTON_CHOICES.firstOrNull { it.first == id }?.second ?: "None"
+
 /** Every tool with a check mark; the picked ones can be moved up and down. */
 @Composable
-fun ToolbarToolsSheet(current: List<String>, onDone: (List<String>) -> Unit) = CompactDialogText {
+fun ToolbarToolsSheet(current: List<String>, onDone: (List<String>) -> Unit) {
     val dark = isSystemInDarkTheme()
     var picked by remember { mutableStateOf(current.filter { ToolCatalog.byId(it) != null }) }
     val text = if (dark) IOSDarkText else IOSLightText
     val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
     val context = LocalContext.current
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).tapOutsideToClose { onDone(picked) },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Column(
-            Modifier.systemBarsPadding().padding(8.dp).widthIn(max = 460.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp)).background(if (dark) IOSDarkCardBackground else IOSLightCardBackground)
-                .keepTapsInside().testTag("toolbar_sheet")
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Toolbar Tools", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = text, modifier = Modifier.weight(1f))
-                Text("Reset", fontSize = 15.sp, color = glassAccent(dark), modifier = Modifier.clickable { picked = KeyboardPreferences.DEFAULT_TOOLS }.padding(end = 16.dp))
-                Text("Done", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = glassAccent(dark), modifier = Modifier.clickable { onDone(picked) })
-            }
-            Text("Tap to add or remove. ↑ ↓ change the order. Editing tools keep the bar open.", fontSize = 12.sp, color = sub,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp).verticalScroll(rememberScrollState())) {
+    GlassSheet("Toolbar Tools", { onDone(picked) }, tag = "toolbar_sheet", actions = {
+        GlassCapsuleButton("Reset", { picked = KeyboardPreferences.DEFAULT_TOOLS }); GlassCapsuleButton("Done", { onDone(picked) }, prominent = true)
+    }) {
+            Text("Tap to add or remove. ↑ ↓ change the order. Editing tools keep the bar open.", fontSize = 13.sp, color = sub,
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp))
+            Column(Modifier.fillMaxWidth().glassInset().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp).verticalScroll(rememberScrollState())) {
                 val ordered = picked.mapNotNull { ToolCatalog.byId(it) } + ToolCatalog.ALL.filter { it.id !in picked }
                 for (item in ordered) {
                     val on = item.id in picked
                     val idx = picked.indexOf(item.id)
                     Row(
-                        Modifier.fillMaxWidth().clickable { picked = if (on) picked - item.id else picked + item.id }
+                        Modifier.fillMaxWidth().glassRowClick { picked = if (on) picked - item.id else picked + item.id }
                             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -482,21 +493,36 @@ fun ToolbarToolsSheet(current: List<String>, onDone: (List<String>) -> Unit) = C
                             tint = if (on) text else sub, modifier = Modifier.size(22.dp))
                         Text(item.label, fontSize = 16.sp, color = if (on) text else sub, modifier = Modifier.padding(start = 12.dp).weight(1f))
                         if (on) {
-                            Text("↑", fontSize = 19.sp, color = if (idx > 0) glassAccent(dark) else sub.copy(alpha = 0.3f),
-                                modifier = Modifier.clickable(enabled = idx > 0) {
-                                    picked = picked.toMutableList().also { java.util.Collections.swap(it, idx, idx - 1) }
-                                }.padding(horizontal = 10.dp, vertical = 4.dp))
-                            Text("↓", fontSize = 19.sp, color = if (idx < picked.lastIndex) glassAccent(dark) else sub.copy(alpha = 0.3f),
-                                modifier = Modifier.clickable(enabled = idx < picked.lastIndex) {
-                                    picked = picked.toMutableList().also { java.util.Collections.swap(it, idx, idx + 1) }
-                                }.padding(horizontal = 10.dp, vertical = 4.dp))
-                            Text("✓", fontSize = 18.sp, color = glassAccent(dark), modifier = Modifier.padding(start = 4.dp, end = 8.dp))
+                            GlassIconButton(org.iosclone.keyboard.R.drawable.ic_set_up, "Move Up", {
+                                picked = picked.toMutableList().also { java.util.Collections.swap(it, idx, idx - 1) }
+                            }, size = 32.dp, enabled = idx > 0)
+                            GlassIconButton(org.iosclone.keyboard.R.drawable.ic_set_down, "Move Down", {
+                                picked = picked.toMutableList().also { java.util.Collections.swap(it, idx, idx + 1) }
+                            }, Modifier.padding(horizontal = 8.dp), size = 32.dp, enabled = idx < picked.lastIndex)
                         }
+                        GlassCheck(on, Modifier.padding(end = 6.dp))
                     }
                 }
             }
-        }
     }
+}
+
+/** Clipboard › Keep Up To: how many unpinned clips the history keeps. */
+@Composable
+fun ClipboardKeepRow(prefs: KeyboardPreferences, dialogs: SettingsDialogs, showDivider: Boolean = true) {
+    var max by remember { mutableIntStateOf(prefs.clipboardMaxItems) }
+    val choices = org.iosclone.keyboard.clipboard.ClipboardDatabase.KEEP_CHOICES
+    IOSSettingsActionRow(
+        title = "Keep Up To",
+        subtitle = "Unpinned clips kept in the history. Photos: up to 30",
+        trailingText = "$max",
+        onClick = {
+            dialogs.sheet(IOSActionSheetSpec("Keep Up To", choices.map { "$it" }, choices.indexOf(max)) { which ->
+                max = choices[which]; prefs.clipboardMaxItems = max
+            })
+        },
+        showDivider = showDivider
+    )
 }
 
 /** Clipboard › Delete Old Items. */
@@ -527,12 +553,14 @@ fun KeysPopupsSection(
 ) {
     var spaceText by remember { mutableStateOf(prefs.spaceBarText) }
     var webKeys by remember { mutableStateOf(prefs.webKeys) }
+    var numberPad by remember { mutableStateOf(prefs.numberPad) }
     var hints by remember { mutableStateOf(prefs.symbolHints) }
     var order by remember { mutableStateOf(prefs.popupOrder) }
     var layoutsTick by remember { mutableIntStateOf(0) }
     val orders = listOf("hint" to "Hint First", "accents" to "Accents First", "mine" to "Yours First")
     val context = LocalContext.current
     IOSSectionHeader(title = "Keys & Popups")
+    run {
     IOSGroupedCard {
         // Fewer taps (Reddit): numbers and symbols one hold away on the letters, with quick popups.
         IOSSettingsActionRow(
@@ -573,6 +601,12 @@ fun KeysPopupsSection(
             onCheckedChange = { webKeys = it; prefs.webKeys = it }
         )
         IOSSettingsToggleRow(
+            title = "Number Pad",
+            subtitle = "Fields that only take numbers get big number keys (like iOS). ABC goes back to the letters",
+            checked = numberPad,
+            onCheckedChange = { numberPad = it; prefs.numberPad = it }
+        )
+        IOSSettingsToggleRow(
             title = "Symbol Hints",
             subtitle = "Small symbols on the letter keys; hold a key for its symbol (Gboard style)",
             checked = hints,
@@ -596,6 +630,7 @@ fun KeysPopupsSection(
             showDivider = false
         )
     }
+    }
 }
 
 private fun customPages(prefs: KeyboardPreferences): List<String> =
@@ -603,7 +638,7 @@ private fun customPages(prefs: KeyboardPreferences): List<String> =
 
 /** The three pages of the current keyboard, each editable, importable, exportable and resettable. */
 @Composable
-fun CustomLayoutsSheet(prefs: KeyboardPreferences, dialogs: SettingsDialogs, onDone: () -> Unit) = CompactDialogText {
+fun CustomLayoutsSheet(prefs: KeyboardPreferences, dialogs: SettingsDialogs, onDone: () -> Unit) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
     val lang = prefs.activeLanguage
@@ -629,28 +664,18 @@ fun CustomLayoutsSheet(prefs: KeyboardPreferences, dialogs: SettingsDialogs, onD
         try { context.contentResolver.openOutputStream(uri)?.use { it.write(body.toByteArray()) }; toast(context, "Layout saved") } catch (_: Exception) {}
     }
     val pages = listOf("letters_" + lang.name to tr("Letters ({0})").replace("{0}", lang.shortName), "numbers" to tr("123 Page"), "symbols" to tr("#+= Page"))
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).tapOutsideToClose(onDone),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Column(
-            Modifier.systemBarsPadding().padding(8.dp).widthIn(max = 460.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp)).background(if (dark) IOSDarkCardBackground else IOSLightCardBackground)
-                .keepTapsInside().testTag("custom_layouts")
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Custom Layouts", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = text, modifier = Modifier.weight(1f))
-                Text("Done", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = glassAccent(dark), modifier = Modifier.clickable { onDone() })
-            }
+    GlassSheet("Custom Layouts", onDone, tag = "custom_layouts", actions = {
+        GlassCapsuleButton("Done", onDone, prominent = true)
+    }) {
             Text(
                 "One row per line, keys split by spaces. Add a key's hold popup after a bar: e|é,è,ê. Shift, delete and the bottom row are added for you. JSON works too.",
-                fontSize = 12.sp, color = sub, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                fontSize = 13.sp, color = sub, modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp)
             )
             tick.hashCode()
+            Column(Modifier.fillMaxWidth().glassInset()) {
             for ((page, name) in pages) {
                 val custom = prefs.customPage(page) != null
-                Row(
-                    Modifier.fillMaxWidth().clickable {
+                IOSSettingsActionRow(title = name, trailingText = if (custom) "Custom" else "Standard", showDivider = page != pages.last().first, onClick = {
                         target = page
                         val opts = listOf("Edit", "Import from File", "Save to File") + if (custom) listOf("Use Standard Layout") else emptyList()
                         dialogs.sheet(IOSActionSheetSpec(name, opts) { which ->
@@ -661,15 +686,10 @@ fun CustomLayoutsSheet(prefs: KeyboardPreferences, dialogs: SettingsDialogs, onD
                                 3 -> { prefs.setCustomPage(page, null); tick++ }
                             }
                         })
-                    }.padding(horizontal = 16.dp, vertical = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(name, fontSize = 16.sp, color = text, modifier = Modifier.weight(1f))
-                    Text(if (custom) "Custom" else "Standard", fontSize = 15.sp, color = sub)
-                }
+                })
+            }
             }
             Spacer(Modifier.height(8.dp))
-        }
     }
     editing?.let { page ->
         LayoutTextEditor(
@@ -688,14 +708,15 @@ fun LayoutTextEditor(title: String, initial: String, onCancel: () -> Unit, onSav
     var value by remember { mutableStateOf(initial) }
     val problem = CustomLayouts.problem(value)
     val text = if (dark) IOSDarkText else IOSLightText
+    androidx.activity.compose.BackHandler { onCancel() }
     Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).tapOutsideToClose(onCancel),
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (dark) 0.55f else 0.32f)).tapOutsideToClose(onCancel),
         contentAlignment = Alignment.Center
     ) {
         Column(
             Modifier.systemBarsPadding().imePadding().padding(16.dp).widthIn(max = 460.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp)).background(if (dark) IOSDarkCardBackground else IOSLightCardBackground)
-                .keepTapsInside().padding(16.dp).testTag("layout_editor_text")
+                .glassPanel(dark, RoundedCornerShape(34.dp))
+                .keepTapsInside().padding(20.dp).testTag("layout_editor_text")
         ) {
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = text)
             Spacer(Modifier.height(10.dp))
@@ -703,47 +724,65 @@ fun LayoutTextEditor(title: String, initial: String, onCancel: () -> Unit, onSav
                 value = value,
                 onValueChange = { value = it },
                 textStyle = TextStyle(color = text, fontSize = 15.sp, fontFamily = FontFamily.Monospace, lineHeight = 22.sp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp).clip(RoundedCornerShape(8.dp))
-                    .background(if (dark) Color(0xFF2C2C2E) else Color(0xFFEFEFF4)).padding(10.dp).testTag("layout_text")
+                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp).glassField().padding(horizontal = 14.dp, vertical = 12.dp).testTag("layout_text")
             )
             Text(problem ?: tr("Looks good."), fontSize = 12.sp, color = if (problem != null) Color(0xFFFF3B30) else Color(0xFF34C759),
                 modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (dark) Color(0xFF2C2C2E) else Color(0xFFE9E9EE))
-                    .clickable { onCancel() }.padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text("Cancel", fontSize = 16.sp, color = text) }
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (problem == null) glassAccent(dark) else Color(0xFF8E8E93))
-                    .clickable(enabled = problem == null) { onSave(value) }.padding(vertical = 11.dp), contentAlignment = Alignment.Center) {
-                    Text("Save", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassWideButton("Cancel", onCancel, Modifier.weight(1f))
+                GlassWideButton("Save", { onSave(value) }, Modifier.weight(1f), GlassTone.PROMINENT, enabled = problem == null)
             }
         }
     }
 }
 
-/** Word Lists: import a list of words for a keyboard language, see and delete them. */
+/** Word Lists: import a list of words for a keyboard language (with a preview), edit, export or delete it. */
 @Composable
 fun WordListsSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
     val context = LocalContext.current
     var lists by remember { mutableStateOf(ImportedDictionaries.list(context)) }
     var target by remember { mutableStateOf(prefs.activeLanguage) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    fun reload(lang: LanguageLayout) {
+        lists = ImportedDictionaries.list(context)
+        org.iosclone.keyboard.dictionary.DictionaryEngine.shared(context).reloadLanguage(lang)
+    }
+    fun save(lang: LanguageLayout, parsed: ImportedDictionaries.Parsed, merge: Boolean) {
+        scope.launch {
+            val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val count = ImportedDictionaries.save(context, lang, parsed.words, merge)
+                if (parsed.shortcuts.isNotEmpty()) {
+                    val repl = org.iosclone.keyboard.dictionary.TextReplacementManager(context)
+                    for ((k, v) in parsed.shortcuts) repl.addOrUpdateShortcut(k, v)
+                }
+                count
+            }
+            reload(lang)
+            dialogs.alert(IOSAlertSpec(title = "Word List Added", message = tr("{0} words for {1}.").replace("{0}", "%,d".format(n)).replace("{1}", lang.shortName), confirmText = "OK"))
+        }
+    }
     val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val lang = target
         scope.launch {
-            val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 try {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.useLines { ImportedDictionaries.import(context, lang, it) } ?: 0
-                } catch (_: Exception) { -1 }
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let { ImportedDictionaries.parse(it) }
+                } catch (_: Exception) { null }
             }
-            if (n > 0) {
-                lists = ImportedDictionaries.list(context)
-                org.iosclone.keyboard.dictionary.DictionaryEngine.shared(context).reloadLanguage(lang)
-                dialogs.alert(IOSAlertSpec(title = "Word List Added", message = tr("{0} words for {1}.").replace("{0}", "%,d".format(n)).replace("{1}", lang.shortName), confirmText = "OK"))
-            } else dialogs.alert(IOSAlertSpec(title = "No Words Found", message = "Use a text file with one word per line (a number after each word is fine), or an Android dictionary .txt file.", confirmText = "OK"))
+            if (parsed == null || parsed.words.isEmpty()) {
+                dialogs.alert(IOSAlertSpec(title = "No Words Found", message = "Use a text file with one word per line (a number after each word is fine), or an Android dictionary .txt file.", confirmText = "OK"))
+                return@launch
+            }
+            val newCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val engine = org.iosclone.keyboard.dictionary.DictionaryEngine.shared(context)
+                parsed.words.keys.count { w -> try { !engine.isKnownWord(w) } catch (_: Exception) { true } }
+            }
+            dialogs.alert(importPreview(parsed, newCount, lang, ImportedDictionaries.has(context, lang),
+                onAdd = { save(lang, parsed, merge = true) }, onReplace = { save(lang, parsed, merge = false) }))
         }
     }
     IOSSectionHeader(title = "Word Lists")
@@ -755,7 +794,7 @@ fun WordListsSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
                 val langs = prefs.enabledLanguages.filter { ImportedDictionaries.canImport(it) }.ifEmpty { LanguageLayout.entries.filter { ImportedDictionaries.canImport(it) } }
                 dialogs.sheet(IOSActionSheetSpec("Import Word List", langs.map { it.localName }) { which ->
                     target = langs[which]
-                    launcher.launch(arrayOf("text/plain", "text/*", "application/octet-stream", "*/*"))
+                    launcher.launch(arrayOf("text/plain", "text/*", "text/csv", "application/zip", "application/json", "application/octet-stream", "*/*"))
                 })
             },
             showDivider = lists.isNotEmpty()
@@ -764,17 +803,292 @@ fun WordListsSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
             IOSSettingsActionRow(
                 title = lang.localName,
                 subtitle = tr("{0} words").replace("{0}", "%,d".format(n)),
-                trailingText = "Delete",
-                showChevron = false,
                 onClick = {
-                    dialogs.alert(IOSAlertSpec(title = tr("Delete {0}?").replace("{0}", lang.shortName), confirmText = "Delete", dismissText = "Cancel", destructive = true) {
-                        ImportedDictionaries.delete(context, lang)
-                        lists = ImportedDictionaries.list(context)
-                        org.iosclone.keyboard.dictionary.DictionaryEngine.shared(context).reloadLanguage(lang)
+                    dialogs.sheet(IOSActionSheetSpec(lang.localName, listOf("Edit Words…", "Export…", "Delete List")) { which ->
+                        when (which) {
+                            0 -> dialogs.overlay { WordListEditorSheet(lang, dialogs) { dialogs.close(); reload(lang) } }
+                            1 -> shareWordList(context, lang)
+                            else -> dialogs.alert(IOSAlertSpec(title = tr("Delete {0}?").replace("{0}", lang.shortName), confirmText = "Delete", dismissText = "Cancel", destructive = true) {
+                                ImportedDictionaries.delete(context, lang)
+                                reload(lang)
+                            })
+                        }
                     })
                 },
                 showDivider = i < lists.lastIndex
             )
         }
     }
+}
+
+/** The preview before a word list is saved: how many words, the first ones, what was left out. */
+internal fun importPreview(parsed: ImportedDictionaries.Parsed, newCount: Int, lang: LanguageLayout, hasList: Boolean,
+                           onAdd: () -> Unit, onReplace: () -> Unit): IOSAlertSpec {
+    val first = parsed.words.keys.take(20).joinToString(", ")
+    val reasons = listOf("empty" to "empty", "comment" to "comments or headers", "too long" to "too long", "not letters" to "not words")
+    val skipped = reasons.mapNotNull { (k, label) -> parsed.skipped[k]?.let { "$it ${tr(label)}" } }
+    val msg = buildString {
+        append(tr("{0} words for {1}.").replace("{0}", "%,d".format(parsed.words.size)).replace("{1}", lang.shortName))
+        append("\n").append(tr("New to the keyboard: {0}").replace("{0}", "%,d".format(newCount)))
+        if (skipped.isNotEmpty()) append("\n").append(tr("Lines left out: {0}").replace("{0}", skipped.joinToString(", ")))
+        if (parsed.shortcuts.isNotEmpty()) append("\n").append(tr("{0} shortcuts go to Text Replacement").replace("{0}", "${parsed.shortcuts.size}"))
+        append("\n\n").append(first).append(if (parsed.words.size > 20) "…" else "")
+    }
+    return if (hasList) IOSAlertSpec(title = "Import Word List", message = msg, confirmText = "Add to Your List", dismissText = "Cancel",
+        neutralText = "Replace Your List", onNeutral = onReplace) { onAdd() }
+    else IOSAlertSpec(title = "Import Word List", message = msg, confirmText = "Import", dismissText = "Cancel") { onAdd() }
+}
+
+/** Export…: the list as a .txt through the share sheet. */
+private fun shareWordList(context: android.content.Context, lang: LanguageLayout) {
+    try {
+        val dir = java.io.File(context.cacheDir, "share").apply { mkdirs() }
+        val f = java.io.File(dir, "word-list-${lang.name.lowercase()}.txt")
+        f.writeText(ImportedDictionaries.exportText(context, lang))
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, tr("Export…")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: Exception) {
+        Toast.makeText(context, tr("Couldn't open that file."), Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** Word List editor: search, delete with ×, Add Word…. */
+@Composable
+fun WordListEditorSheet(lang: LanguageLayout, dialogs: SettingsDialogs, onDone: () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val context = LocalContext.current
+    var words by remember { mutableStateOf(ImportedDictionaries.wordList(context, lang)) }
+    var query by remember { mutableStateOf("") }
+    val text = if (dark) IOSDarkText else IOSLightText
+    val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
+    GlassSheet(lang.localName, onDone, tag = "word_list_editor", actions = {
+        GlassCapsuleButton("Add Word…", {
+            dialogs.alert(IOSAlertSpec(title = "Add Word…", inputInitial = "", inputHint = "Word", confirmText = "Add", dismissText = "Cancel") { w ->
+                if (ImportedDictionaries.addWord(context, lang, w)) words = ImportedDictionaries.wordList(context, lang)
+            })
+        })
+        GlassCapsuleButton("Done", onDone, prominent = true)
+    }) {
+            BasicTextField(
+                value = query, onValueChange = { query = it }, singleLine = true,
+                textStyle = TextStyle(fontFamily = SettingsFont, fontSize = 16.sp, color = text),
+                modifier = Modifier.fillMaxWidth().glassField().padding(horizontal = 14.dp, vertical = 12.dp).testTag("word_list_search"),
+                decorationBox = { inner -> Box { if (query.isEmpty()) Text("Search", fontSize = 16.sp, color = sub); inner() } }
+            )
+            val shown = remember(words, query) { (if (query.isBlank()) words else words.filter { it.contains(query.trim(), ignoreCase = true) }).take(500) }
+            Text(tr("{0} words").replace("{0}", "%,d".format(words.size)), fontSize = 13.sp, color = sub, modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp))
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().glassInset().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.55f).dp)) {
+                items(shown.size) { i ->
+                    val w = shown[i]
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(w, fontSize = 16.sp, color = text, modifier = Modifier.weight(1f))
+                        GlassIconButton(org.iosclone.keyboard.R.drawable.ic_set_trash, "Delete", {
+                            ImportedDictionaries.removeWord(context, lang, w)
+                            words = words - w
+                        }, size = 34.dp, tone = GlassTone.RED)
+                    }
+                }
+            }
+    }
+}
+
+/**
+ * Settings › GIFs: off by default, and only with the user's own free GIPHY key (kept in
+ * its own preferences file, which backups and Share My Setup leave out).
+ */
+@Composable
+fun GifsSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(prefs.gifsEnabled) }
+    var service by remember { mutableStateOf(prefs.gifProvider) }
+    var hasKey by remember { mutableStateOf(org.iosclone.keyboard.gif.GifSecrets.apiKey(context, prefs.gifProvider).isNotBlank()) }
+    var rating by remember { mutableStateOf(prefs.gifRating) }
+    val ratings = listOf("g" to "G", "pg" to "PG", "pg-13" to "PG-13")
+    val services = listOf("giphy" to "GIPHY", "klipy" to "KLIPY")
+    fun keySheet() {
+        if (service == "klipy") {
+            dialogs.alert(IOSAlertSpec(
+                title = "Get a free KLIPY key",
+                message = "1. Tap Open KLIPY Partner Panel and sign up (it’s free).\n2. Go to API Keys and create a platform for Android.\n3. Copy the key, come back and paste it below.\n\nTesting keys allow 100 requests an hour. Your searches go straight from your phone to KLIPY.",
+                inputInitial = org.iosclone.keyboard.gif.GifSecrets.apiKey(context, "klipy"),
+                inputHint = "Paste your KLIPY key",
+                inputPassword = true,
+                confirmText = "Save",
+                dismissText = "Cancel",
+                neutralText = "Open KLIPY Partner Panel",
+                onNeutral = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://partner.klipy.com/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: Exception) {}
+                },
+                onConfirm = { key ->
+                    org.iosclone.keyboard.gif.GifSecrets.setApiKey(context, key, "klipy")
+                    hasKey = key.isNotBlank()
+                    if (hasKey) Toast.makeText(context, tr("API Key saved"), Toast.LENGTH_SHORT).show()
+                }
+            ))
+            return
+        }
+        dialogs.alert(IOSAlertSpec(
+            title = "Get a free GIPHY key",
+            message = "1. Tap Open GIPHY Developers and sign up (it’s free).\n2. Tap Create an API Key, choose API, give it any name (for example “My Keyboard”) and pick Android.\n3. Copy the key, come back and paste it below.\n\nFree keys allow 100 searches an hour. Your searches go straight from your phone to GIPHY.",
+            inputInitial = org.iosclone.keyboard.gif.GifSecrets.apiKey(context),
+            inputHint = "Paste your GIPHY key",
+            inputPassword = true,
+            confirmText = "Save",
+            dismissText = "Cancel",
+            neutralText = "Open GIPHY Developers",
+            onNeutral = {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://developers.giphy.com/dashboard/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) {}
+            },
+            onConfirm = { key ->
+                org.iosclone.keyboard.gif.GifSecrets.setApiKey(context, key)
+                hasKey = key.isNotBlank()
+                if (hasKey) Toast.makeText(context, tr("API Key saved"), Toast.LENGTH_SHORT).show()
+            }
+        ))
+    }
+    IOSSectionHeader(title = "GIFs")
+    IOSGroupedCard {
+        IOSSettingsToggleRow(
+            title = "GIFs",
+            subtitle = "Search GIPHY or KLIPY from the emoji page, with your own free key",
+            checked = enabled,
+            onCheckedChange = {
+                enabled = it
+                prefs.gifsEnabled = it
+                if (it && !hasKey) keySheet()
+            }
+        )
+        if (enabled) {
+            IOSSettingsActionRow(
+                title = "GIF Service",
+                trailingText = services.firstOrNull { it.first == service }?.second ?: "GIPHY",
+                onClick = {
+                    dialogs.sheet(IOSActionSheetSpec("GIF Service", services.map { it.second }, services.indexOfFirst { it.first == service }) { which ->
+                        service = services[which].first; prefs.gifProvider = service
+                        hasKey = org.iosclone.keyboard.gif.GifSecrets.apiKey(context, service).isNotBlank()
+                    })
+                }
+            )
+            IOSSettingsActionRow(
+                title = "API Key",
+                trailingText = if (hasKey) "Configured" else "Not Set",
+                onClick = { keySheet() }
+            )
+            IOSSettingsActionRow(
+                title = "Test Key",
+                showChevron = false,
+                onClick = {
+                    val provider = org.iosclone.keyboard.gif.GifSecrets.provider(context, true, prefs.gifRating, "en", service = service)
+                    if (provider == null) keySheet() else {
+                        val main = android.os.Handler(android.os.Looper.getMainLooper())
+                        Thread {
+                            val msg = try {
+                                provider.trending(0); tr("Key works")
+                            } catch (e: Exception) { org.iosclone.keyboard.view.GifPanelView.errorText(e) }
+                            main.post { Toast.makeText(context, msg, Toast.LENGTH_LONG).show() }
+                        }.start()
+                    }
+                }
+            )
+            IOSSettingsActionRow(
+                title = "Content Rating",
+                trailingText = ratings.firstOrNull { it.first == rating }?.second ?: "PG",
+                showDivider = false,
+                onClick = {
+                    dialogs.sheet(IOSActionSheetSpec("Content Rating", ratings.map { it.second }, ratings.indexOfFirst { it.first == rating }) { which ->
+                        rating = ratings[which].first; prefs.gifRating = rating
+                    })
+                }
+            )
+        }
+    }
+}
+
+
+/**
+ * Settings › Text Replacement › My Email Addresses (1.7.0): the addresses the keyboard learned
+ * (typed twice) or that were added here. Tap one to delete it.
+ */
+@Composable
+internal fun MyEmailAddressesRow(onSheet: (IOSActionSheetSpec) -> Unit, onAlert: (IOSAlertSpec) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val memory = remember { org.iosclone.keyboard.dictionary.EmailMemory(context) }
+    var known by remember { mutableStateOf(memory.known()) }
+    IOSSettingsActionRow(
+        title = "My Email Addresses",
+        subtitle = "Offered in the bar when you type them. Learned after you type one twice.",
+        trailingText = "${known.size}",
+        onClick = {
+            known = memory.known()
+            onSheet(IOSActionSheetSpec("My Email Addresses", listOf(tr("Add Email Address…")) + known) { which ->
+                if (which == 0) {
+                    onAlert(IOSAlertSpec(
+                        title = "Add Email Address",
+                        inputHint = "name@example.com",
+                        inputInitial = "",
+                        confirmText = "Add",
+                        dismissText = "Cancel",
+                        onConfirm = { raw ->
+                            val a = raw.trim()
+                            if (org.iosclone.keyboard.dictionary.EmailMemory.PATTERN.matches(a)) {
+                                memory.add(a); known = memory.known()
+                            } else android.widget.Toast.makeText(context, tr("That isn’t an email address"), android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    ))
+                } else {
+                    val a = known[which - 1]
+                    onAlert(IOSAlertSpec(
+                        title = tr("Delete “{0}”?").replace("{0}", a),
+                        confirmText = "Delete",
+                        dismissText = "Cancel",
+                        destructive = true,
+                        onConfirm = { memory.remove(a); known = memory.known() }
+                    ))
+                }
+            })
+        },
+        showDivider = false
+    )
+}
+
+/** Clipboard page: login codes from notifications, offered in the bar. Off until turned on and allowed. */
+@Composable
+fun CodesFromNotificationsRow(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
+    val context = LocalContext.current
+    var on by remember { mutableStateOf(prefs.codesFromNotifications) }
+    var allowed by remember { mutableStateOf(org.iosclone.keyboard.codes.CodeNotificationService.allowed(context)) }
+    // Back from Android's page: the row says at once whether it works now.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        allowed = org.iosclone.keyboard.codes.CodeNotificationService.allowed(context)
+        onPauseOrDispose { }
+    }
+    fun ask() = dialogs.alert(IOSAlertSpec(
+        title = "Allow Notification Access",
+        message = "Turn on iOS Keyboard on the next screen. If Android says the setting is restricted, open the phone's Settings › Apps › iOS Keyboard, tap ⋮ and choose Allow restricted settings, then try again.\n\nNotifications are read on your phone only, to find a code. Nothing is saved or sent.",
+        confirmText = "Open Settings", dismissText = "Cancel"
+    ) { org.iosclone.keyboard.codes.CodeNotificationService.openAccess(context) })
+    IOSSettingsToggleRow(
+        title = "Codes from Notifications",
+        subtitle = when {
+            on && !allowed -> "Waiting for notification access. Tap the row below to allow it"
+            android.os.Build.VERSION.SDK_INT >= 35 -> "When a login code arrives, the bar offers to paste it. Android 15 and newer hide some codes from apps, so it may miss a few"
+            else -> "When a login code arrives in a notification, the bar offers to paste it"
+        },
+        checked = on,
+        onCheckedChange = {
+            on = it; prefs.codesFromNotifications = it
+            if (!it) org.iosclone.keyboard.codes.CodeBox.clear()
+            else if (allowed) org.iosclone.keyboard.codes.CodeNotificationService.wake(context) else ask()
+        }
+    )
+    if (on) IOSSettingsActionRow(
+        title = "Notification Access",
+        trailingText = if (allowed) "Allowed" else "Not allowed",
+        onClick = { if (allowed) org.iosclone.keyboard.codes.CodeNotificationService.openAccess(context) else ask() }
+    )
 }

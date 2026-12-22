@@ -79,11 +79,7 @@ class ToolsBar(private val context: Context, private val theme: ThemeColors) {
         val root = DragLayout(context).apply {
             orientation = if (n < tools.size) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply {
-                setColor(if (theme.isDark) 0xFC2C2C2E.toInt() else 0xFCFFFFFF.toInt())
-                cornerRadius = 40f * d
-                setStroke(maxOf(1, (0.7f * d).toInt()), if (theme.isDark) 0x29FFFFFF else 0x14000000)
-            }
+            background = GlassFace(if (theme.isDark) 0xFC2C2C2E.toInt() else 0xFCFFFFFF.toInt(), theme.isDark, d, 40f * d, depth = 0.35f)
             elevation = 18f * d
             val p = (6 * d).toInt()
             setPadding(p, p, p, p)

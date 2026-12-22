@@ -73,6 +73,10 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("autocorrect_enabled", true)
         set(value) = prefs.edit().putBoolean("autocorrect_enabled", value).apply()
 
+    var conservativePortuguese: Boolean
+        get() = prefs.getBoolean("conservative_pt_br", true)
+        set(value) = prefs.edit().putBoolean("conservative_pt_br", value).apply()
+
     /** Capitalize the first word of each sentence while typing (like iOS/Gboard). */
     var autoCapitalizationEnabled: Boolean
         get() = prefs.getBoolean("auto_capitalization_enabled", true)
@@ -132,7 +136,14 @@ class KeyboardPreferences(context: Context) {
 
     var writingToolsEnabled: Boolean
         get() = prefs.getBoolean("writing_tools_enabled", true)
-        set(value) = prefs.edit().putBoolean("writing_tools_enabled", value).apply()
+        set(value) {
+            // Turning Writing Tools on brings the orb back if the left place is empty (1.7.0).
+            // Turning it off leaves the choice: the orb just isn't shown while it is off.
+            val e = prefs.edit().putBoolean("writing_tools_enabled", value)
+            if (value && prefs.contains("bar_left_button") && prefs.getString("bar_left_button", "none") == "none")
+                e.putString("bar_left_button", "writing_tools")
+            e.apply()
+        }
 
     var dictationAutoPunctuation: Boolean
         get() = prefs.getBoolean("dictation_auto_punctuation", true)
@@ -152,10 +163,23 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("keys_below_keyboard", true)
         set(value) = prefs.edit().putBoolean("keys_below_keyboard", value).apply()
 
+    var showGlobeInRow: Boolean
+        get() = prefs.getBoolean("show_globe_in_row", true)
+        set(value) = prefs.edit().putBoolean("show_globe_in_row", value).apply()
+
+    fun spaceLabel(language: LanguageLayout): String? = spaceBarText.takeIf { it.isNotBlank() }
+        ?: if (!keysBelowKeyboard && !showGlobeInRow && language == LanguageLayout.PORTUGUESE) "Português (BR)" else null
+
     /**
      * Tools Key (1.6.0, off by default): with Keys Below the Keyboard off, one ⋮ key replaces the
      * globe, emoji and mic in the bottom row; it opens a small glass bar with all of them.
      */
+    /** Move Buttons: your own places for comma, period, emoji, mic and the others. */
+    var buttonSpots: org.iosclone.keyboard.layout.ButtonSpots
+        get() = org.iosclone.keyboard.layout.ButtonSpots.parse(prefs.getString("button_spots", null))
+        set(value) = if (value.isStandard) prefs.edit().remove("button_spots").apply()
+            else prefs.edit().putString("button_spots", value.toString()).apply()
+
     var toolsKey: Boolean
         get() = prefs.getBoolean("tools_key", false)
         set(value) = prefs.edit().putBoolean("tools_key", value).apply()
@@ -274,7 +298,11 @@ class KeyboardPreferences(context: Context) {
             }
             return if (prefs.contains("emoji_key_in_row")) prefs.getBoolean("emoji_key_in_row", false) else enabledLanguages.size > 1
         }
-        set(value) = prefs.edit().putBoolean("emoji_row_v160", true).putBoolean("emoji_key_in_row", value).apply()
+        set(value) {
+            prefs.edit().putBoolean("emoji_row_v160", true).putBoolean("emoji_key_in_row", value).apply()
+            // The switch decides where they go again, whatever Move Buttons did before.
+            buttonSpots.let { if (!it.isStandard) buttonSpots = it.without("emoji", "globe") }
+        }
 
     /** Key size as in 1.5.6 and before: narrower keys with more space between them. */
     var originalKeySize: Boolean
@@ -435,7 +463,17 @@ class KeyboardPreferences(context: Context) {
     /** Show the clipboard button at the right end of the prediction bar. */
     var showClipboardButton: Boolean
         get() = prefs.getBoolean("show_clipboard_button", true)
-        set(value) = prefs.edit().putBoolean("show_clipboard_button", value).apply()
+        set(value) {
+            // The old switch still works once Right of Predictions was picked: it moves the
+            // clipboard in or out of that place (1.7.0).
+            val e = prefs.edit().putBoolean("show_clipboard_button", value)
+            if (prefs.contains("bar_right_button")) {
+                val right = prefs.getString("bar_right_button", "none")
+                if (!value && right == "clipboard") e.putString("bar_right_button", "none")
+                if (value && right == "none") e.putString("bar_right_button", "clipboard")
+            }
+            e.apply()
+        }
 
     /**
      * Keyboards the user has added (like iOS Settings > Keyboards). With more than one,
@@ -521,6 +559,21 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("web_keys", true)
         set(value) = prefs.edit().putBoolean("web_keys", value).apply()
 
+    /** The app version whose downloads were last checked (see Packs.refreshAfterUpdate). */
+    var packsCheckedFor: String
+        get() = prefs.getString("packs_checked_for", "") ?: ""
+        set(value) = prefs.edit().putString("packs_checked_for", value).apply()
+
+    /** Fields that only take numbers get big digit keys instead of the 123 page. */
+    var numberPad: Boolean
+        get() = prefs.getBoolean("number_pad", true)
+        set(value) = prefs.edit().putBoolean("number_pad", value).apply()
+
+    /** Offer login codes that arrive in notifications (needs Android's notification access). */
+    var codesFromNotifications: Boolean
+        get() = prefs.getBoolean("codes_from_notifications", false)
+        set(value) = prefs.edit().putBoolean("codes_from_notifications", value).apply()
+
     /** The tools in the ⋮ bar, in order (ToolIds). */
     var toolbarTools: List<String>
         get() = prefs.getString("toolbar_tools", null)?.split(',')?.filter { it.isNotBlank() } ?: DEFAULT_TOOLS
@@ -591,4 +644,73 @@ class KeyboardPreferences(context: Context) {
         if (text.isNullOrBlank()) prefs.edit().remove("custom_page_$page").apply()
         else prefs.edit().putString("custom_page_$page", text).apply()
     }
+
+    // ---------------------------------------------------------------- 1.7.0
+
+    /** Vietnamese typing method: "telex" or "vni". */
+    var viMethod: String
+        get() = prefs.getString("vi_method", "telex")?.takeIf { it == "telex" || it == "vni" } ?: "telex"
+        set(value) = prefs.edit().putString("vi_method", value).apply()
+
+    /** Vietnamese tone placement: "modern" (hoà) or "classic" (hòa). */
+    var viToneStyle: String
+        get() = prefs.getString("vi_tone_style", "modern")?.takeIf { it == "modern" || it == "classic" } ?: "modern"
+        set(value) = prefs.edit().putString("vi_tone_style", value).apply()
+
+    /** Vietnamese: English words (pass, test, boss) stay as typed when the word ends. */
+    var viEnglishPassthrough: Boolean
+        get() = prefs.getBoolean("vi_english_passthrough", true)
+        set(value) = prefs.edit().putBoolean("vi_english_passthrough", value).apply()
+
+    /** English keyboard region: "us" ($ on the 123 page) or "gb" (£ there, $ on long-press). */
+    var englishRegion: String
+        get() = prefs.getString("english_region", "us")?.takeIf { it == "us" || it == "gb" } ?: "us"
+        set(value) = prefs.edit().putString("english_region", value).apply()
+
+    /** Persian: the 123 page shows Persian digits (۱۲۳), Latin ones on long-press. */
+    var faPersianDigits: Boolean
+        get() = prefs.getBoolean("fa_persian_digits", true)
+        set(value) = prefs.edit().putBoolean("fa_persian_digits", value).apply()
+
+    /** Pull the keyboard down (from the prediction bar, or a letter key with glide typing off) to close it. */
+    var swipeDownToClose: Boolean
+        get() = prefs.getBoolean("swipe_down_to_close", true)
+        set(value) = prefs.edit().putBoolean("swipe_down_to_close", value).apply()
+
+    /** Prediction bar buttons: "none", "writing_tools", "tools" or a toolbar tool id. Null until set (1.7.0 migration). */
+    var barLeftButton: String
+        get() = prefs.getString("bar_left_button", null) ?: if (writingToolsEnabled) "writing_tools" else "none"
+        set(value) = prefs.edit().putString("bar_left_button", value).apply()
+
+    var barRightButton: String
+        get() = prefs.getString("bar_right_button", null) ?: if (showClipboardButton) "clipboard" else "none"
+        set(value) = prefs.edit().putString("bar_right_button", value).apply()
+
+    /** True once the 1.7.0 bar-button choice has been written. */
+    val barButtonsChosen: Boolean get() = prefs.contains("bar_left_button") && prefs.contains("bar_right_button")
+
+    /** Clipboard keeps up to this many unpinned clips: 50, 100, 200 or 500. */
+    var clipboardMaxItems: Int
+        get() = prefs.getInt("clipboard_max_items", 50).let { if (it in setOf(50, 100, 200, 500)) it else 50 }
+        set(value) = prefs.edit().putInt("clipboard_max_items", value).apply()
+
+    /** Clipboard page filter: all, pinned, links, emails, codes, numbers, photos. */
+    var clipboardFilter: String
+        get() = prefs.getString("clipboard_filter", "all") ?: "all"
+        set(value) = prefs.edit().putString("clipboard_filter", value).apply()
+
+    /** GIFs (off by default; need the user's own key). */
+    var gifsEnabled: Boolean
+        get() = prefs.getBoolean("gifs_enabled", false)
+        set(value) = prefs.edit().putBoolean("gifs_enabled", value).apply()
+
+    /** "giphy" or "klipy". */
+    var gifProvider: String
+        get() = prefs.getString("gif_provider", "giphy")?.takeIf { it == "giphy" || it == "klipy" } ?: "giphy"
+        set(value) = prefs.edit().putString("gif_provider", value).apply()
+
+    /** "g", "pg" or "pg-13" (never r). */
+    var gifRating: String
+        get() = prefs.getString("gif_rating", "pg")?.takeIf { it in setOf("g", "pg", "pg-13") } ?: "pg"
+        set(value) = prefs.edit().putString("gif_rating", value).apply()
 }

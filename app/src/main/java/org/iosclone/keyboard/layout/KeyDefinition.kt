@@ -10,7 +10,9 @@ data class KeyDefinition(
     val weight: Float = 1.0f,
     val accents: List<String> = emptyList(),
     /** The key's own id when it was remapped to type something else (styles stay with the key). */
-    val remappedFrom: String? = null
+    val remappedFrom: String? = null,
+    /** A button that Move Buttons can place (see [ButtonSpots]). */
+    val slotId: String? = null
 ) {
     // Runtime computed bounds on Canvas
     val bounds: RectF = RectF()

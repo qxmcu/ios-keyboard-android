@@ -26,6 +26,20 @@ class NewFeaturesTest {
         return null
     }
 
+    /** Dragged up in portrait, then turned: the whole keyboard stays on screen, and the place is kept. */
+    @Test @org.robolectric.annotation.Config(qualifiers = "w800dp-h380dp-land-xhdpi")
+    fun floatingKeyboardFitsALandscapeScreen() {
+        val h = TypingHarness { floatingKeyboard = true; floatingBottomDp = 400; floatingX = 0.5f }
+        h.settle()
+        val r = h.service.keyboardRectForTest()
+        val screen = h.service.resources.displayMetrics.heightPixels
+        val root = h.service.rootLayoutForTest()!!
+        val lp = root.layoutParams as android.widget.FrameLayout.LayoutParams
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(r[2], android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
+        assertTrue("${lp.bottomMargin} + ${root.measuredHeight} on $screen", lp.bottomMargin == 0 || lp.bottomMargin + root.measuredHeight <= screen)
+        assertEquals("portrait place is kept", 400, h.prefs.floatingBottomDp)
+    }
+
     @Test fun floatingKeyboardIsSmallerMovableAndStillTypes() {
         val h = TypingHarness { floatingKeyboard = true; floatingWidthPercent = 80; floatingBottomDp = 100; floatingX = 0.5f }
         h.service.onModeChange(org.iosclone.keyboard.layout.KeyboardMode.LOWERCASE); h.settle()

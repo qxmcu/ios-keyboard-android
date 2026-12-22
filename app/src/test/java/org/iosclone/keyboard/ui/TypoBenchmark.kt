@@ -114,4 +114,32 @@ object TypoBenchmark {
         "pixel", "chatgpt", "gemini", "claude", "openai", "reddit", "discord", "twitch", "minecraft",
         "fortnite", "roblox", "valorant", "covid", "emoji", "emojis", "selfie", "hashtag", "vlog", "podcast"
     )
+
+    /**
+     * A badly mashed word: 2–4 taps land on a neighbouring key and 1–2 letters are doubled
+     * ("nothing" → "nosjjssjtsj"-like). The touch points sit on the key that was hit, pulled a
+     * little toward the intended one, as fast sloppy typing does.
+     */
+    fun makeMashed(word: String, keys: Map<Char, KeyCenter>, kw: Float, rnd: Random): Typo? {
+        if (word.length < 5 || word.any { it !in keys }) return null
+        val chars = word.toCharArray()
+        val hit = chars.copyOf()
+        val slips = 2 + rnd.nextInt(3)
+        val positions = (1 until chars.size).shuffled(rnd).take(slips)
+        for (p in positions) neighbours(chars[p], keys, kw).takeIf { it.isNotEmpty() }?.let { hit[p] = it[rnd.nextInt(it.size)] }
+        val typed = StringBuilder(); val touches = ArrayList<TouchPoint>()
+        val doubles = (0 until chars.size).shuffled(rnd).take(1 + rnd.nextInt(2)).toSet()
+        for (i in chars.indices) {
+            val k = keys[hit[i]]!!; val want = keys[chars[i]]!!
+            val reps = if (i in doubles) 2 else 1
+            repeat(reps) {
+                typed.append(hit[i])
+                touches += TouchPoint(hit[i], k.x + (want.x - k.x) * 0.2f + (rnd.nextGaussian() * kw * 0.12).toFloat(),
+                    k.y + (want.y - k.y) * 0.2f + (rnd.nextGaussian() * kw * 0.12).toFloat())
+            }
+        }
+        val t = typed.toString()
+        if (t == word || t in realSet) return null
+        return Typo(word, t, touches, "mashed")
+    }
 }

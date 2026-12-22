@@ -25,11 +25,28 @@ object Packs {
     private const val TAG = "Packs"
     const val EMOJI_FONT = "fonts/AppleColorEmoji.ttf"
 
-    /** Where packs come from: the repository's packs/ folder (main first, then the test branch). */
+    private const val REPO = "https://raw.githubusercontent.com/qxmcu/ios-keyboard-android/"
+
+    /**
+     * Where packs come from. packs-v2/ holds what is new or changed since 1.7.0, packs/ the
+     * rest. packs/ never changes: 1.6.x downloads from it and checks its own older sums.
+     * This version's own tag comes first, so a later list on main can't break this one.
+     */
     private val SOURCES = listOf(
-        "https://raw.githubusercontent.com/qxmcu/ios-keyboard-android/main/packs/",
-        "https://raw.githubusercontent.com/qxmcu/ios-keyboard-android/temp/packs/"
+        "${REPO}v${org.iosclone.keyboard.BuildConfig.VERSION_NAME}/packs-v2/",
+        "${REPO}main/packs-v2/",
+        "${REPO}main/packs/",
+        "${REPO}temp/packs/"
     )
+
+    /**
+     * Test builds (".debug") also look in the branch they were built from, so packs that
+     * aren't on main yet can be tried. Every file is still checked against the bundled SHA-256.
+     */
+    private const val TEST_BRANCH_SOURCE = "${REPO}claude/modest-planck-lq4i01/packs-v2/"
+
+    fun sources(context: Context): List<String> =
+        if (AppUpdateChecker.isDebugBuild(context)) SOURCES + TEST_BRANCH_SOURCE else SOURCES
 
     data class Entry(val size: Long, val sha256: String)
 
@@ -102,6 +119,41 @@ object Packs {
         }
     }
 
+    @Volatile private var lastRefresh = 0L
+
+    /**
+     * After an app update: files downloaded by an older version are replaced by the ones this
+     * version was made with (bigger, better word lists). Only what is already on the phone, only
+     * on Wi-Fi, and the old file stays in use until the new one is complete. Once everything is
+     * up to date it isn't looked at again until the next update. [onChanged]: main thread.
+     */
+    fun refreshAfterUpdate(context: Context, prefs: KeyboardPreferences, onChanged: (String) -> Unit = {}) {
+        val version = org.iosclone.keyboard.BuildConfig.VERSION_NAME
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (prefs.packsCheckedFor == version || (lastRefresh != 0L && now - lastRefresh < 30 * 60_000L)) return
+        val app = context.applicationContext
+        if (!unmetered(app)) return
+        lastRefresh = now
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        pool.execute {
+            var allDone = true
+            for (path in outdated(app)) {
+                val ok = try { fetch(app, path) } catch (e: Exception) { Log.w(TAG, "refresh $path failed", e); false }
+                if (ok) main.post { onChanged(path) } else allDone = false
+            }
+            if (allDone) prefs.packsCheckedFor = version
+        }
+    }
+
+    /** Downloaded files that aren't the ones this version expects. */
+    internal fun outdated(context: Context): List<String> = index(context).filter { (path, entry) ->
+        val f = local(context, path)
+        f.isFile && f.length() > 0 && (f.length() != entry.size || sha256(f) != entry.sha256)
+    }.keys.sorted()
+
+    /** Tests: as if the app had just started. */
+    internal fun forgetRefreshForTest() { lastRefresh = 0L }
+
     /** Runs the download on this thread (tests, workers). */
     fun downloadNow(context: Context, path: String): Boolean = file(context, path) != null || fetch(context.applicationContext, path)
 
@@ -116,12 +168,14 @@ object Packs {
             tmp.writeBytes(bytes)
             return tmp.renameTo(target)
         }
-        for (base in SOURCES) {
+        for (base in sources(context)) {
             try {
                 val conn = URL(base + path).openConnection() as HttpURLConnection
                 conn.connectTimeout = 15_000; conn.readTimeout = 30_000
                 conn.setRequestProperty("User-Agent", "ios-keyboard-android")
                 if (conn.responseCode != 200) { conn.disconnect(); continue }
+                // Plainly another version of the file: don't download it all just to drop it.
+                if (conn.contentEncoding == null && conn.contentLengthLong > 0 && conn.contentLengthLong != entry.size) { conn.disconnect(); continue }
                 val md = MessageDigest.getInstance("SHA-256")
                 conn.inputStream.use { input ->
                     tmp.outputStream().use { out ->
@@ -146,6 +200,12 @@ object Packs {
 
     /** Size of the downloaded copy on this phone (0 when not downloaded; bundled files don't count). */
     fun localBytes(context: Context, path: String): Long = local(context, path).takeIf { it.isFile }?.length() ?: 0L
+
+    private fun sha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { s -> val buf = ByteArray(64 * 1024); while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
 
     private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 }

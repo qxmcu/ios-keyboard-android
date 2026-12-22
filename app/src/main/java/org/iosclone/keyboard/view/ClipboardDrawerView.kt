@@ -12,7 +12,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import org.iosclone.keyboard.clipboard.ClipboardEntry
 import org.iosclone.keyboard.clipboard.ClipboardManagerHelper
 import org.iosclone.keyboard.theme.ThemeColors
@@ -62,6 +61,7 @@ enum class ClipKind(val icon: String, val tint: Int, val tint2: Int, val label: 
  * and Recent sections, typed icons (link / email / number / text) and relative times.
  * Tap a clip to paste it; hold for Pin / Copy / Delete.
  */
+
 class ClipboardDrawerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -69,16 +69,50 @@ class ClipboardDrawerView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
     var onClipSelected: ((String) -> Unit)? = null
+    /** A photo was tapped (the service sends it to the app or copies it). */
+    var onImageSelected: ((ClipboardEntry) -> Unit)? = null
     var onCloseRequested: (() -> Unit)? = null
+    /** Hold menu › Copy on a photo: put it on the system clipboard. */
+    var onImageCopy: ((ClipboardEntry) -> Unit)? = null
     var historyEnabled: Boolean = true
+    /** Search or Rename needs the keys: the service shows them under the page. */
+    var onInputRequested: (() -> Unit)? = null
+    /** Cancel / Done in the typing field. */
+    var onInputClosed: ((keep: Boolean) -> Unit)? = null
+    /** The photo button: pick a photo to add. */
+    var onAddPhoto: (() -> Unit)? = null
+
+    /** What the keys are typing into: null, "search" or "rename". */
+    var inputMode: String? = null
+        private set
+    private var inputText = ""
+    private var renameId = 0L
+    /** The search the list is filtered by (kept after Return). */
+    private var query = ""
 
     private var helper: ClipboardManagerHelper? = null
     private var theme: ThemeColors = ThemeColors.Light
     private val ui = GlassUi(context, theme)
     private val header = LinearLayout(context)
-    private val list = LinearLayout(context)
-    private val scroll = ScrollView(context)
+    /** 1.7.0: the clips in a RecyclerView, so a long history (Keep Up To 500) only builds the rows on screen. */
+    private val items = ArrayList<Item>()
+    private val adapter = ClipAdapter()
+    private val scroll = androidx.recyclerview.widget.RecyclerView(context)
     private val empty = LinearLayout(context)
+    private val inputRow = LinearLayout(context)
+    private val inputPill = LinearLayout(context)
+    private val inputField = android.widget.TextView(context)
+    private val inputDone = android.widget.TextView(context)
+    private val filterRow = LinearLayout(context)
+    private val filterScroll = android.widget.HorizontalScrollView(context)
+    private val prefs by lazy { org.iosclone.keyboard.settings.KeyboardPreferences(context) }
+    private sealed class Item {
+        class Caption(val title: String) : Item()
+        class Clip(val clip: ClipboardEntry, val first: Boolean, val last: Boolean) : Item()
+    }
+    private val thumbs = object : android.util.LruCache<String, android.graphics.Bitmap>(4 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap) = value.byteCount
+    }
 
     init {
         orientation = VERTICAL
@@ -87,13 +121,39 @@ class ClipboardDrawerView @JvmOverloads constructor(
         header.gravity = Gravity.CENTER_VERTICAL
         header.setPadding(ui.dp(18f), ui.dp(10f), ui.dp(12f), ui.dp(6f))
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, ui.dp(56f)))
+        inputRow.orientation = HORIZONTAL
+        inputRow.gravity = Gravity.CENTER_VERTICAL
+        inputRow.setPadding(ui.dp(12f), 0, ui.dp(12f), ui.dp(6f))
+        inputPill.orientation = HORIZONTAL
+        inputPill.gravity = Gravity.CENTER_VERTICAL
+        inputPill.setPadding(ui.dp(12f), 0, ui.dp(12f), 0)
+        inputField.textSize = 16f
+        inputField.maxLines = 1
+        inputField.ellipsize = TextUtils.TruncateAt.START
+        inputPill.addView(inputField, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        inputRow.addView(inputPill, LayoutParams(0, ui.dp(38f), 1f))
+        inputDone.textSize = 16f
+        inputDone.setPadding(ui.dp(12f), ui.dp(8f), ui.dp(4f), ui.dp(8f))
+        inputDone.setOnClickListener { onInputClosed?.invoke(inputMode == "rename") }
+        inputRow.addView(inputDone, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        inputRow.visibility = View.GONE
+        addView(inputRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        filterRow.orientation = HORIZONTAL
+        filterRow.setPadding(ui.dp(12f), 0, ui.dp(12f), ui.dp(6f))
+        filterScroll.isHorizontalScrollBarEnabled = false
+        filterScroll.overScrollMode = View.OVER_SCROLL_NEVER
+        filterScroll.addView(filterRow)
+        filterScroll.visibility = View.GONE
+        addView(filterScroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         val body = FrameLayout(context)
-        list.orientation = VERTICAL
-        list.setPadding(0, 0, 0, ui.dp(12f))
+        scroll.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(context)
+        scroll.adapter = adapter
+        scroll.itemAnimator = null
+        scroll.setPadding(0, 0, 0, ui.dp(12f))
+        scroll.clipToPadding = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
-        scroll.addView(list)
         body.addView(scroll, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         empty.orientation = VERTICAL
         empty.gravity = Gravity.CENTER
@@ -109,12 +169,76 @@ class ClipboardDrawerView @JvmOverloads constructor(
     fun applyTheme(t: ThemeColors) {
         theme = t
         ui.theme = t
+        inputPill.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(if (t.isDark) 0x29FFFFFF else 0x14000000); cornerRadius = ui.dp(19f).toFloat()
+        }
+        inputDone.setTextColor(t.accentBlue)
+        updateInputField()
         refreshClips()
     }
+
+    // ---------------------------------------------------------------- search and rename
+
+    /** Starts typing into the search field (Search) or a clip's name (Rename). */
+    fun beginInput(mode: String, clip: ClipboardEntry? = null) {
+        inputMode = mode
+        renameId = clip?.id ?: 0L
+        inputText = if (mode == "rename") clip?.label.orEmpty() else query
+        inputDone.text = if (mode == "rename") tr("Done") else tr("Cancel")
+        inputRow.visibility = View.VISIBLE
+        updateInputField()
+    }
+
+    fun appendInput(text: String) { inputText += text; inputChanged() }
+    fun deleteInputChar() { if (inputText.isNotEmpty()) { inputText = inputText.dropLast(1); inputChanged() } }
+
+    /** Ends typing. Search: [keep] keeps the list filtered. Rename: [keep] saves the name. */
+    fun endInput(keep: Boolean) {
+        val mode = inputMode ?: return
+        inputMode = null
+        if (mode == "rename") {
+            if (keep && renameId != 0L) helper?.renameClip(renameId, inputText.trim().ifEmpty { null })
+        } else if (!keep) query = ""
+        inputText = ""
+        inputRow.visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE
+        inputDone.text = tr("Clear")
+        updateInputField()
+        refreshClips()
+    }
+
+    /** Clears a kept search (the Clear button after Return). */
+    private fun clearSearch() { query = ""; inputRow.visibility = View.GONE; refreshClips() }
+
+    private fun inputChanged() {
+        updateInputField()
+        if (inputMode == "search") { query = inputText; refreshClips() }
+    }
+
+    private fun updateInputField() {
+        val typing = inputMode != null
+        val shown = if (typing) inputText else query
+        if (shown.isEmpty()) {
+            inputField.text = if (inputMode == "rename") tr("Name") else tr("Search Clipboard")
+            inputField.setTextColor(theme.textSecondary)
+        } else {
+            inputField.text = if (typing) "$shown|" else shown
+            inputField.setTextColor(theme.textPrimary)
+        }
+        if (!typing) inputDone.setOnClickListener { clearSearch() }
+        else inputDone.setOnClickListener { onInputClosed?.invoke(inputMode == "rename") }
+    }
+
+    /** Tests: the kept or typed search. */
+    fun queryForTest() = query
 
     private fun buildHeader(hasClearable: Boolean) {
         header.removeAllViews()
         header.addView(ui.text("Clipboard", 21f, bold = true), LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        if (historyEnabled) {
+            header.addView(ui.circleButton("ic_search", tr("Search Clipboard")) { if (inputMode == null) { beginInput("search"); onInputRequested?.invoke() } }
+                .apply { tag = "clip_search" })
+            header.addView(ui.circleButton("ic_photo", tr("Add Photo")) { onAddPhoto?.invoke() }.apply { tag = "clip_add_photo" })
+        }
         if (hasClearable) header.addView(ui.circleButton("ic_trash", tr("Clear history")) { confirmClear() })
         header.addView(ui.circleButton("ic_xmark", tr("Close")) { onCloseRequested?.invoke() })
     }
@@ -129,11 +253,24 @@ class ClipboardDrawerView @JvmOverloads constructor(
     }
 
     fun refreshClips() {
-        val clips = helper?.getRecentClips().orEmpty()
-        buildHeader(clips.any { !it.isPinned })
-        list.removeAllViews()
+        val all = helper?.getRecentClips().orEmpty()
+        buildHeader(all.any { !it.isPinned })
+        items.clear()
         empty.removeAllViews()
+        buildFilters(all)
+        val filter = currentFilter()
+        val q = query.trim().lowercase()
+        val clips = all.filter { matches(it, filter) && (q.isEmpty() || it.text.lowercase().contains(q) || it.label?.lowercase()?.contains(q) == true) }
+        if (all.isNotEmpty() && clips.isEmpty()) {
+            adapter.notifyDataSetChanged()
+            scroll.visibility = View.GONE
+            empty.visibility = View.VISIBLE
+            empty.addView(ui.text(tr("No Clips Here"), 17f, bold = true).apply { gravity = Gravity.CENTER },
+                LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            return
+        }
         if (clips.isEmpty()) {
+            adapter.notifyDataSetChanged()
             scroll.visibility = View.GONE
             empty.visibility = View.VISIBLE
             empty.addView(ClipboardEmptyArt(context, theme), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
@@ -163,6 +300,55 @@ class ClipboardDrawerView @JvmOverloads constructor(
         val recent = clips.filter { !it.isPinned }
         if (pinned.isNotEmpty()) section("Pinned", pinned)
         if (recent.isNotEmpty()) section("Recent", recent)
+        adapter.notifyDataSetChanged()
+    }
+
+    // ---------------------------------------------------------------- filters
+
+    private val filters = listOf("all" to tr("All"), "pinned" to tr("Pinned"), "links" to tr("Links"), "emails" to tr("Emails"),
+        "codes" to tr("Codes"), "numbers" to tr("Numbers"), "photos" to tr("Photos"))
+
+    private fun currentFilter() = prefs.clipboardFilter.takeIf { f -> filters.any { it.first == f } } ?: "all"
+
+    private fun matches(c: ClipboardEntry, filter: String): Boolean = when (filter) {
+        "pinned" -> c.isPinned
+        "photos" -> c.isImage
+        "links" -> !c.isImage && ClipKind.of(c.text) == ClipKind.LINK
+        "emails" -> !c.isImage && ClipKind.of(c.text) == ClipKind.EMAIL
+        "codes" -> !c.isImage && ClipKind.of(c.text) == ClipKind.CODE
+        "numbers" -> !c.isImage && ClipKind.of(c.text).let { it == ClipKind.NUMBER || it == ClipKind.PHONE }
+        else -> true
+    }
+
+    /** All, Pinned, Links, Emails, Codes, Numbers, Photos: a row of chips that scrolls sideways. */
+    private fun buildFilters(all: List<ClipboardEntry>) {
+        filterRow.removeAllViews()
+        // Only once there is something to sort through.
+        filterScroll.visibility = if (all.size >= 2) View.VISIBLE else View.GONE
+        if (all.size < 2) return
+        val current = currentFilter()
+        for ((id, label) in filters) {
+            val on = id == current
+            filterRow.addView(ui.text(label, 13.5f, if (on) theme.textPrimary else theme.textSecondary, bold = on).apply {
+                setPadding(ui.dp(12f), ui.dp(5f), ui.dp(12f), ui.dp(5f))
+                background = ui.rounded(if (on) ui.cardColor() else Color.TRANSPARENT, 14f, if (on) ui.hairline() else null)
+                setOnClickListener { prefs.clipboardFilter = id; refreshClips() }
+            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginEnd = ui.dp(4f) })
+        }
+    }
+
+    /** Tests: the filter chips shown (empty when hidden). */
+    fun filtersForTest(): List<String> = if (filterScroll.visibility == View.VISIBLE) filters.map { it.first } else emptyList()
+    /** Tests: the rows on the page now (photos as "photo:<path>"). */
+    fun shownClipsForTest(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(v: View) {
+            (v.tag as? ClipboardEntry)?.let { out += if (it.isImage) "photo:${it.imagePath}" else it.text }
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        // Every row in the list, built or not (the RecyclerView only builds the ones on screen).
+        if (scroll.visibility != View.VISIBLE) return out
+        return items.filterIsInstance<Item.Clip>().map { if (it.clip.isImage) "photo:${it.clip.imagePath}" else it.clip.text }
     }
 
     /** Small glass capsule with an icon: a hint on the empty page. */
@@ -191,24 +377,134 @@ class ClipboardDrawerView @JvmOverloads constructor(
     }
 
     private fun section(title: String, clips: List<ClipboardEntry>) {
-        list.addView(ui.caption(title))
-        val group = LinearLayout(context).apply {
-            orientation = VERTICAL
-            background = ui.rounded(ui.cardColor(), 18f, ui.hairline())
-            clipToOutline = true
-        }
-        clips.forEachIndexed { i, clip ->
-            group.addView(row(clip))
-            if (i < clips.lastIndex) group.addView(ui.separator(64f))
-        }
-        list.addView(group, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-            setMargins(ui.dp(12f), 0, ui.dp(12f), ui.dp(4f))
-        })
+        items += Item.Caption(title)
+        clips.forEachIndexed { i, c -> items += Item.Clip(c, i == 0, i == clips.lastIndex) }
     }
 
+    /**
+     * One row of an inset-grouped card: rounded at the top of the group, at the bottom, or both,
+     * with the hairline edge on the outside only (the edges between rows are pushed out of view).
+     */
+    private fun cardPiece(first: Boolean, last: Boolean): android.graphics.drawable.Drawable {
+        val r = ui.dp(18f).toFloat()
+        val bg = android.graphics.drawable.GradientDrawable().apply {
+            setColor(ui.cardColor())
+            cornerRadii = floatArrayOf(if (first) r else 0f, if (first) r else 0f, if (first) r else 0f, if (first) r else 0f,
+                if (last) r else 0f, if (last) r else 0f, if (last) r else 0f, if (last) r else 0f)
+            setStroke(maxOf(1, ui.dp(0.7f)), ui.hairline())
+        }
+        val hide = ui.dp(2f)
+        return android.graphics.drawable.LayerDrawable(arrayOf(bg)).apply {
+            setLayerInset(0, 0, if (first) 0 else -hide, 0, if (last) 0 else -hide)
+        }
+    }
+
+    private inner class ClipAdapter : androidx.recyclerview.widget.RecyclerView.Adapter<ClipAdapter.Holder>() {
+        inner class Holder(val box: FrameLayout) : androidx.recyclerview.widget.RecyclerView.ViewHolder(box)
+        override fun getItemCount() = items.size
+        override fun getItemViewType(position: Int) = if (items[position] is Item.Caption) 0 else 1
+        override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int) = Holder(FrameLayout(context).apply {
+            layoutParams = androidx.recyclerview.widget.RecyclerView.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        })
+        override fun onBindViewHolder(h: Holder, position: Int) {
+            h.box.removeAllViews()
+            val lp = h.box.layoutParams as androidx.recyclerview.widget.RecyclerView.LayoutParams
+            when (val it = items[position]) {
+                is Item.Caption -> {
+                    lp.setMargins(0, 0, 0, 0); h.box.background = null; h.box.clipToOutline = false
+                    h.box.addView(ui.caption(it.title))
+                }
+                is Item.Clip -> {
+                    lp.setMargins(ui.dp(12f), 0, ui.dp(12f), if (it.last) ui.dp(4f) else 0)
+                    h.box.background = cardPiece(it.first, it.last)
+                    val r = ui.dp(18f).toFloat(); val first = it.first; val last = it.last
+                    h.box.outlineProvider = object : android.view.ViewOutlineProvider() {
+                        override fun getOutline(v: View, o: android.graphics.Outline) {
+                            val w = v.width; val ht = v.height; val e = r.toInt()
+                            when {
+                                first && last -> o.setRoundRect(0, 0, w, ht, r)
+                                first -> o.setRoundRect(0, 0, w, ht + e, r)
+                                last -> o.setRoundRect(0, -e, w, ht, r)
+                                else -> o.setRect(0, 0, w, ht)
+                            }
+                        }
+                    }
+                    h.box.clipToOutline = true
+                    val col = LinearLayout(context).apply { orientation = VERTICAL }
+                    col.addView(row(it.clip))
+                    if (!it.last) col.addView(ui.separator(64f))
+                    h.box.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+                }
+            }
+            h.box.layoutParams = lp
+        }
+    }
+
+    /** A photo clip: a 44 dp thumbnail, its name (or "Photo") and size · type · time. */
+    private fun imageRow(clip: ClipboardEntry): View = LinearLayout(context).apply {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(ui.dp(14f), ui.dp(8f), ui.dp(14f), ui.dp(8f))
+        minimumHeight = ui.dp(60f)
+        background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(ui.pressColor()), null,
+            android.graphics.drawable.ColorDrawable(Color.WHITE)
+        )
+        val thumb = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = ui.rounded(ui.hairline(), 8f)
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) =
+                    outline.setRoundRect(0, 0, view.width, view.height, ui.dp(8f).toFloat())
+            }
+        }
+        addView(thumb, LayoutParams(ui.dp(44f), ui.dp(44f)))
+        loadThumb(clip.imagePath, thumb)
+        val texts = LinearLayout(context).apply { orientation = VERTICAL; setPadding(ui.dp(12f), 0, ui.dp(8f), 0) }
+        texts.addView(ui.text(clip.label ?: tr("Photo"), 15.5f, bold = clip.label != null).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+        val type = clip.mime?.substringAfter('/')?.uppercase()?.replace("JPEG", "JPG") ?: "PNG"
+        texts.addView(ui.text("${clip.width} × ${clip.height} · $type · ${tr(ago(clip.timestamp))}", 12.5f, theme.textSecondary).apply {
+            setPadding(0, ui.dp(3f), 0, 0)
+        })
+        addView(texts, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        if (clip.isPinned) addView(ImageView(context).apply {
+            setImageDrawable(ui.icon("ic_pin")); setColorFilter(theme.accentBlue)
+            layoutParams = LayoutParams(ui.dp(15f), ui.dp(15f))
+        })
+        tag = clip
+        isClickable = true
+        setOnClickListener { onImageSelected?.invoke(clip) }
+        setOnLongClickListener { showClipMenu(it, clip); true }
+    }
+
+    /** Thumbnails are decoded off the main thread, at about 132 px, and kept in a small cache. */
+    private fun loadThumb(path: String?, into: ImageView) {
+        path ?: return
+        thumbs.get(path)?.let { into.setImageBitmap(it); return }
+        into.tag = path
+        thumbWorker.execute {
+            val bmp = try {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(path, o)
+                var sample = 1
+                while (o.outWidth / (sample * 2) >= 132 && o.outHeight / (sample * 2) >= 132) sample *= 2
+                android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+            } catch (_: Throwable) { null } ?: return@execute
+            post {
+                thumbs.put(path, bmp)
+                if (into.tag == path) into.setImageBitmap(bmp)
+            }
+        }
+    }
+
+    private val thumbWorker by lazy { java.util.concurrent.Executors.newSingleThreadExecutor() }
+
     private fun row(clip: ClipboardEntry): View {
+        if (clip.isImage) return imageRow(clip)
         val kind = ClipKind.of(clip.text)
         return LinearLayout(context).apply {
+            tag = clip
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(ui.dp(14f), ui.dp(10f), ui.dp(14f), ui.dp(10f))
@@ -224,6 +520,9 @@ class ClipboardDrawerView @JvmOverloads constructor(
             }
             // Only the start is shown (two lines), so a huge copy doesn't slow the list down.
             val oneLine = clip.text.take(600).trim().replace(Regex("\\s+"), " ")
+            clip.label?.let { name ->
+                texts.addView(ui.text(name, 15.5f, bold = true).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+            }
             if (kind == ClipKind.LINK) {
                 val (host, path) = ClipKind.splitLink(oneLine)
                 texts.addView(ui.text(host, 15.5f, bold = true).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
@@ -261,10 +560,13 @@ class ClipboardDrawerView @JvmOverloads constructor(
         val h = helper ?: return
         val loc = IntArray(2); anchor.getLocationInWindow(loc)
         val mine = IntArray(2); getLocationInWindow(mine)
-        IOSContextMenu(context, theme)
+        val menu = IOSContextMenu(context, theme)
             .item(if (clip.isPinned) tr("Unpin") else tr("Pin")) { h.pinClip(clip.id, !clip.isPinned); refreshClips() }
-            .item("Copy") { h.copyToClipboard(clip.text) }
-            .item("Delete") { h.deleteClip(clip.id); refreshClips() }
+        if (clip.isPinned) menu.item("Move to Top") { h.moveToTop(clip.id); refreshClips() }
+        if (clip.isImage) menu.item("Copy") { onImageCopy?.invoke(clip) }
+        else menu.item("Copy") { h.copyToClipboard(clip.text) }
+        menu.item("Rename") { beginInput("rename", clip); onInputRequested?.invoke() }
+        menu.item("Delete") { h.deleteClip(clip.id); refreshClips() }
             .show(this, (loc[0] - mine[0]).toFloat() + ui.dp(12f), (loc[1] - mine[1]).toFloat() + anchor.height / 2f, widthDp = 190)
     }
 }

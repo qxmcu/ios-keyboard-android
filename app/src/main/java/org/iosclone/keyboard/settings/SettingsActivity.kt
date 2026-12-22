@@ -5,11 +5,26 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.iosclone.keyboard.settings.ui.IOSSettingsScreen
 import org.iosclone.keyboard.settings.ui.IOSSettingsTheme
+
+/** The glass goes all the way up and down: no coloured status bar, no strip behind the gesture handle. */
+internal fun ComponentActivity.drawBehindSystemBars() {
+    val clear = android.graphics.Color.TRANSPARENT
+    // Before the first frame: the colour of the theme picked in Settings (else the phone's, from the theme).
+    when (KeyboardPreferences(this).themeMode) {
+        org.iosclone.keyboard.theme.ThemeMode.DARK -> window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF000000.toInt()))
+        org.iosclone.keyboard.theme.ThemeMode.LIGHT -> window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFFF0F0F4.toInt()))
+        else -> Unit
+    }
+    enableEdgeToEdge(SystemBarStyle.auto(clear, clear), SystemBarStyle.auto(clear, clear))
+    if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+}
 
 class SettingsActivity : ComponentActivity() {
 
@@ -17,12 +32,13 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        drawBehindSystemBars()
         preferences = KeyboardPreferences(this)
         org.iosclone.keyboard.view.Motion.fontDir = CustomFonts.dir(this)
         // Before anything writes settings: new install or update (tiny APK, 1.6.0).
         FirstRun.decide(this, preferences)
-        org.iosclone.keyboard.i18n.I18n.init(this)
         preferences.setUpKeyboardLanguageOnce()
+        org.iosclone.keyboard.i18n.I18n.init(this)
         FirstRun.restoreAfterUpdate(this, preferences)
         if (intent?.getBooleanExtra("apply_ios_emoji", false) == true) org.iosclone.keyboard.settings.ui.IosEmojiStart.pending = true
         sharedSetupFrom(intent)?.let { org.iosclone.keyboard.settings.ui.SharedSetupStart.pendingCode = it }

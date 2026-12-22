@@ -18,7 +18,11 @@ import org.iosclone.keyboard.R
  * Ultra-low latency Audio and Haptic feedback pipeline mimicking the Apple Taptic Engine.
  * Fully optimized for Nothing OS (Nothing Phone), Samsung One UI, and Pixel haptic engines.
  */
-class AudioHapticFeedback(private val context: Context) {
+class AudioHapticFeedback(
+    private val context: Context,
+    /** Monotonic clock in ms; tests pass their own. */
+    private val clock: () -> Long = { android.os.SystemClock.uptimeMillis() },
+) {
 
     private val tag = "AudioHapticFeedback"
 
@@ -27,6 +31,13 @@ class AudioHapticFeedback(private val context: Context) {
     private var deleteSoundId: Int = 0
     private var returnSoundId: Int = 0
     private val loadedSoundIds = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
+
+    /** A click asked for before its sample finished loading: (sound id, volume, asked at). */
+    @Volatile private var pending: Triple<Int, Float, Long>? = null
+    private var lastWarmUp = Long.MIN_VALUE / 2
+
+    /** Tests: every (sound id, volume) handed to SoundPool.play, in order. */
+    val playedForTest = java.util.Collections.synchronizedList(mutableListOf<Pair<Int, Float>>())
 
     /** Optional sound packs (made by tools/make_key_sounds.py): key, delete, return. */
     private val packRes: Map<String, IntArray> = mapOf(
@@ -89,9 +100,7 @@ class AudioHapticFeedback(private val context: Context) {
                 .setAudioAttributes(attributes)
                 .build().apply {
                     setOnLoadCompleteListener { _, sampleId, status ->
-                        if (status == 0) {
-                            loadedSoundIds.add(sampleId)
-                        }
+                        if (status == 0) onSampleLoaded(sampleId)
                     }
                 }
 
@@ -100,6 +109,39 @@ class AudioHapticFeedback(private val context: Context) {
             Log.e(tag, "Failed to initialize SoundPool", e)
         }
     }
+
+    /** Load-complete callback: plays a click that arrived while its sample was still loading. */
+    internal fun onSampleLoaded(sampleId: Int) {
+        loadedSoundIds.add(sampleId)
+        val p = pending ?: return
+        if (p.first != sampleId) return
+        pending = null
+        // A late click is better than none; one older than 250 ms would sound out of place.
+        if (clock() - p.third <= PENDING_MAX_AGE_MS) playNow(p.first, p.second)
+    }
+
+    private fun playNow(soundId: Int, volume: Float): Boolean {
+        val pool = soundPool ?: return false
+        playedForTest.add(soundId to volume)
+        return try { pool.play(soundId, volume, volume, 1, 0, 1.0f) != 0 } catch (_: Exception) { false }
+    }
+
+    /**
+     * Plays the standard click at an inaudible volume so the phone's audio output wakes from
+     * standby before the first real key (many phones drop or cut the first sound after a pause).
+     * At most once every 2 seconds.
+     */
+    fun warmUp() {
+        val now = clock()
+        if (now - lastWarmUp < WARM_UP_EVERY_MS) return
+        val id = standardSoundId
+        if (soundPool == null || id == 0 || id !in loadedSoundIds) return
+        lastWarmUp = now
+        playNow(id, 0.001f)
+    }
+
+    /** Tests: pretend the built-in click finished loading / read its id. */
+    fun standardSoundIdForTest(): Int = standardSoundId
 
     private fun loadSounds() {
         val pool = soundPool ?: return
@@ -142,32 +184,31 @@ class AudioHapticFeedback(private val context: Context) {
             SoundType.RETURN_SPACE -> returnSoundId
         }
 
-        var played = false
-        if (pool != null && soundId != 0) {
-            try {
-                val streamId = pool.play(soundId, volume, volume, 1, 0, 1.0f)
-                if (streamId != 0) played = true
-            } catch (e: Exception) {
-                played = false
+        if (pool != null) {
+            if (soundId == 0) return
+            if (soundId !in loadedSoundIds) {
+                // SoundPool loads in the background: right after the keyboard opens, the first
+                // tap can arrive before the click is ready. Play it as soon as it loads instead
+                // of falling back to system sounds (silent when "Touch sounds" is off).
+                pending = Triple(soundId, volume, clock())
+                return
             }
+            playNow(soundId, volume)
+            return
         }
 
-        if (!played) {
-            // View sound effect fallback
-            try {
-                view?.playSoundEffect(SoundEffectConstants.CLICK)
-            } catch (ignored: Exception) {}
-
-            // AudioManager fallback
-            try {
-                val effect = when (type) {
-                    SoundType.STANDARD -> AudioManager.FX_KEYPRESS_STANDARD
-                    SoundType.DELETE -> AudioManager.FX_KEYPRESS_DELETE
-                    SoundType.RETURN_SPACE -> AudioManager.FX_KEYPRESS_RETURN
-                }
-                audioManager?.playSoundEffect(effect, volume)
-            } catch (ignored: Exception) {}
-        }
+        // SoundPool failed to start: system key sounds are the only option left.
+        try {
+            view?.playSoundEffect(SoundEffectConstants.CLICK)
+        } catch (ignored: Exception) {}
+        try {
+            val effect = when (type) {
+                SoundType.STANDARD -> AudioManager.FX_KEYPRESS_STANDARD
+                SoundType.DELETE -> AudioManager.FX_KEYPRESS_DELETE
+                SoundType.RETURN_SPACE -> AudioManager.FX_KEYPRESS_RETURN
+            }
+            audioManager?.playSoundEffect(effect, volume)
+        } catch (ignored: Exception) {}
     }
 
     /**
@@ -326,5 +367,10 @@ class AudioHapticFeedback(private val context: Context) {
         soundPool?.release()
         soundPool = null
         loadedSoundIds.clear()
+    }
+
+    private companion object {
+        const val PENDING_MAX_AGE_MS = 250L
+        const val WARM_UP_EVERY_MS = 2000L
     }
 }

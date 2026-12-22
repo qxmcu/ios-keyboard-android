@@ -65,6 +65,9 @@ class PagesTest {
             bindHelper(ClipboardManagerHelper(ctx)); applyTheme(ThemeColors.Light)
             onClipSelected = { pasted = it }
         }
+        // The clips are in a RecyclerView: rows are built once the page has a size, like on screen.
+        drawer.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY))
+        drawer.layout(0, 0, 1080, 900)
         val all = texts(drawer)
         assertTrue(all.containsAll(listOf("Clipboard", "PINNED", "RECENT", "hello there", "apple.com")))
         // Tap the "hello there" row
@@ -107,6 +110,30 @@ class PagesTest {
         }
         pill(p, "Replace")!!.performClick()
         assertTrue(replaced!!.isNotBlank())
+    }
+
+    /** The cursor in the middle of a word: the whole paragraph is read and replaced, not just the start. */
+    @Test fun writingToolsTakesTheWholeParagraph() {
+        val h = TypingHarness { }
+        fun run(text: String, cursor: Int, result: String): Pair<String, String> {
+            h.field.setText(text); h.field.setSelection(cursor); h.settle()
+            var source = ""
+            val p = h.service.openWritingToolsForTest()
+            source = h.service.writingToolsSourceForTest()
+            p.onReplace?.invoke(result); h.settle()
+            return source to h.field.text.toString()
+        }
+        assertEquals("I had went to the store" to "FIXED", run("I had went to the store", 20, "FIXED"))
+        assertEquals("Middle one." to "First.\n\nFIXED\n\nLast.", run("First.\n\nMiddle one.\n\nLast.", 10, "FIXED"))
+        assertEquals("at the end" to "FIXED", run("at the end  ", 12, "FIXED"))
+        assertEquals("First." to "FIXED", run("First.\n\n", 8, "FIXED"))
+        assertEquals("" to "NEW", run("", 0, "NEW"))
+        // The field changed while the page was open: nothing is deleted.
+        h.field.setText("one two"); h.field.setSelection(7); h.settle()
+        val p = h.service.openWritingToolsForTest()
+        h.field.setText("something else "); h.field.setSelection(15)
+        p.onReplace?.invoke("ok"); h.settle()
+        assertEquals("something else ok", h.field.text.toString())
     }
 
     @Test fun writingToolsDescribeTyping() {

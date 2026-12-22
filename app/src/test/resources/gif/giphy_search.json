@@ -1,0 +1,10 @@
+{"data":[
+ {"type":"gif","id":"abc123","url":"https://giphy.com/gifs/happy-abc123","title":"Happy Dance GIF",
+  "images":{"fixed_width_small":{"url":"https://media.giphy.com/media/abc123/100w.gif","webp":"https://media.giphy.com/media/abc123/100w.webp","width":"100","height":"75"},
+            "fixed_width":{"url":"https://media.giphy.com/media/abc123/200w.gif","width":"200","height":"150"},
+            "downsized":{"url":"https://media.giphy.com/media/abc123/giphy-downsized.gif","width":"320","height":"240","size":"900000"}}},
+ {"type":"gif","id":"def456","url":"https://giphy.com/gifs/cat-def456","title":"Cat",
+  "images":{"fixed_width_small":{"url":"https://media.giphy.com/media/def456/100w.gif","width":"100","height":"120"},
+            "fixed_width":{"url":"https://media.giphy.com/media/def456/200w.gif","width":"200","height":"240"}}},
+ {"type":"gif","id":"broken","url":"https://giphy.com/gifs/broken","title":"No images","images":{}}
+],"pagination":{"total_count":2,"count":3,"offset":0},"meta":{"status":200,"msg":"OK"}}

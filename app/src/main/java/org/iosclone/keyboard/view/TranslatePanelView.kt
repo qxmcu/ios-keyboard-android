@@ -165,7 +165,7 @@ class TranslatePanelView(context: Context, private var theme: ThemeColors) : Lin
 
     fun applyTheme(t: ThemeColors) {
         theme = t; ui.theme = t
-        card.background = ui.rounded(ui.cardColor(), 18f, ui.hairline())
+        card.background = GlassFace(ui.cardColor(), t.isDark, ui.d, 18f * ui.d, depth = 0.35f)
         divider.setBackgroundColor(t.separator)
         (header.findViewWithTag<TextView>("swap"))?.apply {
             setTextColor(t.accentBlue)
@@ -174,7 +174,7 @@ class TranslatePanelView(context: Context, private var theme: ThemeColors) : Lin
         }
         spinner.indeterminateTintList = ColorStateList.valueOf(t.textSecondary)
         pastePill.setTextColor(t.textPrimary); pastePill.typeface = ui.semibold
-        pastePill.background = RippleDrawable(ColorStateList.valueOf(ui.pressColor()), ui.rounded(ui.cardColor(), 15f, ui.hairline()), null)
+        pastePill.background = RippleDrawable(ColorStateList.valueOf(ui.pressColor()), ui.face(), null)
         setLanguages(from, to)
     }
 
@@ -183,7 +183,7 @@ class TranslatePanelView(context: Context, private var theme: ThemeColors) : Lin
         pill.orientation = HORIZONTAL
         pill.gravity = Gravity.CENTER_VERTICAL
         pill.setPadding(ui.dp(12f), 0, ui.dp(9f), 0)
-        pill.background = RippleDrawable(ColorStateList.valueOf(ui.pressColor()), ui.rounded(ui.cardColor(), 15f, ui.hairline()), null)
+        pill.background = RippleDrawable(ColorStateList.valueOf(ui.pressColor()), ui.face(), null)
         pill.addView(ui.text(label, 14f, theme.textPrimary, bold = true))
         pill.addView(ImageView(context).apply {
             setImageDrawable(ui.icon("ic_chevron_right")); setColorFilter(theme.textSecondary); rotation = 90f
@@ -222,10 +222,7 @@ class TranslatePanelView(context: Context, private var theme: ThemeColors) : Lin
         val ready = translation.isNotBlank() && state == State.READY
         insertBtn.setImageDrawable(ui.icon("ic_arrow_up"))
         insertBtn.setColorFilter(if (ready) theme.returnKeyText else theme.textSecondary)
-        insertBtn.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(if (ready) theme.accentBlue else ColorMath.withAlpha(theme.textSecondary, 0x33))
-        }
+        insertBtn.background = ui.face(if (ready) theme.accentBlue else ColorMath.withAlpha(theme.textSecondary, 0x33))
         insertBtn.isEnabled = ready
     }
 

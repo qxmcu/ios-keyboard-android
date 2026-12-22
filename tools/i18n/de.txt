@@ -189,7 +189,7 @@ Fork öffnen
 Rechtliches
 Nicht mit Apple Inc. verbunden
 Haftungsausschluss
-iOS Keyboard für Android ist ein unabhängiges, inoffizielles Open-Source-Projekt. Es wird nicht von Apple Inc. hergestellt, unterstützt oder gesponsert.\n\nApple, iOS, iPhone, Siri, Apple Intelligence und Liquid Glass sind Marken von Apple Inc. und werden nur verwendet, um den Stil zu beschreiben, dem diese Tastatur folgt.\n\nCode, Symbole und das runde Schreibtools-Zeichen sind eigene Arbeiten, keine Apple-Inhalte. Die Schreibtools nutzen deinen eigenen Google-Gemini-Schlüssel und sind nicht Apple Intelligence.\n\nBereitgestellt ohne Gewähr (Apache-Lizenz 2.0).
+iOS Keyboard für Android ist ein unabhängiges, inoffizielles Open-Source-Projekt. Es wird nicht von Apple Inc. hergestellt, unterstützt oder gesponsert.\n\nApple, iOS, iPhone, Siri, Apple Intelligence und Liquid Glass sind Marken von Apple Inc. und werden nur verwendet, um den Stil zu beschreiben, dem diese Tastatur folgt.\n\nCode, Symbole und das runde Schreibtools-Zeichen sind eigene Arbeiten, keine Apple-Inhalte. Die Schreibtools nutzen deinen eigenen Google-Gemini-Schlüssel und sind nicht Apple Intelligence.\n\nBereitgestellt ohne Gewähr (GNU GPL 3.0).
 Vollständiger Text
 Version
 Open-Source-Lizenz
@@ -747,3 +747,149 @@ Zahlen & Symbole auf Buchstaben
 Ein Tipp: halte q–p für 1–0 und die anderen Buchstaben für Symbole wie @ # & ( ) ! ?, Popups nach 200 ms
 Zahlen und Symbole sind jetzt auf den Buchstabentasten
 Popup-Verzögerung
+Nach unten wischen zum Schließen
+Von der Vorschlagsleiste nach unten ziehen, um die Tastatur auszublenden. Ohne Wischtippen auch von einer Buchstabentaste
+Einfügen zwei Minuten nach dem Kopieren anzeigen, auch neben dem automatischen Ausfüllen.
+Glanz oben
+Ein leichter Verlauf hinter der Vorschlagsleiste
+Links neben den Vorschlägen
+Rechts neben den Vorschlägen
+Schreibtools erscheinen nur, wenn sie eingeschaltet sind
+⋮ Werkzeugleiste
+Behalten bis zu
+Nicht angeheftete Einträge im Verlauf. Fotos: bis zu 30
+Vietnamesisch
+Eingabemethode
+Telex: aa → â, dd → đ, s f r x j für Töne. VNI: Ziffern 1–9.
+VNI
+Telex
+Tonzeichen-Position
+Klassisch (hòa)
+Modern (hoà)
+Englische Wörter bleiben wie getippt
+pass, test und boss bleiben englisch, wenn das Wort endet
+Persisch
+Persische Ziffern
+۱۲۳ auf der Zahlenseite, 123 bei langem Drücken
+Code einfügen
+Diese App nimmt keine Fotos von Tastaturen an. Kopiert: Textfeld lange drücken und Einfügen tippen.
+Hier ist nichts
+Foto
+Nach oben
+Alle
+Angeheftet
+Links
+E-Mails
+Codes
+Zahlen
+Fotos
+Sanfte Korrektur (PT-BR)
+Behält Slang und Abkürzungen. Unsichere Änderungen werden nur vorgeschlagen, nicht ersetzt.
+Eine Reihe mit Kurzbefehlen unter der Leertaste zeigen
+Taste zum Sprachwechsel
+Du kannst auch die Emoji-Taste halten, um eine Sprache zu wählen
+Eine Taste für das Diktieren zeigen
+Was du tippst, gelernte Wörter und der Verlauf der Zwischenablage bleiben auf deinem Handy. Keine Statistiken, kein Tracking. Die einzigen optionalen Netzwerkfunktionen sind die Schreibtools (Gemini, mit deinem eigenen Schlüssel), GIFs (GIPHY, mit deinem eigenen Schlüssel; was du in der GIF-Suche tippst, geht an GIPHY), die einmaligen Downloads der Übersetzungssprachen und die Updateprüfung – alle lassen sich abschalten.
+PG
+PG-13
+PG-13
+Kostenlosen GIPHY-Schlüssel holen
+1. Tippe auf GIPHY Developers öffnen und registriere dich (kostenlos).\n2. Tippe auf Create an API Key, wähle API, gib einen beliebigen Namen ein (z. B. „Meine Tastatur“) und wähle Android.\n3. Kopiere den Schlüssel, komm zurück und füge ihn unten ein.\n\nKostenlose Schlüssel erlauben 100 Suchen pro Stunde. Deine Suchen gehen direkt von deinem Handy an GIPHY.
+GIPHY-Schlüssel einfügen
+GIPHY Developers öffnen
+GIFs
+Auf der Emoji-Seite bei GIPHY suchen, mit deinem eigenen kostenlosen Schlüssel
+GIF-Dienst
+GIPHY
+Schlüssel testen
+Schlüssel funktioniert
+Altersfreigabe
+Diese App nimmt keine GIFs von Tastaturen an. Tippe hier, um den Link einzufügen.
+Füge deinen eigenen kostenlosen GIF-Schlüssel in Einstellungen › GIFs hinzu.
+GIPHY durchsuchen
+GIFs suchen
+Keine GIFs gefunden
+GIF
+Dein GIF-Schlüssel funktioniert nicht. Prüfe ihn in Einstellungen › GIFs.
+Die kostenlosen Suchen dieser Stunde sind aufgebraucht. Versuch es später noch mal.
+Keine Internetverbindung.
+GIFs konnten nicht geladen werden. Versuch es später noch mal.
+Ausgeklappt
+Eingeklappt
+Wörter bearbeiten …
+Exportieren …
+Liste löschen
+Kommentare oder Kopfzeilen
+zu lang
+keine Wörter
+Neu für die Tastatur: {0}
+Ausgelassene Zeilen: {0}
+{0} Kürzel gehen zu Textersetzung
+Zu deiner Liste hinzufügen
+Deine Liste ersetzen
+Wort hinzufügen …
+Wort
+Hinzufügen
+Suchen
+Region
+UK setzt £ auf die 123-Seite, $ beim langen Drücken
+UK (£)
+USA ($)
+Gesten
+Erweitert
+Zwischenablage – Erweitert
+Was du tippst, gelernte Wörter und der Verlauf der Zwischenablage bleiben auf deinem Handy. Keine Statistiken, kein Tracking. Die einzigen optionalen Netzwerkfunktionen sind die Schreibtools (Gemini, mit deinem eigenen Schlüssel), GIFs (GIPHY/KLIPY, mit deinem eigenen Schlüssel; was du in der GIF-Suche tippst, geht an GIPHY/KLIPY), die einmaligen Downloads der Übersetzungssprachen und die Updateprüfung – alle lassen sich abschalten.
+Liquid Glass – Details
+Durchsichtig
+Wie die Tasten
+Löschen
+KLIPY
+Kostenlosen KLIPY-Schlüssel holen
+1. Tippe auf KLIPY Partner Panel öffnen und registriere dich (kostenlos).\n2. Geh zu API Keys und lege eine Plattform für Android an.\n3. Kopiere den Schlüssel, komm zurück und füge ihn unten ein.\n\nTest-Schlüssel erlauben 100 Anfragen pro Stunde. Deine Suchen gehen direkt von deinem Telefon zu KLIPY.
+KLIPY-Schlüssel einfügen
+KLIPY Partner Panel öffnen
+Auf der Emoji-Seite bei GIPHY/KLIPY suchen, mit deinem eigenen kostenlosen Schlüssel
+Meine E-Mail-Adressen
+Werden in der Leiste angeboten, wenn du sie tippst. Gelernt, nachdem du eine zweimal getippt hast.
+E-Mail-Adresse hinzufügen …
+E-Mail-Adresse hinzufügen
+Das ist keine E-Mail-Adresse
+Vorschlagsleiste
+Leiste unter den Tasten
+Foto einfügen
+Name
+Zwischenablage durchsuchen
+Foto hinzufügen
+Umbenennen
+Keine Ergebnisse
+iOS Keyboard für Android ist ein unabhängiges, inoffizielles Open-Source-Projekt. Es wird nicht von Apple Inc. hergestellt, unterstützt oder gesponsert.\n\nApple, iOS, iPhone, Siri, Apple Intelligence und Liquid Glass sind Marken von Apple Inc. und werden nur verwendet, um den Stil zu beschreiben, dem diese Tastatur folgt.\n\nCode, Symbole und das runde Schreibtools-Zeichen sind eigene Arbeiten, keine Apple-Inhalte. Die Schreibtools nutzen deinen eigenen Google-Gemini-Schlüssel und sind nicht Apple Intelligence.\n\nBereitgestellt ohne Gewähr (GNU GPL 3.0).
+GPL-3.0
+Animation
+Füge deinen eigenen Google-Gemini-Schlüssel ein. Die Schreibwerkzeuge bearbeiten damit deinen Text.
+Einstellungen
+Nach oben
+Nach unten
+Emoji & GIFs
+Backup & Teilen
+Zurück
+In der Vorschlagsleiste: Korrekturlesen, Umschreiben, Zusammenfassen
+Verringere ihn, um die Leertaste näher an den unteren Rand zu bringen. Um die Leiste unter den Tasten ganz zu entfernen, schalte „Tasten unter der Tastatur“ in Tasten & Popups aus.
+Füge deinen eigenen kostenlosen GIF-Schlüssel in Einstellungen › Emoji & GIFs hinzu.
+Dein GIF-Schlüssel funktioniert nicht. Prüfe ihn in Einstellungen › Emoji & GIFs.
+Gib Serveradresse und Modell unter Tastatureinstellungen › Schreibtools › KI-Dienst an.
+Tasten verschieben
+Zieh Komma, Punkt, Emoji, Mikrofon und die anderen dorthin, wo du sie haben willst
+Komma, Punkt, Emoji, Mikrofon und Globus passen überall hin: neben die Leertaste, zwischen Buchstaben oder in die Leiste darunter. 123, Leertaste und Eingabe bewegen sich in ihrer Reihe. Tasten ein- oder ausschalten kannst du in Tasten & Popups.
+Halte eine Taste und zieh sie dorthin, wo du sie haben willst. Änderungen gelten sofort.
+Codes aus Mitteilungen (aus, bis du es einschaltest) sucht auf deinem Handy nach Anmeldecodes und behält den letzten drei Minuten lang im Speicher.
+Ziffernblock
+Felder nur für Zahlen bekommen große Zifferntasten (wie bei iOS). ABC führt zurück zu den Buchstaben
+Zugriff auf Benachrichtigungen erlauben
+Schalte iOS Keyboard auf dem nächsten Bildschirm ein. Wenn Android die Einstellung als eingeschränkt meldet, öffne am Handy Einstellungen › Apps › iOS Keyboard, tippe auf ⋮ und wähle Eingeschränkte Einstellungen zulassen. Versuche es dann noch einmal.\n\nBenachrichtigungen werden nur auf deinem Handy gelesen, um einen Code zu finden. Nichts wird gespeichert oder gesendet.
+Codes aus Mitteilungen
+Wartet auf den Zugriff auf Benachrichtigungen. Tippe auf die Zeile darunter, um ihn zu erlauben
+Kommt ein Anmeldecode an, bietet die Leiste das Einfügen an. Android 15 und neuer verbirgt manche Codes vor Apps, daher können einige fehlen
+Kommt ein Anmeldecode in einer Mitteilung an, bietet die Leiste das Einfügen an
+Benachrichtigungszugriff
+Erlaubt
+Nicht erlaubt

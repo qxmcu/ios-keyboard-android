@@ -22,6 +22,9 @@ class LiquidGlassPanelDrawable(private val density: Float) : Drawable() {
         set(v) { field = v; invalidateSelf() }
     var highlightColor: Int = 0xB3FFFFFF.toInt()
         set(v) { field = v; rebuild(bounds); invalidateSelf() }
+    /** The light fade over the top 56 dp (Settings › Shine at the Top; off by default). */
+    var topShine: Boolean = false
+        set(v) { if (field != v) { field = v; invalidateSelf() } }
     var cornerRadius: Float = 26f * density
     /** Floating keyboard: round the bottom corners too (docked, the bottom sits on the screen edge). */
     var roundAllCorners: Boolean = false
@@ -86,7 +89,7 @@ class LiquidGlassPanelDrawable(private val density: Float) : Drawable() {
             fill.color = imageScrim
         } else fill.color = fillColor
         canvas.drawPath(path, fill)
-        canvas.drawPath(path, sheen)
+        if (topShine) canvas.drawPath(path, sheen)
         rim.strokeWidth = 1f * density
         canvas.save()
         canvas.clipPath(path)

@@ -25,9 +25,12 @@ import org.iosclone.keyboard.audio.AudioHapticFeedback
 import org.iosclone.keyboard.audio.SoundType
 import org.iosclone.keyboard.gesture.GesturePathMatcher
 import org.iosclone.keyboard.gesture.GestureTrailRenderer
+import org.iosclone.keyboard.layout.ButtonDrop
+import org.iosclone.keyboard.layout.ButtonSpots
 import org.iosclone.keyboard.layout.KeyDefinition
 import org.iosclone.keyboard.layout.KeyType
 import org.iosclone.keyboard.layout.KeyboardLayout
+import org.iosclone.keyboard.layout.KeyboardLayoutFactory
 import org.iosclone.keyboard.layout.KeyboardMode
 import org.iosclone.keyboard.layout.OneHandedMode
 import org.iosclone.keyboard.service.KeyboardActionListener
@@ -95,6 +98,79 @@ class IOSKeyboardView @JvmOverloads constructor(
     private val dragDim = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dragRect = RectF()
 
+    /** Settings › Move Buttons: with this set, comma, period, emoji, mic… can be dragged and dropped anywhere. */
+    var onButtonMove: ((String, ButtonDrop) -> Unit)? = null
+    /** Where the dragged button would go if let go now. */
+    var buttonDrop: ButtonDrop? = null
+        private set
+    private var dropMark: RectF? = null
+    private val dropPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private fun dragButton(event: MotionEvent): Boolean {
+        val l = layout ?: return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                dragKey = l.findKeyAt(event.x, event.y)?.takeIf { it.slotId != null } ?: return false
+                buttonDrop = null; dropMark = null; dragX = event.x; dragY = event.y
+                parent?.requestDisallowInterceptTouchEvent(true)
+                performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val k = dragKey ?: return false
+                dragX = event.x; dragY = event.y
+                val was = buttonDrop
+                findDrop(l, k, event.x, event.y)
+                if (was != buttonDrop && buttonDrop != null) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val k = dragKey; val to = buttonDrop
+                dragKey = null; buttonDrop = null; dropMark = null
+                parent?.requestDisallowInterceptTouchEvent(false)
+                if (event.actionMasked == MotionEvent.ACTION_UP && k != null && to != null) onButtonMove?.invoke(k.slotId!!, to)
+            }
+        }
+        invalidate()
+        return true
+    }
+
+    /** The gap (or bar place) nearest to the finger, and the mark that shows it; none over the button itself. */
+    private fun findDrop(l: KeyboardLayout, k: KeyDefinition, x: Float, y: Float) {
+        buttonDrop = null; dropMark = null
+        if (k.touchBounds.contains(x, y)) return
+        val small = k.slotId !in ButtonSpots.ROW_ONLY
+        val d = density
+        if (small && l.barHeightDp >= 20f && y > l.barArea.top) {
+            val left = l.keyArea.left + 28f * d; val step = (l.keyArea.width() - 56f * d) / 4f
+            val slot = ((x - left) / step).roundToInt().coerceIn(0, 4)
+            val c = left + step * slot; val cy = l.barArea.top + l.barHeightDp * d / 2f; val r = 19f * d
+            buttonDrop = ButtonDrop.Bar(slot); dropMark = RectF(c - r, cy - r, c + r, cy + r)
+            return
+        }
+        val last = l.rows.lastIndex
+        val first = if (l.rows.size >= 5) 1 else 0
+        val ri = if (!small) last else l.rows.indices.minByOrNull { i -> kotlin.math.abs(l.rows[i].first().bounds.centerY() - y) }!!.coerceAtLeast(first)
+        val row = l.rows[ri]
+        var i = row.count { it.bounds.centerX() < x }
+        // Shift and delete stay at the ends.
+        if (ri != last) i = i.coerceIn(if (row.first().keyType == KeyType.CHARACTER || row.first().slotId != null) 0 else 1,
+            if (row.last().keyType == KeyType.CHARACTER || row.last().slotId != null) row.size else row.size - 1)
+        val a = row.getOrNull(i - 1); val b = row.getOrNull(i)
+        if (a === k || b === k) return
+        buttonDrop = if (ri == last) ButtonDrop.Row(a?.slotId, b?.slotId)
+            else ButtonDrop.Letters(last - ri, row.take(i).count { it.slotId == null }, b?.slotId)
+        val at = if (a == null) b!!.bounds.left - 2f * d else if (b == null) a.bounds.right + 2f * d else (a.bounds.right + b.bounds.left) / 2f
+        val h = l.rowHeight * 0.08f
+        dropMark = RectF(at - 1.75f * d, row[0].bounds.top - h, at + 1.75f * d, row[0].bounds.bottom + h)
+    }
+
+    private fun iconOf(l: KeyboardLayout, key: KeyDefinition): String? = when (key.keyType) {
+        KeyType.EMOJI -> "ic_emoji"
+        KeyType.GLOBE -> "ic_globe"
+        KeyType.DICTATION -> if (l.micIsTools) "ic_more_vert" else if (l.micIsTranslate) "ic_translate" else "ic_dictation"
+        KeyType.RETURN -> "ic_return"
+        else -> null
+    }
+
     /** Tests: the letter being dragged and where it would land. */
     val dragForTest: Pair<String?, String?> get() = dragKey?.label to dragTarget?.label
 
@@ -138,6 +214,13 @@ class IOSKeyboardView @JvmOverloads constructor(
         // The key it came from turns into an empty slot.
         dragDim.color = org.iosclone.keyboard.theme.ColorMath.withAlpha(t.keyboardBackground or 0xFF000000.toInt(), 0xD9)
         canvas.drawRoundRect(k.bounds, radius, radius, dragDim)
+        dropMark?.let { m ->
+            dropPaint.color = t.accentBlue
+            if (buttonDrop is ButtonDrop.Bar) {
+                dragRing.color = t.accentBlue; dragRing.strokeWidth = 2.5f * d
+                canvas.drawOval(m, dragRing)
+            } else canvas.drawRoundRect(m, m.width() / 2f, m.width() / 2f, dropPaint)
+        }
         dragTarget?.let { tk ->
             dragRing.color = t.accentBlue; dragRing.strokeWidth = 2.5f * d
             dragRect.set(tk.bounds); dragRect.inset(-1.5f * d, -1.5f * d)
@@ -149,11 +232,13 @@ class IOSKeyboardView @JvmOverloads constructor(
         val cy = (dragY - k.bounds.height() * 0.95f).coerceAtLeast(size / 2f)
         dragRect.set(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
         dragGlass.draw(canvas, dragRect, t)
+        iconOf(l, k)?.let { drawIcon(canvas, it, cx, cy, size * 0.5f, t.textPrimary); return }
+        val label = if (k.keyType == KeyType.SPACE) tr("space") else k.label.takeIf { it != KeyboardLayoutFactory.ZWNJ } ?: "⎵"
         dragText.color = t.textPrimary
-        dragText.textSize = size * 0.5f
+        dragText.textSize = size * (if (label.length > 1) 0.27f else 0.5f)
         dragText.typeface = Motion.keyTypeface
         val fm = dragText.fontMetrics
-        canvas.drawText(k.label, cx, cy - (fm.ascent + fm.descent) / 2f, dragText)
+        canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, dragText)
     }
 
     /** Mic in the bar is drawn on a dark disc while dictation runs (iOS). */
@@ -173,6 +258,11 @@ class IOSKeyboardView @JvmOverloads constructor(
 
     var layout: KeyboardLayout? = null
         set(value) {
+            if (value !== field && !fingerDown) {
+                // New key objects: nothing from the old layout may stay drawn as pressed.
+                pressedKey = null; downKey = null; lastDrawnPressed = null; released.clear()
+                popupOverlay?.hideMagnifier()
+            }
             field = value
             value?.rowGapDp = rowGapDp()
             if (width > 0 && height > 0) value?.measure(width.toFloat(), height.toFloat(), density, effectiveBottomInset())
@@ -187,7 +277,7 @@ class IOSKeyboardView @JvmOverloads constructor(
 
     private fun sizeKey(): String {
         val c = resources.configuration
-        return "${layout?.rows?.size}|${layout?.barHeightDp}|${layout?.keysBottomPaddingDp}|${heightFactor()}|${preferences.originalKeySize}|" +
+        return "${layout?.heightRows ?: layout?.rows?.size}|${layout?.heightBarDp ?: layout?.barHeightDp}|${layout?.keysBottomPaddingDp}|${heightFactor()}|${preferences.originalKeySize}|" +
             "${preferences.bottomSpacingDp}|$bottomInset|${c.screenWidthDp}x${c.screenHeightDp}|${c.orientation}"
     }
 
@@ -234,13 +324,19 @@ class IOSKeyboardView @JvmOverloads constructor(
     private var pressedKey: KeyDefinition? = null
     /** Key the finger first landed on, and when (quick taps type this one). */
     private var downKey: KeyDefinition? = null
+    /** A finger is on the keys (between DOWN and UP / CANCEL). */
+    private var fingerDown = false
+    /** Tests: the key drawn as pressed, or null. */
+    fun pressedKeyForTest(): KeyDefinition? = pressedKey
+    /** True while a finger is on the keys. */
+    fun isFingerDown(): Boolean = fingerDown
     private var downAt = 0L
     private var lastDrawnPressed: KeyDefinition? = null
     /** Keys still springing back / fading after release (fast typing has several). */
     private val released = java.util.IdentityHashMap<KeyDefinition, Long>()
 
     /** The iOS letter preview; Bounce, Glow and Classic Android replace it (it would cover the key). */
-    private fun letterPreviewOn() = preferences.keyPopupsEnabled && (previewMode || preferences.keyPressAnimation == "ios")
+    private fun letterPreviewOn() = layout?.isPad != true && preferences.keyPopupsEnabled && (previewMode || preferences.keyPressAnimation == "ios")
 
     companion object {
         /** How far a key dips with the Bounce animation (subtle: 7%). */
@@ -302,7 +398,7 @@ class IOSKeyboardView @JvmOverloads constructor(
         setBackgroundColor(Color.TRANSPARENT)
         for (name in listOf(
             "ic_shift", "ic_shift_filled", "ic_shift_caps", "ic_backspace", "ic_globe", "ic_dictation", "ic_translate", "ic_more_vert",
-            "ic_emoji", "ic_return", "ic_chevron_right", "ic_more"
+            "ic_emoji", "ic_return", "ic_chevron_right", "ic_more", "ic_zwnj"
         )) {
             val id = context.resources.getIdentifier(name, "drawable", context.packageName)
             if (id != 0) ContextCompat.getDrawable(context, id)?.mutate()?.let { iconCache[name] = it }
@@ -315,6 +411,7 @@ class IOSKeyboardView @JvmOverloads constructor(
         endAccentBar()
         if (isTrackpadMode) { isTrackpadMode = false; actionListener?.onTrackpadStateChanged(false) }
         pressedKey = null
+        fingerDown = false
         isGliding = false
         popupOverlay?.hideMagnifier()
         invalidate()
@@ -370,11 +467,11 @@ class IOSKeyboardView @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val l = layout
-        val rows = l?.rows?.size ?: (if (preferences.showNumberRow) 5 else 4)
+        val rows = l?.heightRows ?: l?.rows?.size ?: (if (preferences.showNumberRow) 5 else 4)
         val rowH = targetRowHeightDp() * density
         val gap = rowGapDp() * density
         val keysHeight = rows * rowH + (rows - 1) * gap + 8f * density + (l?.keysBottomPaddingDp ?: 6f) * density
-        val bar = (l?.barHeightDp ?: 46f) * density
+        val bar = (l?.heightBarDp ?: l?.barHeightDp ?: 46f) * density
         val h = keysHeight * heightFactor() + bar + effectiveBottomInset()
         setMeasuredDimension(width, h.roundToInt())
         measuredSizeKey = sizeKey()
@@ -384,6 +481,7 @@ class IOSKeyboardView @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         glassShaders.clear()
         imageShaders.clear()
+        drawingVersion++
         layout?.let {
             it.rowGapDp = rowGapDp()
             it.measure(w.toFloat(), h.toFloat(), density, effectiveBottomInset())
@@ -391,6 +489,38 @@ class IOSKeyboardView @JvmOverloads constructor(
     }
 
     // ---------------------------------------------------------------- drawing
+
+    // Rows drawn once and kept: a key press or a glide only redraws what it changes. Anything
+    // else that calls invalidate() (theme, layout, size…) draws every row afresh.
+    private var rowNodes: Array<Any?> = emptyArray()
+    private var rowSeen = IntArray(0)
+    private var drawingVersion = 1
+
+    /** Redraw for a finger: which key is pressed, or the glide trail. The rows stay as they are. */
+    private fun redraw() = super.invalidate()
+
+    override fun invalidate() {
+        drawingVersion++
+        super.invalidate()
+    }
+
+    /** Draws row [i], from its kept drawing when none of its keys is pressed. */
+    private fun drawRow(canvas: Canvas, l: KeyboardLayout, i: Int, radius: Float, d: Float) {
+        val row = l.rows[i]
+        if (android.os.Build.VERSION.SDK_INT < 29 || !canvas.isHardwareAccelerated || isTrackpadMode || previewMode || row.any { it === pressedKey }) {
+            for (key in row) drawKey(canvas, l, key, key === pressedKey && !isTrackpadMode, radius, d)
+            return
+        }
+        if (rowNodes.size != l.rows.size) { rowNodes = arrayOfNulls(l.rows.size); rowSeen = IntArray(l.rows.size) }
+        val node = rowNodes[i] as android.graphics.RenderNode? ?: android.graphics.RenderNode("keys").also { rowNodes[i] = it }
+        if (rowSeen[i] != drawingVersion || !node.hasDisplayList()) {
+            node.setPosition(0, 0, width, height)
+            val c = node.beginRecording()
+            try { for (key in row) drawKey(c, l, key, false, radius, d) } finally { node.endRecording() }
+            rowSeen[i] = drawingVersion
+        }
+        canvas.drawRenderNode(node)
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -407,11 +537,13 @@ class IOSKeyboardView @JvmOverloads constructor(
         lastDrawnPressed = cur
         released.entries.removeIf { now - it.value > 400 }
         var animating = false
-        for (row in l.rows) for (key in row) {
+        // iOS: the letter preview does the work. Classic Android: just the key's own
+        // press highlight, no preview bubble and no movement.
+        val still = anim == "ios" || anim == "classic"
+        if (still) for (i in l.rows.indices) drawRow(canvas, l, i, radius, d)
+        else for (row in l.rows) for (key in row) {
             val pressed = key === pressedKey && !isTrackpadMode
-            // iOS: the letter preview does the work. Classic Android: just the key's own
-            // press highlight, no preview bubble and no movement.
-            if (anim == "ios" || anim == "classic" || key.keyType == KeyType.SPACE && isTrackpadMode) {
+            if (key.keyType == KeyType.SPACE && isTrackpadMode) {
                 drawKey(canvas, l, key, pressed, radius, d); continue
             }
             val sinceRelease = released[key]?.let { Motion.progressMs(now - it) } ?: Long.MAX_VALUE
@@ -572,7 +704,27 @@ class IOSKeyboardView @JvmOverloads constructor(
             }
             KeyType.SWITCH_NUMERIC, KeyType.SWITCH_ALPHA, KeyType.SWITCH_SYMBOL ->
                 drawLabel(canvas, key.label, b, fg, (l.rowHeight * 0.39f).coerceAtMost(18f * d))
-            else -> {
+            else -> if (l.isPad) {
+                val letters = org.iosclone.keyboard.layout.NumberPad.letters(key.label)
+                val size = (l.rowHeight * 0.56f).coerceAtMost(26f * d)
+                // The digit, with its phone letters under it when the key is tall enough for both.
+                if (letters != null && l.rowHeight >= 34f * d) {
+                    drawLabel(canvas, key.label, b, fg, size, lift = 5f * d)
+                    tagPaint.color = fg
+                    tagPaint.textSize = 9.5f * d
+                    tagPaint.typeface = Motion.keyTypeface
+                    tagPaint.isFakeBoldText = true
+                    tagPaint.letterSpacing = 0.18f
+                    tagPaint.textAlign = Paint.Align.CENTER
+                    canvas.drawText(letters, b.centerX() + 0.8f * d, b.centerY() + size * 0.5f + 5f * d, tagPaint)
+                    tagPaint.isFakeBoldText = false
+                    tagPaint.letterSpacing = 0f
+                    tagPaint.textAlign = Paint.Align.RIGHT
+                } else drawLabel(canvas, key.label, b, fg, size)
+            } else if (key.label == org.iosclone.keyboard.layout.KeyboardLayoutFactory.ZWNJ) {
+                // Persian half-space: an invisible character, so it gets an icon.
+                drawIcon(canvas, "ic_zwnj", b.centerX(), b.centerY(), iconSize * 0.9f, fg)
+            } else {
                 val size = if (key.label.length > 1) l.rowHeight * 0.4f else (l.rowHeight * 0.54f).coerceAtMost(25f * d)
                 // Lowercase letters sit a touch high on iOS (optical centring on x-height).
                 val lift = if (key.label.length == 1 && key.label[0].isLowerCase()) 1.2f * d else 0f
@@ -632,6 +784,10 @@ class IOSKeyboardView @JvmOverloads constructor(
         // Emoji on a key (remapped key, Your Symbols row) use the iOS emoji font like the picker.
         textPaint.typeface = if (org.iosclone.keyboard.emoji.EmojiTextView.isEmoji(text))
             org.iosclone.keyboard.emoji.EmojiTextView.getBundledTypeface(context) ?: Motion.keyTypeface else Motion.keyTypeface
+        // Wide letters (Tamil ஔ, Malayalam ോ) shrink to stay inside their key.
+        val room = b.width() - 4f * resources.displayMetrics.density
+        val wide = textPaint.measureText(text)
+        if (wide > room && room > 0f) textPaint.textSize = size * room / wide
         val fm = textPaint.fontMetrics
         canvas.drawText(text, b.centerX(), b.centerY() - (fm.ascent + fm.descent) / 2f - lift, textPaint)
     }
@@ -644,8 +800,18 @@ class IOSKeyboardView @JvmOverloads constructor(
         dr.draw(canvas)
     }
 
+    private val barFillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
     private fun drawBar(canvas: Canvas, l: KeyboardLayout, d: Float) {
-        val t = currentTheme
+        val base = currentTheme
+        // Bar Below Keys colour (Colour Editor): filled first; icons turn black or white if they'd vanish on it.
+        val t = if (Color.alpha(base.bottomBarBackground) == 0 || l.barArea.isEmpty) base else {
+            barFillPaint.color = base.bottomBarBackground
+            canvas.drawRect(l.barArea, barFillPaint)
+            val m = org.iosclone.keyboard.theme.ColorMath
+            if (Color.alpha(base.bottomBarBackground) >= 0x80 && kotlin.math.abs(m.luminance(base.bottomIcon) - m.luminance(base.bottomBarBackground)) < 0.25)
+                base.copy(bottomIcon = m.contrastText(base.bottomBarBackground)) else base
+        }
         // Icons shrink with a tighter bar (Space Below the Keys), never below 20 dp.
         val k = (l.barHeightDp / 46f).coerceIn(0.74f, 1f)
         if (!l.globeButtonBounds.isEmpty) {
@@ -664,6 +830,13 @@ class IOSKeyboardView @JvmOverloads constructor(
                 val pressed = pressedKey === l.dictationKeyDefinition
                 drawIcon(canvas, if (l.micIsTools) "ic_more_vert" else if (l.micIsTranslate) "ic_translate" else "ic_dictation", b.centerX(), b.centerY(), 26f * d * k, if (pressed) t.textSecondary else t.bottomIcon)
             }
+        }
+        // Buttons moved down into the bar (Move Buttons).
+        for ((_, key) in l.barKeys) {
+            val tint = if (pressedKey === key) t.textSecondary else t.bottomIcon
+            val icon = iconOf(l, key)
+            if (icon != null) drawIcon(canvas, icon, key.bounds.centerX(), key.bounds.centerY(), 27f * d * k, tint)
+            else drawLabel(canvas, key.label, key.bounds, tint, 27f * d * k)
         }
         if (!l.layoutMenuButtonBounds.isEmpty) {
             val b = l.layoutMenuButtonBounds
@@ -772,7 +945,7 @@ class IOSKeyboardView @JvmOverloads constructor(
             if (!preferences.swipeToDeleteWords) actionListener?.onDelete()
             mainHandler.postDelayed(backspaceRepeatRunnable, 450L)
         } else {
-            if (letterPreviewOn() && key.keyType == KeyType.CHARACTER) {
+            if (letterPreviewOn() && key.keyType == KeyType.CHARACTER && key.label != org.iosclone.keyboard.layout.KeyboardLayoutFactory.ZWNJ) {
                 popupOverlay?.showMagnifier(key, this) ?: magnifierPopup.onKeyDown(key)
             } else {
                 popupOverlay?.hideMagnifier()
@@ -797,6 +970,7 @@ class IOSKeyboardView @JvmOverloads constructor(
      */
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (previewMode && onButtonMove != null) return dragButton(event)
         if (previewMode && onKeySwap != null) return dragEdit(event)
         fun single(action: Int, index: Int): Boolean {
             val ev = MotionEvent.obtain(event.downTime, event.eventTime, action, event.getX(index), event.getY(index), event.metaState)
@@ -849,8 +1023,44 @@ class IOSKeyboardView @JvmOverloads constructor(
         }
     }
 
+    /** The globe / emoji menu opened by this finger's long-press: slide onto an item, lift to pick it. */
+    var menuDrag: IOSContextMenu? = null
+
+    private var menuDragStart: Pair<Float, Float>? = null
+
+    /**
+     * Hold and slide on an open globe/emoji menu: sliding highlights the item under the finger,
+     * lifting runs it. Lifting without having slid leaves the menu open for a tap.
+     */
+    private fun menuDragTouch(event: MotionEvent): Boolean {
+        val menu = menuDrag ?: return false
+        val loc = IntArray(2)
+        getLocationOnScreen(loc)
+        val rx = loc[0] + event.x
+        val ry = loc[1] + event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                val start = menuDragStart ?: (rx to ry).also { menuDragStart = it }
+                val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+                if (kotlin.math.hypot(rx - start.first, ry - start.second) > slop || menu.highlightedIndexForTest() >= 0)
+                    if (menu.highlightAt(rx, ry)) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+            }
+            MotionEvent.ACTION_UP -> {
+                fingerDown = false
+                mainHandler.removeCallbacks(longPressRunnable)
+                mainHandler.removeCallbacks(backspaceRepeatRunnable)
+                menuDrag = null; menuDragStart = null
+                // Nothing slid to: the menu stays open for a tap, like iOS.
+                menu.commitHighlighted()
+            }
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_DOWN -> { menuDrag = null; menuDragStart = null; return false }
+        }
+        return true
+    }
+
     private fun onSingleTouch(event: MotionEvent): Boolean {
         val l = layout ?: return false
+        if (menuDrag != null && menuDragTouch(event)) return true
         val x = event.x
         val y = event.y
         val d = density
@@ -871,10 +1081,11 @@ class IOSKeyboardView @JvmOverloads constructor(
                     actionListener?.onOneHandedModeChange(OneHandedMode.NORMAL)
                     return true
                 }
+                fingerDown = true
                 pressKey(l.findKeyAt(x, y))
                 downKey = pressedKey
                 downAt = android.os.SystemClock.uptimeMillis()
-                invalidate()
+                redraw()
                 return true
             }
 
@@ -943,7 +1154,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                 if (isGliding) {
                     gestureStrokePoints.add(org.iosclone.keyboard.gesture.GesturePoint(x, y, System.currentTimeMillis()))
                     gestureTrailRenderer.addPoint(x, y)
-                    invalidate()
+                    redraw()
                     return true
                 }
 
@@ -961,7 +1172,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                     gestureTrailRenderer.addPoint(downX, downY)
                     gestureTrailRenderer.addPoint(x, y)
                     gestureStrokePoints.add(org.iosclone.keyboard.gesture.GesturePoint(x, y, System.currentTimeMillis()))
-                    invalidate()
+                    redraw()
                     return true
                 }
 
@@ -973,19 +1184,20 @@ class IOSKeyboardView @JvmOverloads constructor(
                     mainHandler.removeCallbacks(longPressRunnable)
                     mainHandler.removeCallbacks(backspaceRepeatRunnable)
                     pressedKey = key
-                    if (key != null && key.keyType == KeyType.CHARACTER && letterPreviewOn()) {
+                    if (key != null && key.keyType == KeyType.CHARACTER && letterPreviewOn() && key.label != org.iosclone.keyboard.layout.KeyboardLayoutFactory.ZWNJ) {
                         popupOverlay?.showMagnifier(key, this) ?: magnifierPopup.onKeyDown(key)
                     } else {
                         popupOverlay?.hideMagnifier()
                     }
                     // Holding the key slid onto still opens its accents / number (Character Preview or not).
                     if (key != null && key.keyType == KeyType.CHARACTER) mainHandler.postDelayed(longPressRunnable, preferences.longPressDelayMs.toLong())
-                    invalidate()
+                    redraw()
                 }
                 return true
             }
 
             MotionEvent.ACTION_UP -> {
+                fingerDown = false
                 mainHandler.removeCallbacks(longPressRunnable)
                 mainHandler.removeCallbacks(backspaceRepeatRunnable)
                 popupOverlay?.hideMagnifier()
@@ -995,7 +1207,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                     if (isTrackpadSelecting) { isTrackpadSelecting = false; actionListener?.onTrackpadSelecting(false) }
                     pressedKey = null
                     actionListener?.onTrackpadStateChanged(false)
-                    invalidate()
+                    redraw()
                     return true
                 }
 
@@ -1003,7 +1215,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                     actionListener?.onDeleteSwipeEnd(deleteSwipeWords > 0)
                     deleteSwipeWords = -1
                     pressedKey = null
-                    invalidate()
+                    redraw()
                     return true
                 }
 
@@ -1013,7 +1225,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                     endAccentBar()
                     if (chosen != null) actionListener?.onText(chosen)
                     pressedKey = null
-                    invalidate()
+                    redraw()
                     return true
                 }
 
@@ -1031,7 +1243,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                         gestureStrokePoints.clear(); gestureTrailRenderer.clear()
                         pressedKey = null
                         dispatchKeyAction(start, downX, downY)
-                        invalidate()
+                        redraw()
                         return true
                     }
                     val candidates = decodeGlide(l)
@@ -1039,7 +1251,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                     gestureStrokePoints.clear()
                     gestureTrailRenderer.clear()
                     pressedKey = null
-                    invalidate()
+                    redraw()
                     return true
                 }
 
@@ -1051,12 +1263,15 @@ class IOSKeyboardView @JvmOverloads constructor(
                     android.os.SystemClock.uptimeMillis() - downAt < 220 &&
                     kotlin.math.hypot(x - downX, y - downY) < dk.bounds.width() * 0.9f) key = dk
                 pressedKey = null
+                // Queue the frame that lifts the key before the key's work runs, so a slow
+                // first key (cold start) can't leave it looking pressed.
+                redraw()
                 if (key != null) {
                     if (previewMode) onKeyPicked?.invoke(key)
                     else if (key.keyType != KeyType.DELETE) dispatchKeyAction(key, x, y)
                     else if (preferences.swipeToDeleteWords && backspaceRepeatCount == 0) actionListener?.onDelete()
                 }
-                invalidate()
+                redraw()
                 return true
             }
 

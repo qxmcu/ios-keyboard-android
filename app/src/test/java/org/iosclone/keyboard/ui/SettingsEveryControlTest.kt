@@ -24,10 +24,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import org.iosclone.keyboard.settings.KeyboardPreferences
-import org.iosclone.keyboard.settings.ui.BannerAutoplay
 import org.iosclone.keyboard.settings.ui.IOSSettingsScreen
 import org.iosclone.keyboard.settings.ui.IOSSettingsTheme
-import org.iosclone.keyboard.settings.ui.SettingsTab
+import org.iosclone.keyboard.settings.ui.SettingsPage
 import org.iosclone.keyboard.settings.ui.WEBSITE_URL
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -57,15 +56,10 @@ class SettingsEveryControlTest {
 
     @Before fun clean() {
         ctx.getSharedPreferences("ios_keyboard_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        // Folded sections open, so every row can be reached (CollapsibleSettingsTest covers folding).
         org.iosclone.keyboard.i18n.I18n.load(ctx, "en")
         prefs = KeyboardPreferences(ctx)
-        BannerAutoplay.enabled = false
     }
-    @org.junit.After fun off() { BannerAutoplay.enabled = false; org.iosclone.keyboard.settings.AppUpdateChecker.checkForTest = null }
-
-    /** Banners move by themselves; the test clock is stepped by hand so Compose can go idle. */
-    private fun autoplay() { BannerAutoplay.enabled = true; compose.mainClock.autoAdvance = false }
-    private fun step(ms: Long) { compose.mainClock.advanceTimeBy(ms); compose.waitForIdle() }
 
     private fun show() {
         compose.setContent { key(generation) { IOSSettingsTheme { IOSSettingsScreen(prefs) } } }
@@ -73,13 +67,13 @@ class SettingsEveryControlTest {
     }
 
     /** Fresh screen (closes any sheet), on [tab]. */
-    private fun reset(tab: SettingsTab) {
+    private fun reset(tab: SettingsPage) {
         generation++
         compose.waitForIdle()
-        compose.openTab(tab)
+        compose.openPage(tab)
     }
 
-    private fun pageNodes(tab: SettingsTab): List<SemanticsNode> =
+    private fun pageNodes(tab: SettingsPage): List<SemanticsNode> =
         compose.onAllNodes(hasAnyAncestor(hasTestTag("page_${tab.name}")), useUnmergedTree = false).fetchSemanticsNodes()
 
     private fun label(n: SemanticsNode): String =
@@ -96,7 +90,7 @@ class SettingsEveryControlTest {
     @Test fun everySwitchInEveryTabFlipsAndFlipsBack() {
         show()
         var flipped = 0
-        for (tab in SettingsTab.entries) {
+        for (tab in SettingsPage.entries) {
             reset(tab)
             val done = HashSet<String>()
             // Some switches show more rows when on, so look again until nothing is new.
@@ -146,7 +140,7 @@ class SettingsEveryControlTest {
         val skip = setOf("Software Update", "Offline Voice Model", "Version", "Open Source License", "Choose", "Try the keyboard here…", "1", "2", "3")
         val dead = ArrayList<String>()
         var tapped = 0
-        for (tab in SettingsTab.entries) {
+        for (tab in SettingsPage.entries) {
             reset(tab)
             val rows = pageNodes(tab).filter { n ->
                 n.config.getOrNull(SemanticsActions.OnClick) != null && n.config.getOrNull(SemanticsProperties.ToggleableState) == null &&
@@ -175,101 +169,78 @@ class SettingsEveryControlTest {
         assertTrue("found only $tapped rows", tapped >= 25)
     }
 
-    @Test fun tabsAndLargeTitles() {
+    @Test fun everyPageOpensAndBackReturns() {
         show()
-        compose.onNodeWithTag("tabBar").assertIsDisplayed()
-        for (tab in SettingsTab.entries) {
-            compose.openTab(tab)
-            compose.onNodeWithTag("page_${tab.name}").assertIsDisplayed()
-            compose.onNodeWithTag("tab_${tab.name}").assertIsDisplayed()
-            assertEquals(true, compose.onNodeWithTag("tab_${tab.name}").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected))
+        for (p in SettingsPage.entries.filter { it != SettingsPage.HOME }) {
+            compose.openPage(p)
+            compose.onNodeWithTag("page_${p.name}").assertIsDisplayed()
+            compose.onNodeWithTag("largeTitle").assertIsDisplayed()
+            assertTrue("front page gone", compose.onAllNodes(hasTestTag("page_HOME")).fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("back").performClick()
+            compose.waitForIdle(); compose.mainClock.advanceTimeBy(600); compose.waitForIdle()
+            compose.onNodeWithTag("page_HOME").assertIsDisplayed()
         }
-        // Each section is in exactly one tab.
+        // Each section is on its own page.
         val where = mapOf(
-            "Appearance" to SettingsTab.KEYBOARD, "Keyboard Style" to SettingsTab.KEYBOARD, "Size & Position" to SettingsTab.KEYBOARD,
-            "Key Sounds & Haptics" to SettingsTab.KEYBOARD, "Typing & Autocorrect" to SettingsTab.TYPING, "Dictation" to SettingsTab.TYPING,
-            "Languages & Layouts" to SettingsTab.LANGUAGES, "Translate" to SettingsTab.LANGUAGES, "Clipboard Manager" to SettingsTab.TOOLS,
-            "Share Setup" to SettingsTab.TOOLS, "Software Update" to SettingsTab.ABOUT, "About & Privacy" to SettingsTab.ABOUT,
-            "Data Management & Uninstall" to SettingsTab.ABOUT
+            "Keyboard Style" to SettingsPage.LOOK, "Animation" to SettingsPage.LOOK, "Gestures" to SettingsPage.TYPING,
+            "Word Lists" to SettingsPage.LANGUAGES, "Clipboard Advanced" to SettingsPage.CLIPBOARD, "GIFs" to SettingsPage.EMOJI,
+            "Share Setup" to SettingsPage.BACKUP, "Data Management & Uninstall" to SettingsPage.BACKUP
         )
-        for ((section, tab) in where) {
-            compose.openTab(tab)
-            compose.onAllNodes(androidx.compose.ui.test.hasText(section).and(hasAnyAncestor(hasTestTag("page_${tab.name}"))))[0].performScrollTo().assertIsDisplayed()
+        for ((section, p) in where) {
+            compose.openPage(p)
+            compose.onAllNodes(androidx.compose.ui.test.hasText(section).and(hasAnyAncestor(hasTestTag("page_${p.name}"))))[0].performScrollTo().assertIsDisplayed()
         }
-        compose.openTab(SettingsTab.TOOLS)
-        compose.onNodeWithText("iOS 26.4 Emojis", substring = true).performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun bannersMoveByThemselvesAndOpenTheirPlaces() {
-        autoplay()
+    @Test fun websiteRowOpensTheSite() {
         show()
-        step(100)
-        compose.onNodeWithTag("banners").assertIsDisplayed()
-        compose.onNodeWithTag("banner_website").assertIsDisplayed()
-        // Website banner opens the site.
-        compose.onNodeWithTag("banner_website").performClick()
+        compose.openPage(SettingsPage.ABOUT)
+        compose.onNodeWithText("iOS Keyboard website").scrollAndTap()
         val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
-        assertNotNull(intent)
-        assertEquals(WEBSITE_URL, intent.dataString)
         assertEquals("https://qxmcu.github.io/ios-keyboard-android/", intent.dataString)
-        // After a few seconds the next banner slides in by itself.
-        step(BannerAutoplay.intervalMs + 1500)
-        compose.onNodeWithTag("banner_customize").assertIsDisplayed()
-        compose.onNodeWithTag("banner_customize").performClick()
-        step(1500)
-        compose.onNodeWithTag("page_KEYBOARD").assertIsDisplayed()
-        compose.onNodeWithText("Keyboard Style").assertIsDisplayed()
-        // Third banner: up to date (nothing newer known) → Software Update in About.
-        generation++; step(500)
-        step(2 * (BannerAutoplay.intervalMs + 1500))
-        compose.onNodeWithTag("banner_uptodate").assertIsDisplayed().performClick()
-        step(1500)
-        compose.onNodeWithTag("page_ABOUT").assertIsDisplayed()
-        compose.onNodeWithText("Automatic Updates").assertIsDisplayed()
-        // Then it loops back to the first.
-        generation++; step(500)
-        step(3 * (BannerAutoplay.intervalMs + 1500))
-        compose.onNodeWithTag("banner_website").assertIsDisplayed()
+        assertEquals(WEBSITE_URL, intent.dataString)
     }
 
-    @Test fun updateBannerOpensSoftwareUpdateAndChecks() {
+    @Test fun aNewVersionShowsOnTheFrontPageAndIsCheckedWhenOpened() {
         prefs.lastKnownLatestVersion = "v99.0.0"
+        var checks = 0
         org.iosclone.keyboard.settings.AppUpdateChecker.checkForTest = { cur ->
+            checks++
             org.iosclone.keyboard.settings.AppUpdateChecker.UpdateInfo(hasUpdate = false, latestVersion = "v$cur", releaseNotes = "", apkDownloadUrl = null, apkSizeBytes = 0L)
         }
-        autoplay()
         show()
-        step(100)
-        compose.onAllNodes(hasTestTag("banner_uptodate")).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
-        step(2 * (BannerAutoplay.intervalMs + 1500))
-        compose.onNodeWithTag("banner_update").assertIsDisplayed().performClick()
-        step(400)
-        compose.onNodeWithTag("page_ABOUT").assertIsDisplayed()
-        // The check started (the row says so) without a tap on the row.
-        assertTrue(compose.onAllNodesWithText("Checking", substring = true).fetchSemanticsNodes().isNotEmpty() ||
-            compose.onAllNodesWithText("Check failed", substring = true).fetchSemanticsNodes().isNotEmpty() ||
-            compose.onAllNodesWithText("Update available", substring = true).fetchSemanticsNodes().isNotEmpty() ||
-            compose.onAllNodesWithText("Latest Version Installed", substring = true).fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithText("Update available").assertExists()
+        compose.openPage(SettingsPage.UPDATE)
+        // The check starts by itself, without a tap on the row.
+        compose.waitUntil(5000) { shadowOf(android.os.Looper.getMainLooper()).idle(); checks > 0 }
     }
 
-    @Test fun anOlderOrSameKnownVersionShowsUpToDate() {
+    @Test fun anOlderKnownVersionShowsNothing() {
         prefs.lastKnownLatestVersion = "v1.0.0"
-        autoplay()
         show()
-        step(100)
-        step(2 * (BannerAutoplay.intervalMs + 1500))
-        compose.onNodeWithTag("banner_uptodate").assertIsDisplayed()
-        assertTrue(compose.onAllNodes(hasTestTag("banner_update")).fetchSemanticsNodes().isEmpty())
-        compose.onRoot()
+        compose.onNodeWithTag("open_UPDATE").assertExists()
+        assertTrue(compose.onAllNodesWithText("Update available").fetchSemanticsNodes().isEmpty())
     }
 
-    @Test fun tappingTheCurrentTabScrollsToTheTop() {
-        show()
-        compose.openTab(SettingsTab.TYPING)
-        compose.onNodeWithText("Text Replacement", substring = true).performScrollTo()
-        compose.onNodeWithTag("largeTitle").assertIsNotDisplayed()
-        compose.openTab(SettingsTab.TYPING)
-        compose.mainClock.advanceTimeBy(1500); compose.waitForIdle()
-        compose.onNodeWithTag("largeTitle").assertIsDisplayed()
+    /** Android's Back: closes a sheet first, then the page, and only then Settings. */
+    @Test fun systemBackClosesSheetThenPage() {
+        var dispatcher: androidx.activity.OnBackPressedDispatcher? = null
+        compose.setContent {
+            dispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            IOSSettingsTheme { IOSSettingsScreen(prefs) }
+        }
+        fun back() { compose.runOnUiThread { dispatcher!!.onBackPressed() }; compose.waitForIdle(); compose.mainClock.advanceTimeBy(600); compose.waitForIdle() }
+        for ((p, row, tag) in listOf(Triple(SettingsPage.LOOK, "Key Font", "key_font"), Triple(SettingsPage.LOOK, "Theme", "action_sheet"),
+            Triple(SettingsPage.LANGUAGES, "Keyboards", "multi_select"), Triple(SettingsPage.LANGUAGES, "Layout Editor", "layout_editor"),
+            Triple(SettingsPage.TOOLBAR, "Toolbar Tools", "toolbar_sheet"), Triple(SettingsPage.ABOUT, "Credits", "alert"))) {
+            compose.openPage(p)
+            compose.onAllNodes(androidx.compose.ui.test.hasText(row).and(androidx.compose.ui.test.hasClickAction()))[0].scrollAndTap(); compose.waitForIdle()
+            compose.onNodeWithTag(tag).assertExists()
+            back()
+            compose.onNodeWithTag(tag).assertDoesNotExist()
+            compose.onNodeWithTag("page_${p.name}").assertExists()
+            back()
+            compose.onNodeWithTag("page_HOME").assertExists()
+        }
     }
 }

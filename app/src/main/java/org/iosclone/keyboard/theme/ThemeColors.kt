@@ -43,7 +43,9 @@ data class ThemeColors(
     /** Draw keys with the Liquid Glass sheen + rim (custom themes). */
     val glassKeys: Boolean = false,
     /** Colour of the separators between predictions. */
-    val separator: Int = if (isDark) 0x33FFFFFF else 0x24000000
+    val separator: Int = if (isDark) 0x33FFFFFF else 0x24000000,
+    /** Fill of the bar under the keys (transparent: the panel shows through, as before). */
+    val bottomBarBackground: Int = Color.TRANSPARENT
 ) {
     companion object {
         val Light = ThemeColors(

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -86,12 +85,14 @@ fun KeyboardPreview(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(26.dp)),
+            .clip(RoundedCornerShape(30.dp))
+            .border(0.8.dp, glassRim(isSystemInDarkTheme()), RoundedCornerShape(30.dp)),
         factory = { ctx ->
             val d = ctx.resources.displayMetrics.density
             val panel = LiquidGlassPanelDrawable(d)
             FrameLayout(ctx).apply {
                 background = panel
+                setPadding((5 * d).toInt(), (8 * d).toInt(), (5 * d).toInt(), 0)
                 tag = panel
                 val kv = IOSKeyboardView(ctx).apply {
                     previewMode = true
@@ -106,8 +107,9 @@ fun KeyboardPreview(
         },
         update = { frame ->
             val panel = frame.tag as LiquidGlassPanelDrawable
-            panel.fillColor = theme.keyboardBackground
+            panel.fillColor = if (config.glassBackground) org.iosclone.keyboard.service.IOSInputMethodService.glassFill(theme, config.glassTransparency, blurred = config.glassBlur) else theme.keyboardBackground
             panel.highlightColor = theme.panelHighlight
+            panel.topShine = config.glassTopShine
             // Background picture and dimming, as the keyboard draws them (portrait).
             tick.hashCode()
             panel.image = org.iosclone.keyboard.theme.KeyboardBackgrounds.bitmap(frame.context, false)
@@ -125,28 +127,20 @@ fun KeyboardPreview(
             org.iosclone.keyboard.view.Motion.fontDir = org.iosclone.keyboard.settings.CustomFonts.dir(frame.context)
             org.iosclone.keyboard.view.Motion.apply(prefs.animationSpeed, prefs.keyFont)
             kv.invalidate()
-            // Your own arrangement from the Layout Editor (English keyboard), as the keyboard shows it.
-            val rows = prefs.customLetterRows(LanguageLayout.QWERTY)?.takeIf { KeyboardLayoutFactory.isValidArrangement(LanguageLayout.QWERTY, it) }
-            // The bottom row as the keyboard builds it: keys below or in the row, or the ⋮ Tools key.
-            val below = prefs.keysBelowKeyboard
-            val tools = prefs.toolsKey && !below
-            val spec = listOf(rows, below, tools, prefs.emojiKeyInRow)
+            val language = prefs.activeLanguage
+            // The bottom row as the keyboard builds it: keys below or in the row, the ⋮ Tools key, moved buttons.
+            val spec = listOf(language, prefs.customLetterRows(language), prefs.keysBelowKeyboard, prefs.toolsKey, prefs.emojiKeyInRow, prefs.dictationEnabled,
+                prefs.showMicKey, prefs.enabledLanguages.size, prefs.showGlobeInRow, prefs.showCommaKey, prefs.showPeriodKey, prefs.buttonSpots,
+                prefs.translateKey, prefs.translationEnabled)
             if (frame.getTag(R_ROWS) != spec) {
                 frame.setTag(R_ROWS, spec)
-                kv.layout = KeyboardLayoutFactory.createLayout(LanguageLayout.QWERTY, KeyboardMode.LOWERCASE, customRows = rows,
-                    emojiInRow = !tools && (prefs.emojiKeyInRow || !below), dictationInRow = tools || (!below && prefs.dictationEnabled)).apply {
-                    barLeftKey = if (!below) null else if (prefs.emojiKeyInRow) null else KeyType.EMOJI
-                    micIsTools = tools
-                    if (!below) barHeightDp = 0f
-                    originalKeySize = prefs.originalKeySize
-                }
+                kv.layout = previewLayout(prefs)
             }
             kv.layout?.let { l ->
                 l.widthFraction = prefs.keyboardWidthPercent / 100f
                 l.horizontalBias = prefs.keyboardHorizontalBias / 100f
                 l.oneHandedMode = prefs.oneHandedMode
-                l.barShowsMic = prefs.dictationEnabled && prefs.keysBelowKeyboard
-                l.spaceText = prefs.spaceBarText.takeIf { it.isNotBlank() }
+                l.spaceText = prefs.spaceLabel(language)
                 l.extraSideDp = prefs.sidePaddingDp.toFloat()
                 kv.layout = l
             }
@@ -174,28 +168,24 @@ fun ColorSwatches(selected: Int?, allowNone: Boolean = false, onPick: (Int?) -> 
     ) {
         if (allowNone) {
             val sel = selected == null
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(if (dark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7))
-                    .border(if (sel) 2.5.dp else 1.dp, if (sel) glassAccent(isSystemInDarkTheme()) else Color(0x33000000), CircleShape)
-                    .clickable { onPick(null) },
-                contentAlignment = Alignment.Center
-            ) { Text("∅", fontSize = 15.sp, color = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary) }
+            SwatchRing(sel, onClick = { onPick(null) }) {
+                Box(Modifier.fillMaxSize().glassButtonFace(dark, CircleShape), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(org.iosclone.keyboard.R.drawable.ic_set_close), null,
+                        tint = iosSecondary(dark), modifier = Modifier.size(15.dp))
+                }
+            }
         }
-        for (c in TintPalette) {
-            val sel = selected == c
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(Color(c))
-                    .border(if (sel) 3.dp else 1.dp, if (sel) glassAccent(isSystemInDarkTheme()) else Color(0x22000000), CircleShape)
-                    .clickable { onPick(c) }
-            )
+        for (c in TintPalette) SwatchRing(selected == c, onClick = { onPick(c) }) {
+            Box(Modifier.fillMaxSize().clip(CircleShape).background(Color(c)).glassGloss(CircleShape))
         }
     }
+}
+
+/** A round swatch; the picked one sits inside a ring. */
+@Composable
+private fun SwatchRing(on: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    Box(Modifier.size(42.dp).glassPress(onClick = onClick).border(if (on) 2.5.dp else 0.dp, if (on) glassAccent(dark) else Color.Transparent, CircleShape).padding(5.dp)) { content() }
 }
 
 @Composable
@@ -205,13 +195,13 @@ fun PresetPicker(selected: ThemePreset, dynamic: Pair<Int, Int> = 0 to 0, onPick
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Material You only where the phone has wallpaper colours (Android 12+).
         for (p in ThemePreset.entries.filter { it != ThemePreset.DYNAMIC || dynamic.first != 0 }) {
             val sel = p == selected
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onPick(p) }) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.glassPress { onPick(p) }) {
                 val brush = when (p) {
                     ThemePreset.STOCK -> Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFD1D3D9)))
                     ThemePreset.CUSTOM -> Brush.sweepGradient(listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red))
@@ -219,38 +209,41 @@ fun PresetPicker(selected: ThemePreset, dynamic: Pair<Int, Int> = 0 to 0, onPick
                     else -> Brush.linearGradient(listOf(Color(p.keyTint), Color(p.panelTint)))
                 }
                 Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(brush)
-                        .border(if (sel) 3.dp else 1.dp, if (sel) glassAccent(isSystemInDarkTheme()) else Color(0x22000000), RoundedCornerShape(14.dp))
+                    Modifier.size(62.dp).border(if (sel) 2.5.dp else 0.dp, if (sel) glassAccent(dark) else Color.Transparent, RoundedCornerShape(21.dp)).padding(5.dp)
+                        .clip(RoundedCornerShape(16.dp)).background(brush).glassGloss(RoundedCornerShape(16.dp))
                 )
                 Text(
-                    p.title, fontSize = 12.sp,
-                    color = if (sel) glassAccent(isSystemInDarkTheme()) else if (dark) IOSDarkTextSecondary else IOSLightTextSecondary,
-                    modifier = Modifier.padding(top = 4.dp)
+                    p.title, fontSize = 13.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (sel) iosText(dark) else iosSecondary(dark),
+                    modifier = Modifier.padding(top = 5.dp)
                 )
             }
         }
     }
 }
 
+/** A light sheen from above and a thin rim, over a colour or picture. */
+fun Modifier.glassGloss(shape: androidx.compose.ui.graphics.Shape): Modifier = this
+    .background(Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x00FFFFFF))))
+    .border(0.8.dp, Brush.verticalGradient(listOf(Color(0x80FFFFFF), Color(0x26000000))), shape)
+
 /** "Keyboard Style" group of the main settings screen. */
 @Composable
 fun KeyboardStyleSection(prefs: KeyboardPreferences, config: AppearanceConfig, onChange: (AppearanceConfig) -> Unit) {
     val context = LocalContext.current
     IOSSectionHeader(title = "Keyboard Style")
-    KeyboardPreview(prefs, config)
-    androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
     IOSGroupedCard {
         IOSSettingsToggleRow(
             title = "Liquid Glass",
             subtitle = if (config.glassBackground) "See-through, blurred glass like iOS 26" else "Off: solid keyboard background",
             checked = config.glassBackground,
             onCheckedChange = { onChange(config.copy(glassBackground = it)) },
-            showDivider = true
+            showDivider = false
         )
-        if (config.glassBackground) {
+    }
+    if (config.glassBackground) {
+    IOSSectionHeader(title = "Liquid Glass Details")
+    IOSGroupedCard {
             IOSSettingsSliderRow(
                 title = "Glass Transparency",
                 value = config.glassTransparency * 100f,
@@ -258,7 +251,7 @@ fun KeyboardStyleSection(prefs: KeyboardPreferences, config: AppearanceConfig, o
                 onValueChange = { onChange(config.copy(glassTransparency = it / 100f)) },
                 valueDisplay = "${(config.glassTransparency * 100).toInt()}%"
             )
-            Text("Glass Tint", fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, top = 6.dp))
+            GlassLabel("Glass Tint")
             ColorSwatches(config.glassTint.takeIf { it != 0 }, allowNone = true) { c -> onChange(config.copy(glassTint = c ?: 0)) }
             if (config.glassTint != 0) {
                 IOSSettingsSliderRow(
@@ -274,10 +267,21 @@ fun KeyboardStyleSection(prefs: KeyboardPreferences, config: AppearanceConfig, o
                 subtitle = if (android.os.Build.VERSION.SDK_INT >= 31) "Frosts the app behind the glass (Android 12+). Turn off to save a little battery."
                 else "Needs Android 12 or newer; the glass stays frosted instead",
                 checked = config.glassBlur,
-                onCheckedChange = { onChange(config.copy(glassBlur = it)) }
+                onCheckedChange = { onChange(config.copy(glassBlur = it)) },
+                showDivider = !config.glassBlur
             )
-            if (config.glassBlur) BlurStatusLine()
-        }
+            if (config.glassBlur) { BlurStatusLine(); GlassDivider() }
+            IOSSettingsToggleRow(
+                title = "Shine at the Top",
+                subtitle = "A light fade behind the prediction bar",
+                checked = config.glassTopShine,
+                onCheckedChange = { onChange(config.copy(glassTopShine = it)) },
+                showDivider = false
+            )
+    }
+    }
+    androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+    IOSGroupedCard {
         IOSSettingsToggleRow(
             title = "Custom Look",
             subtitle = if (config.customEnabled) "Themes, tints and per-key styles are on"
@@ -287,10 +291,10 @@ fun KeyboardStyleSection(prefs: KeyboardPreferences, config: AppearanceConfig, o
             showDivider = config.customEnabled
         )
         if (config.customEnabled) {
-            Text("Theme", fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
+            GlassLabel("Theme")
             PresetPicker(config.preset, config.dynamicKey to config.dynamicPanel) { onChange(config.copy(preset = it)) }
             if (config.preset == ThemePreset.CUSTOM) {
-                Text("Key Tint", fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+                GlassLabel("Key Tint")
                 ColorSwatches(config.keyTint) { c -> c?.let { onChange(config.copy(keyTint = it)) } }
                 IOSSettingsSliderRow(
                     title = "Key Tint Strength",
@@ -299,7 +303,7 @@ fun KeyboardStyleSection(prefs: KeyboardPreferences, config: AppearanceConfig, o
                     onValueChange = { onChange(config.copy(keyTintStrength = it / 100f)) },
                     valueDisplay = "${(config.keyTintStrength * 100).toInt()}%"
                 )
-                Text("Background Tint", fontSize = 13.sp, color = IOSLightTextSecondary, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+                GlassLabel("Background Tint")
                 ColorSwatches(config.panelTint) { c -> c?.let { onChange(config.copy(panelTint = it)) } }
                 IOSSettingsSliderRow(
                     title = "Background Tint Strength",
@@ -328,46 +332,33 @@ fun KeyboardStyleSection(prefs: KeyboardPreferences, config: AppearanceConfig, o
 
 /** iOS-style list with checkmarks (several can be on) and a Done button. */
 @Composable
-fun IOSMultiSelectSheet(title: String, options: List<String>, selected: Set<Int>, onDone: (Set<Int>) -> Unit) = CompactDialogText {
+fun IOSMultiSelectSheet(title: String, options: List<String>, selected: Set<Int>, onDone: (Set<Int>) -> Unit) {
     val dark = isSystemInDarkTheme()
     var picked by remember { mutableStateOf(selected) }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.45f))
-            .tapOutsideToClose { onDone(picked) },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Column(
-            modifier = Modifier
-                .systemBarsPadding()
-                .padding(8.dp)
-                .widthIn(max = 420.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(if (dark) IOSDarkCardBackground else IOSLightCardBackground)
-                .keepTapsInside()
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (dark) IOSDarkText else IOSLightText, modifier = Modifier.weight(1f))
-                Text("Done", fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                    color = glassAccent(dark), modifier = Modifier.clickable { onDone(picked) })
-            }
-            Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp).verticalScroll(rememberScrollState())) {
-                options.forEachIndexed { i, name ->
-                    val on = i in picked
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { picked = if (on) picked - i else picked + i }
-                            .padding(horizontal = 16.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(name, fontSize = 16.sp, color = if (dark) IOSDarkText else IOSLightText, modifier = Modifier.weight(1f))
-                        if (on) Text("✓", fontSize = 18.sp, color = glassAccent(dark))
-                    }
+    // The ones already on come first, so they're easy to find in a long list.
+    val order = remember { options.indices.sortedBy { if (it in selected) 0 else 1 } }
+    var query by remember { mutableStateOf("") }
+    GlassSheet(title, { onDone(picked) }, tag = "multi_select",
+        actions = { GlassCapsuleButton("Done", { onDone(picked) }, prominent = true) }) {
+        if (options.size > 12) {
+            SettingsSearchField(query, side = 0.dp) { query = it }
+            androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
+        }
+        val shown = order.filter { query.isBlank() || options[it].contains(query.trim(), ignoreCase = true) }
+        Column(Modifier.fillMaxWidth().glassInset().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp).verticalScroll(rememberScrollState())) {
+            shown.forEachIndexed { n, i ->
+                val on = i in picked
+                Row(
+                    Modifier.fillMaxWidth()
+                        .glassRowClick { picked = if (on) picked - i else picked + i }
+                        .heightIn(min = 50.dp)
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(options[i], fontSize = 17.sp, color = iosText(dark), modifier = Modifier.weight(1f).padding(end = 10.dp))
+                    GlassCheck(on)
                 }
+                if (n < shown.lastIndex) GlassDivider()
             }
         }
     }
@@ -382,14 +373,12 @@ fun IOSMultiSelectSheet(title: String, options: List<String>, selected: Set<Int>
 private fun BlurStatusLine() {
     val context = LocalContext.current
     var status by remember { mutableStateOf(blurStatusNow(context)) }
-    var detail by remember { mutableStateOf("") }
     // Only while the screen is showing (no polling in the background).
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
     androidx.compose.runtime.LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             while (true) {
                 status = blurStatusNow(context)
-                detail = org.iosclone.keyboard.service.IOSInputMethodService.running?.get()?.blurDebug ?: ""
                 kotlinx.coroutines.delay(1000)
             }
         }
@@ -410,8 +399,6 @@ private fun BlurStatusLine() {
         Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(dot))
         Column(Modifier.padding(start = 8.dp)) {
             Text(text, fontSize = 13.sp, color = IOSLightTextSecondary)
-            if (status == org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.WAITING && detail.isNotEmpty())
-                Text("Details: $detail", fontSize = 11.sp, color = IOSLightTextSecondary.copy(alpha = 0.7f))
         }
     }
 }

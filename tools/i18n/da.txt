@@ -189,7 +189,7 @@ OK
 Juridisk
 Ikke tilknyttet Apple Inc.
 Ansvarsfraskrivelse
-iOS Keyboard til Android er et uafhængigt, uofficielt open source-projekt. Det er ikke lavet, godkendt eller sponsoreret af Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence og Liquid Glass er varemærker tilhørende Apple Inc. og bruges kun til at beskrive den stil, tastaturet følger.\n\nKoden, ikonerne og det runde symbol for Skriveværktøjer er eget arbejde, ikke Apples materiale. Skriveværktøjer bruger din egen nøgle til Google Gemini og er ikke Apple Intelligence.\n\nLeveres, som det er, uden garanti (Apache-licens 2.0).
+iOS Keyboard til Android er et uafhængigt, uofficielt open source-projekt. Det er ikke lavet, godkendt eller sponsoreret af Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence og Liquid Glass er varemærker tilhørende Apple Inc. og bruges kun til at beskrive den stil, tastaturet følger.\n\nKoden, ikonerne og det runde symbol for Skriveværktøjer er eget arbejde, ikke Apples materiale. Skriveværktøjer bruger din egen nøgle til Google Gemini og er ikke Apple Intelligence.\n\nLeveres, som det er, uden garanti (GNU GPL 3.0).
 Hele teksten
 Version
 Open source-licens
@@ -747,3 +747,149 @@ Tal og symboler på bogstaver
 Ét tryk: hold q–p for 1–0 og de andre bogstaver for symboler som @ # & ( ) ! ?, popups efter 200 ms
 Tal og symboler er nu på bogstavtasterne
 Popup-forsinkelse
+Stryg ned for at lukke
+Træk ned fra forslagslinjen for at skjule tastaturet. Uden glidende skrivning også fra en bogstavtast
+Vis Indsæt i to minutter efter kopiering, også ved siden af autoudfyld.
+Glans øverst
+En let toning bag forslagslinjen
+Til venstre for forslag
+Til højre for forslag
+Skriveværktøjer vises kun, når de er slået til
+⋮ Værktøjslinje
+Behold op til
+Ikke-fastgjorte elementer i historikken. Fotos: op til 30
+Vietnamesisk
+Skrivemetode
+Telex: aa → â, dd → đ, s f r x j for toner. VNI: tal 1–9.
+VNI
+Telex
+Tonens placering
+Klassisk (hòa)
+Moderne (hoà)
+Engelske ord forbliver som skrevet
+pass, test og boss forbliver engelske, når ordet slutter
+Persisk
+Persiske cifre
+۱۲۳ på talsiden, 123 ved langt tryk
+Indsæt kode
+Denne app tager ikke imod fotos fra tastaturer. Kopieret: hold på tekstfeltet og tryk på Indsæt.
+Intet her
+Foto
+Flyt øverst
+Alle
+Fastgjorte
+Links
+E-mails
+Koder
+Tal
+Fotos
+Blid rettelse (PT-BR)
+Bevarer slang og forkortelser. Usikre ændringer foreslås uden at erstatte dine ord.
+Vis en række genveje under mellemrumstasten
+Tast til sprogskift
+Du kan også holde emoji-tasten for at vælge sprog
+Vis en genvej til diktering
+Det, du skriver, lærte ord og udklipshistorikken bliver på din telefon. Ingen statistik, ingen sporing. De eneste valgfrie netværksfunktioner er Skriveværktøjer (Gemini, med din egen nøgle), GIF’er (GIPHY, med din egen nøgle; det du søger efter, sendes til GIPHY), engangshentning af oversættelsessprog og opdateringstjekket — de kan alle slås fra.
+PG
+PG-13
+PG-13
+Få en gratis GIPHY-nøgle
+1. Tryk på Åbn GIPHY Developers, og opret dig (gratis).\n2. Tryk på Create an API Key, vælg API, giv den et navn (for eksempel “Mit tastatur”), og vælg Android.\n3. Kopiér nøglen, kom tilbage, og indsæt den nedenfor.\n\nGratis nøgler giver 100 søgninger i timen. Dine søgninger går direkte fra din telefon til GIPHY.
+Indsæt din GIPHY-nøgle
+Åbn GIPHY Developers
+GIF’er
+Søg på GIPHY fra emoji-siden med din egen gratis nøgle
+GIF-tjeneste
+GIPHY
+Test nøglen
+Nøglen virker
+Indholdsvurdering
+Denne app tager ikke imod GIF’er fra tastaturer. Tryk her for at indsætte linket.
+Tilføj din egen gratis GIF-nøgle i Indstillinger › GIF’er.
+Søg på GIPHY
+Søg efter GIF’er
+Ingen GIF’er fundet
+GIF
+Din GIF-nøgle virker ikke. Tjek den i Indstillinger › GIF’er.
+Du har brugt timens gratis søgninger. Prøv igen senere.
+Ingen internetforbindelse.
+GIF’er kunne ikke indlæses. Prøv igen senere.
+Udvidet
+Skjult
+Rediger ord…
+Eksporter…
+Slet liste
+kommentarer eller overskrifter
+for lange
+ikke ord
+Nye for tastaturet: {0}
+Udeladte linjer: {0}
+{0} genveje går til Teksterstatning
+Føj til din liste
+Erstat din liste
+Tilføj ord…
+Ord
+Tilføj
+Søg
+Område
+UK sætter £ på 123-siden, med $ ved langt tryk
+UK (£)
+USA ($)
+Bevægelser
+Avanceret
+Udklipsholder – avanceret
+Det, du skriver, lærte ord og udklipshistorikken bliver på din telefon. Ingen statistik, ingen sporing. De eneste valgfrie netværksfunktioner er Skriveværktøjer (Gemini, med din egen nøgle), GIF’er (GIPHY/KLIPY, med din egen nøgle; det du søger efter, sendes til GIPHY/KLIPY), engangshentning af oversættelsessprog og opdateringstjekket — de kan alle slås fra.
+Liquid Glass-detaljer
+Gennemsigtig
+Som tasterne
+Ryd
+KLIPY
+Få en gratis KLIPY-nøgle
+1. Tryk på Åbn KLIPY Partner Panel, og tilmeld dig (gratis).\n2. Gå til API Keys, og opret en platform til Android.\n3. Kopiér nøglen, kom tilbage, og indsæt den nedenfor.\n\nTestnøgler tillader 100 forespørgsler i timen. Dine søgninger går direkte fra din telefon til KLIPY.
+Indsæt din KLIPY-nøgle
+Åbn KLIPY Partner Panel
+Søg på GIPHY/KLIPY fra emoji-siden med din egen gratis nøgle
+Mine e-mailadresser
+Foreslås i bjælken, når du skriver dem. Lært, når du har skrevet en to gange.
+Tilføj e-mailadresse…
+Tilføj e-mailadresse
+Det er ikke en e-mailadresse
+Forslagsbjælke
+Bjælke under tasterne
+Indsæt foto
+Navn
+Søg i udklipsholder
+Tilføj foto
+Omdøb
+Ingen resultater
+iOS Keyboard til Android er et uafhængigt, uofficielt open source-projekt. Det er ikke lavet, godkendt eller sponsoreret af Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence og Liquid Glass er varemærker tilhørende Apple Inc. og bruges kun til at beskrive den stil, tastaturet følger.\n\nKoden, ikonerne og det runde symbol for Skriveværktøjer er eget arbejde, ikke Apples materiale. Skriveværktøjer bruger din egen nøgle til Google Gemini og er ikke Apple Intelligence.\n\nLeveres, som det er, uden garanti (GNU GPL 3.0).
+GPL-3.0
+Animation
+Indsæt din egen Google Gemini-nøgle. Skriveværktøjer bruger den til at arbejde med din tekst.
+Indstillinger
+Flyt op
+Flyt ned
+Emoji og GIF'er
+Sikkerhedskopi og deling
+Tilbage
+I forslagslinjen: Korrektur, Omskriv, Opsummer
+Sænk den for at flytte mellemrumstasten tættere på bundkanten. Vil du fjerne linjen under tasterne helt, så slå Taster under tastaturet fra under Taster og popups.
+Tilføj din egen gratis GIF-nøgle i Indstillinger › Emoji og GIF'er.
+Din GIF-nøgle virker ikke. Tjek den i Indstillinger › Emoji og GIF'er.
+Angiv serveradresse og model under Tastaturindstillinger › Skriveværktøjer › AI-tjeneste.
+Flyt knapper
+Træk komma, punktum, emoji, mikrofon og de andre derhen, hvor du vil have dem
+Komma, punktum, emoji, mikrofon og globus kan være overalt: ved mellemrumstasten, mellem bogstaver eller i linjen nedenunder. 123, mellemrum og retur flyttes i deres egen række. Slå knapper til eller fra i Taster og popups.
+Hold på en knap, og træk den derhen, hvor du vil have den. Ændringer bruges med det samme.
+Koder fra notifikationer (slået fra, medmindre du slår det til) leder efter login-koder på din telefon og beholder den seneste i hukommelsen i tre minutter.
+Taltastatur
+Felter, der kun tager tal, får store taltaster (som på iOS). ABC går tilbage til bogstaverne
+Tillad adgang til notifikationer
+Slå iOS Keyboard til på næste skærm. Hvis Android siger, at indstillingen er begrænset, så åbn telefonens Indstillinger › Apps › iOS Keyboard, tryk på ⋮, og vælg Tillad begrænsede indstillinger. Prøv derefter igen.\n\nNotifikationer læses kun på din telefon for at finde en kode. Intet gemmes eller sendes.
+Koder fra notifikationer
+Venter på adgang til notifikationer. Tryk på rækken nedenfor for at tillade det
+Når der kommer en login-kode, tilbyder linjen at indsætte den. Android 15 og nyere skjuler nogle koder for apps, så enkelte kan mangle
+Når der kommer en login-kode i en notifikation, tilbyder linjen at indsætte den
+Adgang til notifikationer
+Tilladt
+Ikke tilladt

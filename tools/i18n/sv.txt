@@ -189,7 +189,7 @@ OK
 Juridiskt
 Inte knuten till Apple Inc.
 Ansvarsfriskrivning
-iOS Keyboard för Android är ett oberoende, inofficiellt projekt med öppen källkod. Det är inte gjort, godkänt eller sponsrat av Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence och Liquid Glass är varumärken som tillhör Apple Inc. och används bara för att beskriva stilen tangentbordet följer.\n\nKoden, ikonerna och den runda symbolen för Skrivverktyg är eget arbete, inte Apples material. Skrivverktyg använder din egen nyckel för Google Gemini och är inte Apple Intelligence.\n\nTillhandahålls i befintligt skick, utan garanti (Apache-licens 2.0).
+iOS Keyboard för Android är ett oberoende, inofficiellt projekt med öppen källkod. Det är inte gjort, godkänt eller sponsrat av Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence och Liquid Glass är varumärken som tillhör Apple Inc. och används bara för att beskriva stilen tangentbordet följer.\n\nKoden, ikonerna och den runda symbolen för Skrivverktyg är eget arbete, inte Apples material. Skrivverktyg använder din egen nyckel för Google Gemini och är inte Apple Intelligence.\n\nTillhandahålls i befintligt skick, utan garanti (GNU GPL 3.0).
 Hela texten
 Version
 Licens för öppen källkod
@@ -747,3 +747,149 @@ Siffror och symboler på bokstäver
 Ett tryck: håll q–p för 1–0 och övriga bokstäver för symboler som @ # & ( ) ! ?, popup efter 200 ms
 Siffror och symboler finns nu på bokstavstangenterna
 Popupfördröjning
+Svep nedåt för att stänga
+Dra nedåt från förslagsfältet för att dölja tangentbordet. Utan svepskrivning även från en bokstavstangent
+Visa Klistra in i två minuter efter kopiering, även bredvid autofyll.
+Glans överst
+En lätt toning bakom förslagsfältet
+Till vänster om förslagen
+Till höger om förslagen
+Skrivverktyg visas bara när de är på
+⋮ Verktygsfält
+Behåll upp till
+Ej fästa objekt i historiken. Bilder: upp till 30
+Vietnamesiska
+Skrivmetod
+Telex: aa → â, dd → đ, s f r x j för toner. VNI: siffror 1–9.
+VNI
+Telex
+Tonens placering
+Klassisk (hòa)
+Modern (hoà)
+Engelska ord blir som de skrivs
+pass, test och boss förblir engelska när ordet är klart
+Persiska
+Persiska siffror
+۱۲۳ på sifferssidan, 123 vid långt tryck
+Klistra in kod
+Den här appen tar inte emot bilder från tangentbord. Kopierad: håll på textrutan och tryck Klistra in.
+Inget här
+Bild
+Flytta överst
+Alla
+Fästa
+Länkar
+E-post
+Koder
+Nummer
+Bilder
+Mild rättning (PT-BR)
+Behåller slang och förkortningar. Osäkra ändringar föreslås utan att ersätta dina ord.
+Visa en rad med genvägar under mellanslagstangenten
+Tangent för språkbyte
+Du kan också hålla emojitangenten för att välja språk
+Visa en genväg för diktering
+Det du skriver, inlärda ord och urklippshistorik stannar på telefonen. Ingen statistik, ingen spårning. De enda valfria nätverksfunktionerna är Skrivverktyg (Gemini, med din egen nyckel), GIF:ar (GIPHY, med din egen nyckel; det du söker efter skickas till GIPHY), engångshämtningar av översättningsspråk och uppdateringskontrollen — alla kan stängas av.
+PG
+PG-13
+PG-13
+Skaffa en gratis GIPHY-nyckel
+1. Tryck på Öppna GIPHY Developers och registrera dig (gratis).\n2. Tryck på Create an API Key, välj API, ge den valfritt namn (till exempel ”Mitt tangentbord”) och välj Android.\n3. Kopiera nyckeln, kom tillbaka och klistra in den nedan.\n\nGratisnycklar tillåter 100 sökningar i timmen. Dina sökningar går direkt från telefonen till GIPHY.
+Klistra in din GIPHY-nyckel
+Öppna GIPHY Developers
+GIF:ar
+Sök på GIPHY från emojisidan, med din egen gratisnyckel
+GIF-tjänst
+GIPHY
+Testa nyckeln
+Nyckeln fungerar
+Innehållsklassning
+Den här appen tar inte emot GIF:ar från tangentbord. Tryck här för att infoga länken.
+Lägg till din egen gratis GIF-nyckel i Inställningar › GIF:ar.
+Sök på GIPHY
+Sök GIF:ar
+Inga GIF:ar hittades
+GIF
+Din GIF-nyckel fungerar inte. Kontrollera den i Inställningar › GIF:ar.
+Du har använt timmens gratissökningar. Försök igen senare.
+Ingen internetanslutning.
+GIF:ar kunde inte läsas in. Försök igen senare.
+Expanderad
+Hopfälld
+Redigera ord…
+Exportera…
+Radera lista
+kommentarer eller rubriker
+för långa
+inte ord
+Nya för tangentbordet: {0}
+Utelämnade rader: {0}
+{0} kortkommandon går till Textersättning
+Lägg till i din lista
+Ersätt din lista
+Lägg till ord…
+Ord
+Lägg till
+Sök
+Region
+UK lägger £ på 123-sidan, med $ vid långt tryck
+UK (£)
+USA ($)
+Gester
+Avancerat
+Urklipp – avancerat
+Det du skriver, inlärda ord och urklippshistorik stannar på telefonen. Ingen statistik, ingen spårning. De enda valfria nätverksfunktionerna är Skrivverktyg (Gemini, med din egen nyckel), GIF:ar (GIPHY/KLIPY, med din egen nyckel; det du söker efter skickas till GIPHY/KLIPY), engångshämtningar av översättningsspråk och uppdateringskontrollen — alla kan stängas av.
+Liquid Glass-detaljer
+Genomskinlig
+Som tangenterna
+Rensa
+KLIPY
+Skaffa en gratis KLIPY-nyckel
+1. Tryck på Öppna KLIPY Partner Panel och registrera dig (gratis).\n2. Gå till API Keys och skapa en plattform för Android.\n3. Kopiera nyckeln, kom tillbaka och klistra in den nedan.\n\nTestnycklar tillåter 100 förfrågningar i timmen. Dina sökningar går direkt från din telefon till KLIPY.
+Klistra in din KLIPY-nyckel
+Öppna KLIPY Partner Panel
+Sök på GIPHY/KLIPY från emojisidan, med din egen gratisnyckel
+Mina e-postadresser
+Föreslås i fältet när du skriver dem. Lärs in när du har skrivit en två gånger.
+Lägg till e-postadress…
+Lägg till e-postadress
+Det är ingen e-postadress
+Förslagsfält
+Fält under tangenterna
+Klistra in foto
+Namn
+Sök i urklipp
+Lägg till foto
+Byt namn
+Inga resultat
+iOS Keyboard för Android är ett oberoende, inofficiellt projekt med öppen källkod. Det är inte gjort, godkänt eller sponsrat av Apple Inc.\n\nApple, iOS, iPhone, Siri, Apple Intelligence och Liquid Glass är varumärken som tillhör Apple Inc. och används bara för att beskriva stilen tangentbordet följer.\n\nKoden, ikonerna och den runda symbolen för Skrivverktyg är eget arbete, inte Apples material. Skrivverktyg använder din egen nyckel för Google Gemini och är inte Apple Intelligence.\n\nTillhandahålls i befintligt skick, utan garanti (GNU GPL 3.0).
+GPL-3.0
+Animering
+Klistra in din egen Google Gemini-nyckel. Skrivverktygen använder den för att arbeta med din text.
+Inställningar
+Flytta upp
+Flytta ned
+Emoji och GIF:ar
+Säkerhetskopia och delning
+Tillbaka
+I förslagsfältet: Korrekturläs, Skriv om, Sammanfatta
+Sänk för att flytta mellanslaget närmare nederkanten. För att ta bort fältet under tangenterna helt, stäng av Tangenter under tangentbordet under Tangenter och popupfönster.
+Lägg till din egen gratis GIF-nyckel i Inställningar › Emoji och GIF:ar.
+Din GIF-nyckel fungerar inte. Kontrollera den i Inställningar › Emoji och GIF:ar.
+Ange serveradress och modell under Tangentbordsinställningar › Skrivverktyg › AI-tjänst.
+Flytta knappar
+Dra komma, punkt, emoji, mikrofon och de andra dit du vill ha dem
+Komma, punkt, emoji, mikrofon och jordglob kan vara var som helst: bredvid mellanslag, mellan bokstäver eller i fältet under. 123, mellanslag och retur flyttas inom sin rad. Slå på eller av knappar i Tangenter och popupfönster.
+Håll på en knapp och dra den dit du vill ha den. Ändringar används direkt.
+Koder från notiser (av tills du slår på det) letar efter inloggningskoder på din telefon och behåller den senaste i minnet i tre minuter.
+Sifferplatta
+Fält som bara tar siffror får stora sifferknappar (som på iOS). ABC går tillbaka till bokstäverna
+Tillåt åtkomst till aviseringar
+Slå på iOS Keyboard på nästa skärm. Om Android säger att inställningen är begränsad öppnar du Inställningar › Appar › iOS Keyboard på telefonen, trycker på ⋮ och väljer Tillåt begränsade inställningar. Försök sedan igen.\n\nAviseringar läses bara på din telefon, för att hitta en kod. Inget sparas eller skickas.
+Koder från notiser
+Väntar på åtkomst till aviseringar. Tryck på raden nedan för att tillåta det
+När en inloggningskod kommer erbjuder fältet att klistra in den. Android 15 och senare döljer vissa koder för appar, så någon kan saknas
+När en inloggningskod kommer i en notis erbjuder fältet att klistra in den
+Åtkomst till aviseringar
+Tillåten
+Inte tillåten

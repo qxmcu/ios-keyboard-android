@@ -9,7 +9,7 @@ import android.util.Log
 /**
  * SQLite Persistent Storage for user vocabulary, bigrams, and autocorrect habits.
  * Stored locally in app database directory so app updates never erase learned habits.
- * Automatically backs up and restores from Documents/iOSKeyboard to survive app uninstalls.
+ * Export to Documents is explicit. Opening a keyboard must never replay a stale backup.
  */
 class UserDictionaryDb(private val appContext: Context) :
     SQLiteOpenHelper(appContext.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -17,7 +17,7 @@ class UserDictionaryDb(private val appContext: Context) :
     companion object {
         private const val TAG = "UserDictionaryDb"
         private const val DATABASE_NAME = "ios_user_dict.db"
-        private const val DATABASE_VERSION = 2
+        private const val DATABASE_VERSION = 3
 
         private const val TABLE_WORDS = "user_words"
         private const val COLUMN_WORD = "word"
@@ -43,11 +43,36 @@ class UserDictionaryDb(private val appContext: Context) :
             return instance?.takeIf { it.appContext === app } ?: synchronized(this) {
                 instance?.takeIf { it.appContext === app } ?: UserDictionaryDb(app).also {
                     instance = it
-                    try {
-                        UserDictionaryBackupHelper.restoreIfAvailable(context.applicationContext, it)
-                    } catch (_: Exception) {}
+                    restoreOnceIfEmpty(app, it)
                 }
             }
+        }
+
+        /** v2 counts (100 = first use, +1 per use) as v3 counts, in SQL. */
+        fun migratedCountSql(col: String): String {
+            val taught = 100 + DictionaryEngine.LEARN_AFTER - 1
+            return "CASE WHEN $col >= $taught THEN max($col - 99, ${DictionaryEngine.LEARN_AFTER_TYPO}) " +
+                "WHEN $col >= 100 THEN $col - 99 ELSE max(1, $col) END"
+        }
+
+        /** The same for one count (version 1 backups). */
+        fun migratedCount(freq: Int): Int = when {
+            freq >= 100 + DictionaryEngine.LEARN_AFTER - 1 -> maxOf(freq - 99, DictionaryEngine.LEARN_AFTER_TYPO)
+            freq >= 100 -> freq - 99
+            else -> maxOf(1, freq)
+        }
+
+        /**
+         * A fresh install brings learned words back from the backup in Documents: only when
+         * the database is empty, and only once (never replays an old backup over new words).
+         */
+        fun restoreOnceIfEmpty(context: Context, db: UserDictionaryDb) {
+            val prefs = context.getSharedPreferences("ios_keyboard_prefs", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("dict_restored", false)) return
+            try {
+                if (db.isEmpty()) UserDictionaryBackupHelper.restoreIfAvailable(context, db)
+            } catch (_: Exception) {}
+            prefs.edit().putBoolean("dict_restored", true).apply()
         }
     }
 
@@ -55,17 +80,44 @@ class UserDictionaryDb(private val appContext: Context) :
         createTables(db)
     }
 
+    /** No learned word and no habit yet. */
+    fun isEmpty(): Boolean = try {
+        val db = readableDatabase
+        db.rawQuery("SELECT 1 FROM $TABLE_WORDS LIMIT 1", null).use { !it.moveToFirst() } &&
+            db.rawQuery("SELECT 1 FROM $TABLE_BIGRAMS LIMIT 1", null).use { !it.moveToFirst() }
+    } catch (_: Exception) { false }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        createTables(db)
+        if (oldVersion < 3) {
+            // Some v1 installations predate the pairs table.
+            createTables(db)
+            // v2 used 100 for the FIRST occurrence, then added one per use.
+            db.execSQL("ALTER TABLE user_words RENAME TO words_v2")
+            db.execSQL("ALTER TABLE user_bigrams RENAME TO pairs_v2")
+            createTables(db)
+            // Used LEARN_AFTER times or more (taught on purpose): stays learned (a count the
+            // loader treats as learned). Typed once or twice: back to "not learned yet".
+            db.execSQL("""INSERT INTO user_words(word, frequency, language, last_used)
+                SELECT word, ${migratedCountSql("frequency")},
+                coalesce(language,'QWERTY'), last_used FROM words_v2""")
+            // Old pairs had no locale. The destination word is the best available hint.
+            db.execSQL("""INSERT INTO user_bigrams(prev_word, next_word, frequency, language)
+                SELECT b.prev_word, b.next_word, b.frequency, coalesce(w.language,'QWERTY')
+                FROM pairs_v2 b LEFT JOIN words_v2 w ON w.word=b.next_word""")
+            db.execSQL("DROP TABLE pairs_v2")
+            db.execSQL("DROP TABLE words_v2")
+            return
+        }
     }
 
     private fun createTables(db: SQLiteDatabase) {
         db.execSQL("""
             CREATE TABLE IF NOT EXISTS $TABLE_WORDS (
-                $COLUMN_WORD TEXT PRIMARY KEY,
+                $COLUMN_WORD TEXT NOT NULL,
                 $COLUMN_FREQUENCY INTEGER,
-                $COLUMN_LANGUAGE TEXT,
-                $COLUMN_LAST_USED INTEGER
+                $COLUMN_LANGUAGE TEXT NOT NULL,
+                $COLUMN_LAST_USED INTEGER,
+                PRIMARY KEY ($COLUMN_LANGUAGE, $COLUMN_WORD)
             )
         """.trimIndent())
 
@@ -74,7 +126,8 @@ class UserDictionaryDb(private val appContext: Context) :
                 $COLUMN_PREV_WORD TEXT,
                 $COLUMN_NEXT_WORD TEXT,
                 $COLUMN_BIGRAM_FREQ INTEGER,
-                PRIMARY KEY ($COLUMN_PREV_WORD, $COLUMN_NEXT_WORD)
+                $COLUMN_LANGUAGE TEXT NOT NULL,
+                PRIMARY KEY ($COLUMN_LANGUAGE, $COLUMN_PREV_WORD, $COLUMN_NEXT_WORD)
             )
         """.trimIndent())
 
@@ -89,9 +142,9 @@ class UserDictionaryDb(private val appContext: Context) :
     // --- User Words ---
 
     @Synchronized
-    fun insertOrIncrementWord(word: String, language: String) {
+    fun insertOrIncrementWord(word: String, language: String, amount: Int = 1) {
         val lower = word.trim().lowercase()
-        if (lower.isEmpty()) return
+        if (lower.isEmpty() || amount < 1) return
 
         try {
             val db = writableDatabase
@@ -110,7 +163,7 @@ class UserDictionaryDb(private val appContext: Context) :
                     val currentFreq = cursor.getInt(0)
                     cursor.close()
                     val values = ContentValues().apply {
-                        put(COLUMN_FREQUENCY, currentFreq + 1)
+                        put(COLUMN_FREQUENCY, currentFreq + amount)
                         put(COLUMN_LAST_USED, now)
                     }
                     db.update(
@@ -123,7 +176,7 @@ class UserDictionaryDb(private val appContext: Context) :
                     cursor.close()
                     val values = ContentValues().apply {
                         put(COLUMN_WORD, lower)
-                        put(COLUMN_FREQUENCY, 100)
+                        put(COLUMN_FREQUENCY, amount)
                         put(COLUMN_LANGUAGE, language)
                         put(COLUMN_LAST_USED, now)
                     }
@@ -166,10 +219,10 @@ class UserDictionaryDb(private val appContext: Context) :
     // --- Bigram Habit Learning ---
 
     @Synchronized
-    fun learnBigram(prevWord: String, nextWord: String) {
+    fun learnBigram(prevWord: String, nextWord: String, language: String = "QWERTY", amount: Int = 1) {
         val p = prevWord.trim().lowercase()
         val n = nextWord.trim().lowercase()
-        if (p.isEmpty() || n.isEmpty()) return
+        if (p.isEmpty() || n.isEmpty() || amount < 1) return
 
         try {
             val db = writableDatabase
@@ -178,8 +231,8 @@ class UserDictionaryDb(private val appContext: Context) :
                 val cursor = db.query(
                     TABLE_BIGRAMS,
                     arrayOf(COLUMN_BIGRAM_FREQ),
-                    "$COLUMN_PREV_WORD = ? AND $COLUMN_NEXT_WORD = ?",
-                    arrayOf(p, n),
+                    "$COLUMN_PREV_WORD = ? AND $COLUMN_NEXT_WORD = ? AND $COLUMN_LANGUAGE = ?",
+                    arrayOf(p, n, language),
                     null, null, null
                 )
 
@@ -187,20 +240,21 @@ class UserDictionaryDb(private val appContext: Context) :
                     val freq = cursor.getInt(0)
                     cursor.close()
                     val values = ContentValues().apply {
-                        put(COLUMN_BIGRAM_FREQ, freq + 1)
+                        put(COLUMN_BIGRAM_FREQ, freq + amount)
                     }
                     db.update(
                         TABLE_BIGRAMS,
                         values,
-                        "$COLUMN_PREV_WORD = ? AND $COLUMN_NEXT_WORD = ?",
-                        arrayOf(p, n)
+                        "$COLUMN_PREV_WORD = ? AND $COLUMN_NEXT_WORD = ? AND $COLUMN_LANGUAGE = ?",
+                        arrayOf(p, n, language)
                     )
                 } else {
                     cursor.close()
                     val values = ContentValues().apply {
                         put(COLUMN_PREV_WORD, p)
                         put(COLUMN_NEXT_WORD, n)
-                        put(COLUMN_BIGRAM_FREQ, 1)
+                        put(COLUMN_BIGRAM_FREQ, amount)
+                        put(COLUMN_LANGUAGE, language)
                     }
                     db.insertWithOnConflict(TABLE_BIGRAMS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
                 }
@@ -214,14 +268,14 @@ class UserDictionaryDb(private val appContext: Context) :
     }
 
     @Synchronized
-    fun getAllBigrams(): Map<String, List<Pair<String, Int>>> {
+    fun getAllBigrams(language: String = "QWERTY"): Map<String, List<Pair<String, Int>>> {
         val result = mutableMapOf<String, MutableList<Pair<String, Int>>>()
         try {
             val db = readableDatabase
             val cursor = db.query(
                 TABLE_BIGRAMS,
                 arrayOf(COLUMN_PREV_WORD, COLUMN_NEXT_WORD, COLUMN_BIGRAM_FREQ),
-                null, null, null, null, "$COLUMN_BIGRAM_FREQ DESC"
+                "$COLUMN_LANGUAGE = ?", arrayOf(language), null, null, "$COLUMN_BIGRAM_FREQ DESC"
             )
             cursor.use {
                 while (it.moveToNext()) {

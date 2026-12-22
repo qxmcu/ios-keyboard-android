@@ -39,12 +39,12 @@ distribution, please open an issue (see below) and it will be removed promptly.
 ## Third-party code and data
 Open-source components and data sets are used under their licences — see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (SymSpell, MIT; Google Books Ngram,
-CC BY 3.0; SCOWL; and others). This project's own code is under the
-[Apache License 2.0](LICENSE).
+CC BY 3.0; SCOWL; HeliBoard layouts, GPL-3.0; and others). This project's own code is under the
+[GNU General Public License 3.0](LICENSE) (Apache License 2.0 up to version 1.7.0).
 
 ## No warranty
 The software is provided "as is", without warranty of any kind, as described in the
-Apache License 2.0. Use it at your own risk. The authors are not liable for any claim,
+GNU General Public License 3.0. Use it at your own risk. The authors are not liable for any claim,
 damage or loss arising from its use.
 
 ## Privacy

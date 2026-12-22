@@ -206,6 +206,21 @@ class ServiceSettingsTest {
         assertTrue(org.iosclone.keyboard.theme.ColorMath.alpha(service.panelFillForTest()) >= 0x94)
     }
 
+    /** 1.7.0: dark glass over a white app stays dark (keys readable), and still follows the slider. */
+    @Test fun darkGlassIsNeverPale() {
+        val m = org.iosclone.keyboard.theme.ColorMath
+        fun shown(t: Float): Int {
+            val cfg = AppearanceConfig(glassBackground = true, glassBlur = true, glassTransparency = t)
+            val theme = org.iosclone.keyboard.theme.ThemeEngine.apply(org.iosclone.keyboard.theme.ThemeColors.Dark, cfg)
+            val panel = androidx.core.graphics.ColorUtils.compositeColors(IOSInputMethodService.glassFill(theme, t, blurred = true), 0xFFFFFFFF.toInt())
+            val key = androidx.core.graphics.ColorUtils.compositeColors(theme.keyBackground, panel)
+            if (t <= 0.5f) assertTrue("key on panel at $t", m.luminance(key) - m.luminance(panel) > 0.04)
+            return android.graphics.Color.red(panel)
+        }
+        assertTrue("default: ${shown(0.45f)}", shown(0.45f) < 0x50)
+        assertTrue("${shown(0f)} ${shown(0.45f)} ${shown(1f)}", shown(0f) < shown(0.45f) && shown(0.45f) < shown(1f) && shown(1f) < 0x78)
+    }
+
     /** Phones that keep the keyboard window full-screen get the keyboard-sized backdrop blur. */
     @Test fun fullScreenWindowPhonesUseBackdropBlur() {
         service.crossWindowBlurForTest = true

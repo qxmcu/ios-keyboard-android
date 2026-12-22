@@ -97,6 +97,10 @@ class MultiLanguageReport {
             sb.append("$code | ${r.fixed}% | ${r.changed}% | ${r.next}% | ${r.ksr}% | (${old.next}% / ${old.ksr}%)\n")
             File("build/multilanguage-report.txt").writeText(sb.toString())
         }
+        // Korean (1.7.0): next-word predictions only, no autocorrect.
+        val ko = PredictionReport.measure(engine(LanguageLayout.KOREAN), heldOut("ko"))
+        sb.append("ko | – | – | ${ko.nextRate}% | ${ko.ksr}% | (0.0% / 0.0%)\n")
+        File("build/multilanguage-report.txt").writeText(sb.toString())
         println(sb)
     }
 

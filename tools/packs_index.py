@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Writes packs/index.json: every optional download (word lists for languages other than
+Writes packs-v2/index.json: every optional download (word lists for languages other than
 English, the CJK converters, the iOS emoji font) with its size and SHA-256, so the app
 can verify what it downloads. These files are NOT in the APK.
 
@@ -10,11 +10,14 @@ import hashlib, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKS = ROOT / "packs"
+# packs/ is frozen: 1.6.x reads it and checks its own sums. New and changed files go in packs-v2/.
+PACKS = ROOT / "packs-v2"
 out = {}
-for f in sorted(PACKS.rglob("*")):
-    if f.is_file() and f.name != "index.json":
-        out[f.relative_to(PACKS).as_posix()] = {"size": f.stat().st_size, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
+for base in (ROOT / "packs", PACKS):
+  for f in sorted(base.rglob("*")):
+    if f.is_file() and f.name not in ("index.json", "README.md"):
+        out[f.relative_to(base).as_posix()] = {"size": f.stat().st_size, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
+out = dict(sorted(out.items()))
 text = json.dumps(out, indent=1) + "\n"
 (PACKS / "index.json").write_text(text)
 # The app ships the index (tiny) so it can check every download.

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "app/src/main/java/org/iosclone/keyboard"
 WHOLE = [SRC / "settings/ui/IOSSettingsScreen.kt", SRC / "settings/ui/UpdateSheet.kt", SRC / "settings/ui/AppearanceSettings.kt", SRC / "settings/KeyCustomizationActivity.kt",
-         SRC / "emoji/EmojiCategory.kt", SRC / "settings/ui/SettingsComponents.kt", SRC / "settings/ui/ExtraSettings.kt"]
+         SRC / "emoji/EmojiCategory.kt", SRC / "settings/ui/SettingsComponents.kt", SRC / "settings/ui/ExtraSettings.kt", SRC / "settings/ui/LanguageOptions.kt"]
 LIT = re.compile(r'"((?:[^"\\$]|\\.|\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*)*)"')
 CODEY = re.compile(r'^(https?:|www\.|[a-z_]+(\.[a-z_]+)+|#|ic_|sans-serif|fonts/|dictionaries/|[a-z]+_[a-z_]+$|[a-z]+$|%)')
 
@@ -15,11 +15,13 @@ def norm(s):
     def sub(m):
         r = "{%d}" % n[0]; n[0] += 1; return r
     s = re.sub(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*', sub, s)
-    return s.replace('\\n', '\n').replace('\\"', '"').replace("\\'", "'")
+    return s.replace('\\$', '$').replace('\\n', '\n').replace('\\"', '"').replace("\\'", "'")
 
 keys = []
-SKIP = {"{0}_{1}.png", "package:{0}", "{0}dp", "Apache 2.0", "iOS Keyboard", "iOS Keyboard {0}", "page_{0}",
-        "keyboard-theme.json", ".fileprovider", "letters_", "{0}.txt"}
+SKIP = {"open_", "page_HOME", "page_CUSTOMIZE", "{0}_{1}.png", "package:{0}", "{0}dp", "Apache 2.0", "iOS Keyboard", "iOS Keyboard {0}", "page_{0}",
+        "keyboard-theme.json", ".fileprovider", "letters_", "{0}.txt",
+        "section_{0}", "settings_open_{0}", "word-list-{0}.txt", "{0}.fileprovider", "not letters",
+        "same_as_keys_{0}", "keyBackground", "name@example.com"}
 def add(s, force=False):
     s = norm(s)
     if force and s not in keys: keys.append(s); return
@@ -37,7 +39,8 @@ for f in glob.glob(str(SRC / "**/*.kt"), recursive=True):
     for m in re.finditer(r'\btr\(\s*"((?:[^"\\]|\\.)*)"', txt): add(m.group(1))
     for m in re.finditer(r'ui\.text\(\s*"((?:[^"\\]|\\.)*)"', txt): add(m.group(1))
     for m in re.finditer(r'(?:pill|item)\(\s*"((?:[^"\\]|\\.)*)"', txt): add(m.group(1))
-extra = ["Writing Tools", "Proofread", "Rewrite", "Friendly", "Professional", "Concise", "Summary", "Key Points", "List", "Table",
+extra = ["Settings", "Emoji & GIFs", "Backup & Sharing", "Clipboard", "Privacy", "About", "Appearance", "Back", "Animation", "Keys",
+         "Writing Tools", "Proofread", "Rewrite", "Friendly", "Professional", "Concise", "Summary", "Key Points", "List", "Table",
          "Your Change", "Describe your change", "No text came back — try again.",
          "You’re offline. Connect to the internet, or use the on-device tools.",
          "Your Gemini API key was rejected. Check it in Keyboard Settings › Gemini API Key.",
@@ -46,7 +49,7 @@ extra = ["Writing Tools", "Proofread", "Rewrite", "Friendly", "Professional", "C
          "e.g. https://api.openai.com/v1 or http://192.168.1.20:11434/v1",
          "Couldn't reach {0}. Check the address and that the server is running.",
          "Couldn't reach {0}. Check the address and your connection.",
-         "Set the server address and model in Keyboard Settings › AI Service.",
+         "Set the server address and model in Keyboard Settings › Writing Tools › AI Service.",
          "The AI service sent an empty answer.", "The AI service answered {0}: {1}",
          "Smileys & People", "Dictation", "Floating Keyboard", "Dock Keyboard", "Move keyboard", "space", "return", "search", "go", "send", "next", "done", "insert", "join",
 "search", "go", "send", "next", "done", "insert", "join", "return", "System", "Light", "Dark", "Off", "Left", "Right",
@@ -55,6 +58,7 @@ extra = ["Writing Tools", "Proofread", "Rewrite", "Friendly", "Professional", "C
          "Ollama", "LM Studio", "Other",
          "The key was rejected (HTTP {0}). Check it and try again.", "The service didn't list any models.", "Set the server address first.",
          "Later", "Update", "Allow", "Try Again",
+         "Hold a button and drag it where you want it. Changes are used right away.",
          "You’re offline. Connect to the internet, or use the on-device tools.",
          "Set up an AI key first (Keyboard Settings › Writing Tools), or use the on-device tools.",
          "Your AI key was rejected. Check it in Keyboard Settings › Writing Tools.",

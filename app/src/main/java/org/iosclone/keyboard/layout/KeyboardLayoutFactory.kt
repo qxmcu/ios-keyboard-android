@@ -42,7 +42,45 @@ object KeyboardLayoutFactory {
      * Accent variants for a key, localized: German (QWERTZ) puts the umlaut of the
      * base key first so it is the quickest long-press to reach.
      */
+    /** Vietnamese long-press: the toned vowels (useful in fields where Telex is off). */
+    private val VIETNAMESE_ACCENTS = mapOf(
+        'a' to listOf("à", "á", "ả", "ã", "ạ", "ă", "â"),
+        'e' to listOf("è", "é", "ẻ", "ẽ", "ẹ", "ê"),
+        'i' to listOf("ì", "í", "ỉ", "ĩ", "ị"),
+        'o' to listOf("ò", "ó", "ỏ", "õ", "ọ", "ô", "ơ"),
+        'u' to listOf("ù", "ú", "ủ", "ũ", "ụ", "ư"),
+        'y' to listOf("ỳ", "ý", "ỷ", "ỹ", "ỵ"),
+        'd' to listOf("đ"),
+    )
+
+    /** Persian long-press (Persian ی and ک on the keys; Arabic forms held). */
+    private val PERSIAN_ACCENTS = mapOf(
+        'ا' to listOf("آ", "أ", "إ"),
+        'ی' to listOf("ئ", "ي", "ى"),
+        'ک' to listOf("ك"),
+        'ه' to listOf("ة", "ۀ", "هٔ"),
+        'و' to listOf("ؤ"),
+    )
+
+    /** Zero-width non-joiner: the Persian half-space key types it. */
+    const val ZWNJ = "\u200C"
+
     private fun accentsFor(language: LanguageLayout, c: Char, uppercase: Boolean): List<String> {
+        if (language == LanguageLayout.VIETNAMESE) VIETNAMESE_ACCENTS[c.lowercaseChar()]?.let { v ->
+            val all = v.take(2) + c.lowercaseChar().toString() + v.drop(2)
+            return all.map { accentVariant(it, uppercase) }
+        }
+        if (language == LanguageLayout.PERSIAN) {
+            val v = PERSIAN_ACCENTS[c] ?: return emptyList()
+            return v.take(2) + c.toString() + v.drop(2)
+        }
+        // 1.7.0 keyboards: their own long-press letters (from HeliBoard), the plain letter third like iOS.
+        ImportedLayouts.specs[language]?.let { spec ->
+            val v = spec.popups[c.lowercaseChar()] ?: spec.popups[c] ?: return emptyList()
+            val lower = if (spec.cased) c.lowercaseChar().toString() else c.toString()
+            val all = (v.take(2) + lower + v.drop(2)).distinct()
+            return if (spec.cased) all.map { accentVariant(it, uppercase) } else all
+        }
         val raw = ACCENTS_MAP[c.lowercaseChar()] ?: return emptyList()
         // iOS 26 shows the plain letter inside the accent bar too (third slot), so a
         // long-press can always be released on the original character.
@@ -97,9 +135,27 @@ object KeyboardLayoutFactory {
         customHints: Map<String, String> = emptyMap(),
         customLetters: String? = null,
         customNumbers: String? = null,
-        customSymbolPage: String? = null
+        customSymbolPage: String? = null,
+        persianDigits: Boolean = true,
+        /** "gb": English (UK), £ in place of $ on the number pages. */
+        region: String = "",
+        /** Move Buttons: the user's own places. */
+        spots: ButtonSpots = ButtonSpots(),
+        /** There is a bar under the keys to put buttons in. */
+        barUsable: Boolean = false,
+        /** A number-only field: its pad instead of the 123 page. */
+        pad: NumberPad.Kind? = null,
+        /** Landscape phone (few rows fit). */
+        short: Boolean = false
     ): KeyboardLayout {
-        val bottom = BottomRowSpec(showPeriodKey, emojiInRow, dictationInRow, split, globeInRow, showCommaKey, web = fieldKind)
+        if (pad != null && mode == KeyboardMode.NUMERIC) return KeyboardLayout(NumberPad.rows(pad, short), mode, language).apply {
+            isPad = true
+            heightRows = 4
+            this.oneHandedMode = oneHandedMode
+            this.returnKeyLabel = returnKeyLabel
+        }
+        val pound = region == "gb" && language == LanguageLayout.QWERTY
+        val bottom = BottomRowSpec(showPeriodKey, emojiInRow, dictationInRow, split, globeInRow, showCommaKey, web = fieldKind, arabic = language.isArabicScript)
         val upper = mode == KeyboardMode.UPPERCASE || mode == KeyboardMode.CAPS_LOCK
         val myLetters = CustomLayouts.parse(customLetters)
         val myNumbers = CustomLayouts.parse(customNumbers)
@@ -107,13 +163,13 @@ object KeyboardLayoutFactory {
         var rows = when (mode) {
             KeyboardMode.NUMERIC -> when {
                 myNumbers != null -> customPageRows(myNumbers, KeyDefinition(code = -3, label = if (gboardSymbols) "=\\<" else "#+=", keyType = KeyType.SWITCH_SYMBOL, weight = 1.4f), bottom)
-                gboardSymbols -> createGboardNumericRows(bottom)
-                else -> createNumericRows(bottom)
+                gboardSymbols -> createGboardNumericRows(bottom, language)
+                else -> createNumericRows(bottom, language, persianDigits, pound)
             }
             KeyboardMode.SYMBOL -> when {
                 mySymbols != null -> customPageRows(mySymbols, KeyDefinition(code = -2, label = if (gboardSymbols) "?123" else "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.4f), bottom)
-                gboardSymbols -> createGboardSymbolRows(bottom)
-                else -> createSymbolRows(bottom)
+                gboardSymbols -> createGboardSymbolRows(bottom, language)
+                else -> createSymbolRows(bottom, language, pound)
             }
             KeyboardMode.LOWERCASE, KeyboardMode.UPPERCASE, KeyboardMode.CAPS_LOCK ->
                 if (myLetters != null) customAlphaRows(language, myLetters, upper, showNumberRow, bottom)
@@ -146,7 +202,9 @@ object KeyboardLayoutFactory {
         if (mode != KeyboardMode.NUMERIC && mode != KeyboardMode.SYMBOL && (symbolHints || customHints.isNotEmpty()))
             rows = applyHints(rows, numberHints, symbolHints && myLetters == null && letterRows(language, false).size == 3, customHints)
 
-        return KeyboardLayout(rows, mode, language).apply {
+        val arranged = spots.arrange(rows, letters = mode != KeyboardMode.NUMERIC && mode != KeyboardMode.SYMBOL, barUsable = barUsable)
+        return KeyboardLayout(arranged.rows, mode, language).apply {
+            barKeys = arranged.bar
             this.oneHandedMode = oneHandedMode
             this.returnKeyLabel = returnKeyLabel
             this.split = split
@@ -175,13 +233,19 @@ object KeyboardLayoutFactory {
         val split: Boolean,
         val globe: Boolean = false,
         val comma: Boolean = false,
-        val web: Int = FIELD_TEXT
+        val web: Int = FIELD_TEXT,
+        /** Arabic script: the comma key types "،". */
+        val arabic: Boolean = false,
+        /** Persian letters page: a half-space key between space and return. */
+        val zwnj: Boolean = false
     )
 
     const val FIELD_TEXT = 0
     const val FIELD_URL = 1
     const val FIELD_EMAIL = 2
     /** What "." offers when held in link and email fields (like iOS's .com key). */
+    /** Hold the period key next to the space bar (1.7.0). */
+    val PERIOD_PUNCT = listOf(".", ",", "?", "!", "'", "\"", ":", ";", "…")
     val WEB_ENDINGS = listOf(".", ".com", ".org", ".net", ".edu", ".io", ".co")
     /** Symbol hints for the three letter rows (Gboard style). */
     private val SYMBOL_HINT_ROWS = listOf("%^~|[]<>{}", "@#&*-+=()", "_$\"';:!?")
@@ -245,18 +309,23 @@ object KeyboardLayoutFactory {
      * added); split keyboards get a space bar on each half.
      */
     private fun bottomRow(switchKey: KeyDefinition, spec: BottomRowSpec): List<KeyDefinition> {
-        val row = mutableListOf(switchKey)
-        if (spec.globe) row.add(KeyDefinition(code = -6, label = "🌐", keyType = KeyType.GLOBE, weight = 1.2f))
-        if (spec.emoji) row.add(KeyDefinition(code = -7, label = "🙂", keyType = KeyType.EMOJI, weight = 1.2f))
-        if (spec.dictation) row.add(KeyDefinition(code = -11, label = "🎙", keyType = KeyType.DICTATION, weight = 1.2f))
-        if (spec.comma && spec.web == FIELD_TEXT) row.add(KeyDefinition(code = 44, label = ",", keyType = KeyType.CHARACTER, weight = 1.0f))
-        row.add(KeyDefinition(code = 32, label = "space", keyType = KeyType.SPACE, weight = if (spec.web != FIELD_TEXT) 3.6f else 5.0f))
-        if (spec.split) row.add(KeyDefinition(code = 32, label = "space", keyType = KeyType.SPACE, weight = 3.0f))
+        val row = mutableListOf(switchKey.copy(slotId = ButtonSpots.SWITCH))
+        if (spec.globe) row.add(KeyDefinition(code = -6, label = "🌐", keyType = KeyType.GLOBE, weight = 1.2f, slotId = ButtonSpots.GLOBE))
+        if (spec.emoji) row.add(KeyDefinition(code = -7, label = "🙂", keyType = KeyType.EMOJI, weight = 1.2f, slotId = ButtonSpots.EMOJI))
+        if (spec.dictation) row.add(KeyDefinition(code = -11, label = "🎙", keyType = KeyType.DICTATION, weight = 1.2f, slotId = ButtonSpots.MIC))
+        if (spec.comma && spec.web == FIELD_TEXT) row.add(
+            if (spec.arabic) KeyDefinition(code = '،'.code, label = "،", keyType = KeyType.CHARACTER, weight = 1.0f, accents = listOf("،", ",", "؛"), slotId = ButtonSpots.COMMA)
+            else KeyDefinition(code = 44, label = ",", keyType = KeyType.CHARACTER, weight = 1.0f, slotId = ButtonSpots.COMMA))
+        row.add(KeyDefinition(code = 32, label = "space", keyType = KeyType.SPACE, weight = if (spec.web != FIELD_TEXT) 3.6f else 5.0f, slotId = ButtonSpots.SPACE))
+        if (spec.split) row.add(KeyDefinition(code = 32, label = "space", keyType = KeyType.SPACE, weight = 3.0f, slotId = ButtonSpots.SPACE))
         // Link fields get "/" and ".", email fields "@" and "." next to the space bar (iOS).
         if (spec.web == FIELD_URL) row.add(KeyDefinition(code = '/'.code, label = "/", keyType = KeyType.CHARACTER, weight = 1.0f, accents = listOf("/", "\\", ":")))
         if (spec.web == FIELD_EMAIL) row.add(KeyDefinition(code = '@'.code, label = "@", keyType = KeyType.CHARACTER, weight = 1.0f))
-        if (spec.period || spec.web != FIELD_TEXT) row.add(KeyDefinition(code = 46, label = ".", keyType = KeyType.CHARACTER, weight = 1.0f))
-        row.add(KeyDefinition(code = -4, label = "↵", keyType = KeyType.RETURN, weight = 2.45f))
+        // Hold . and slide for punctuation (link and email fields swap in .com, .org… below).
+        if (spec.period || spec.web != FIELD_TEXT) row.add(KeyDefinition(code = 46, label = ".", keyType = KeyType.CHARACTER, weight = 1.0f,
+            accents = if (spec.arabic) listOf(".", "…") else PERIOD_PUNCT, slotId = ButtonSpots.PERIOD))
+        if (spec.zwnj && spec.web == FIELD_TEXT) row.add(KeyDefinition(code = 0x200C, label = ZWNJ, keyType = KeyType.CHARACTER, weight = 0.9f, slotId = ButtonSpots.ZWNJ))
+        row.add(KeyDefinition(code = -4, label = "↵", keyType = KeyType.RETURN, weight = 2.45f, slotId = ButtonSpots.RETURN))
         return row
     }
 
@@ -268,7 +337,7 @@ object KeyboardLayoutFactory {
     private fun letterRows(language: LanguageLayout, shifted: Boolean): List<String> = when (language) {
         LanguageLayout.QWERTY, LanguageLayout.CHINESE_PINYIN, LanguageLayout.JAPANESE,
         LanguageLayout.ITALIAN, LanguageLayout.PORTUGUESE, LanguageLayout.DUTCH, LanguageLayout.POLISH,
-        LanguageLayout.INDONESIAN -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        LanguageLayout.INDONESIAN, LanguageLayout.VIETNAMESE -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
         LanguageLayout.QWERTZ -> listOf("qwertzuiopü", "asdfghjklöä", "yxcvbnm")
         LanguageLayout.AZERTY -> listOf("azertyuiop", "qsdfghjklm", "wxcvbn")
         LanguageLayout.SPANISH -> listOf("qwertyuiop", "asdfghjklñ", "zxcvbnm")
@@ -280,6 +349,8 @@ object KeyboardLayoutFactory {
         LanguageLayout.UKRAINIAN -> listOf("йцукенгшщзхї", "фівапролджє", "ячсмитьбю")
         // Arabic (standard layout, all 28 letters + hamza forms; no capitals, so no shift).
         LanguageLayout.ARABIC -> listOf("ضصثقفغعهخحجد", "شسيبلاتنمكط", "ذئءؤرىةوزظ")
+        // Persian (standard layout, like iOS): Persian ی (U+06CC) and ک (U+06A9), not Arabic ي / ك.
+        LanguageLayout.PERSIAN -> listOf("ضصثقفغعهخحجچ", "شسیبلاتنمکگ", "ظطژزرذدپو")
         // Hindi InScript: Shift gives aspirated consonants and full vowels.
         LanguageLayout.HINDI -> if (!shifted) listOf("ौैाीूबहगदजड", "ोे्िुपरकतचट", "ंमनवलसय")
             else listOf("औऐआईऊभङघधझढ", "ओएअइउफऱखथछठ", "ँणञळशषः")
@@ -289,6 +360,8 @@ object KeyboardLayoutFactory {
         // Thai Kedmanee: four letter rows (like iOS), Shift for the rest.
         LanguageLayout.THAI -> if (!shifted) listOf("ๅภถุึคตจขช", "ๆไำพะัีรนยบล", "ฟหกดเ้่าสวง", "ผปแอิืทมใฝ")
             else listOf("๑๒๓๔ู๕๖๗๘๙", "๐ฎฑธํ๊ณฯญฐ", "ฤฆฏโฌ็๋ษศซ", "ฉฮฺ์ฒฬฦ")
+        // 1.7.0: keyboards imported from HeliBoard.
+        else -> ImportedLayouts.specs.getValue(language).let { if (shifted) it.shifted ?: it.rows else it.rows }
     }
 
     /** The standard letter rows of a keyboard (Layout Editor starts from these). */
@@ -305,9 +378,11 @@ object KeyboardLayoutFactory {
     }
 
     /** Scripts with a real second Shift layer (labels come from [letterRows], not upper-casing). */
-    private val SHIFT_LAYER = setOf(LanguageLayout.HINDI, LanguageLayout.KOREAN, LanguageLayout.THAI)
+    private val SHIFT_LAYER = setOf(LanguageLayout.HINDI, LanguageLayout.KOREAN, LanguageLayout.THAI) +
+        ImportedLayouts.specs.filterValues { it.shifted != null }.keys
     /** No capitals and nothing for Shift to do. */
-    private val NO_SHIFT = setOf(LanguageLayout.ARABIC)
+    private val NO_SHIFT = setOf(LanguageLayout.ARABIC, LanguageLayout.PERSIAN) +
+        ImportedLayouts.specs.filterValues { !it.cased && it.shifted == null }.keys
 
     private fun createAlphaRows(
         language: LanguageLayout,
@@ -341,7 +416,8 @@ object KeyboardLayoutFactory {
             lastRow.add(KeyDefinition(code = '\''.code, label = "'", keyType = KeyType.CHARACTER, weight = 1.0f, accents = listOf("'", "’", "‘")))
         lastRow.add(KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f))
 
-        val row4Keys = bottomRow(KeyDefinition(code = -2, label = "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.35f), bottom)
+        val row4Keys = bottomRow(KeyDefinition(code = -2, label = "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.35f),
+            bottom.copy(zwnj = language == LanguageLayout.PERSIAN))
 
         // Thai already has four letter rows: no extra number row.
         return if (showNumberRow && rowsChars.size == 3) {
@@ -355,27 +431,53 @@ object KeyboardLayoutFactory {
         }
     }
 
-    private fun createNumericRows(bottom: BottomRowSpec): List<List<KeyDefinition>> {
-        val row1 = "1234567890".map { c ->
+    /**
+     * Arabic script punctuation (issue #10): the Arabic comma, question mark and semicolon are
+     * right-to-left characters, so they land on the correct side of the text; the Latin ones
+     * stay on long-press.
+     */
+    private val ARABIC_PUNCT_ACCENTS = mapOf(
+        "؟" to listOf("؟", "?", "¿"),
+        "،" to listOf("،", ",", "؛"),
+        "." to listOf(".", "…"),
+        ";" to listOf(";", "؛"),
+        "%" to listOf("%", "٪"),
+        "\"" to listOf("\"", "«", "»", "“", "”"),
+    )
+
+    /** Middle keys of row 3 on the 123 / #+= pages. */
+    private fun row3Middle(language: LanguageLayout): List<KeyDefinition> {
+        val chars = if (language.isArabicScript) listOf(".", "،", "؟", "!", "'") else listOf(".", ",", "?", "!", "'")
+        return chars.map { s ->
+            val accents = (if (language.isArabicScript) ARABIC_PUNCT_ACCENTS[s] else null) ?: ACCENTS_MAP[s[0]] ?: emptyList()
+            KeyDefinition(code = s.codePointAt(0), label = s, keyType = KeyType.CHARACTER, weight = 1.0f, accents = accents)
+        }
+    }
+
+    private const val PERSIAN_DIGITS = "۱۲۳۴۵۶۷۸۹۰"
+
+    private fun createNumericRows(bottom: BottomRowSpec, language: LanguageLayout = LanguageLayout.QWERTY, persianDigits: Boolean = true, pound: Boolean = false): List<List<KeyDefinition>> {
+        val row1 = if (language == LanguageLayout.PERSIAN) "1234567890".mapIndexed { i, latin ->
+            // Persian digits with the Latin one on long-press (or the other way round, Settings).
+            val fa = PERSIAN_DIGITS[i]
+            val (main, alt) = if (persianDigits) fa to latin else latin to fa
+            KeyDefinition(code = main.code, label = main.toString(), keyType = KeyType.CHARACTER, weight = 1.0f,
+                accents = listOf(main.toString(), alt.toString()) + (ACCENTS_MAP[latin] ?: emptyList()))
+        } else "1234567890".map { c ->
             val accents = ACCENTS_MAP[c] ?: emptyList()
             KeyDefinition(code = c.code, label = c.toString(), keyType = KeyType.CHARACTER, weight = 1.0f, accents = accents)
         }
 
-        val row2Chars = listOf("-", "/", ":", ";", "(", ")", "$", "&", "@", "\"")
+        val row2Chars = listOf("-", "/", ":", ";", "(", ")", if (pound) "£" else "$", "&", "@", "\"")
         val row2 = row2Chars.map { s ->
-            val accents = ACCENTS_MAP[s[0]] ?: emptyList()
+            val accents = if (s == "£") POUND_ACCENTS
+                else (if (language.isArabicScript) ARABIC_PUNCT_ACCENTS[s] else null) ?: ACCENTS_MAP[s[0]] ?: emptyList()
             KeyDefinition(code = s[0].code, label = s, keyType = KeyType.CHARACTER, weight = 1.0f, accents = accents)
         }
 
         val row3Keys = mutableListOf<KeyDefinition>()
         row3Keys.add(KeyDefinition(code = -3, label = "#+=", keyType = KeyType.SWITCH_SYMBOL, weight = 1.4f))
-
-        val middleChars = listOf(".", ",", "?", "!", "'")
-        for (s in middleChars) {
-            val accents = ACCENTS_MAP[s[0]] ?: emptyList()
-            row3Keys.add(KeyDefinition(code = s[0].code, label = s, keyType = KeyType.CHARACTER, weight = 1.0f, accents = accents))
-        }
-
+        row3Keys.addAll(row3Middle(language))
         row3Keys.add(KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f))
 
         val row4Keys = bottomRow(KeyDefinition(code = -1, label = "ABC", keyType = KeyType.SWITCH_ALPHA, weight = 1.35f), bottom.copy(comma = false, web = FIELD_TEXT))
@@ -383,26 +485,27 @@ object KeyboardLayoutFactory {
         return listOf(row1, row2, row3Keys, row4Keys)
     }
 
-    private fun createSymbolRows(bottom: BottomRowSpec): List<List<KeyDefinition>> {
+    /** English (UK): holding £ offers the other currencies, $ first. */
+    private val POUND_ACCENTS = listOf("$", "€", "¥", "₩", "₽", "¢")
+
+    private fun createSymbolRows(bottom: BottomRowSpec, language: LanguageLayout = LanguageLayout.QWERTY, pound: Boolean = false): List<List<KeyDefinition>> {
         val row1Chars = listOf("[", "]", "{", "}", "#", "%", "^", "*", "+", "=")
         val row1 = row1Chars.map { s ->
-            KeyDefinition(code = s[0].code, label = s, keyType = KeyType.CHARACTER, weight = 1.0f)
+            val accents = (if (language.isArabicScript) ARABIC_PUNCT_ACCENTS[s] else null) ?: emptyList()
+            KeyDefinition(code = s[0].code, label = s, keyType = KeyType.CHARACTER, weight = 1.0f, accents = accents)
         }
 
-        val row2Chars = listOf("_", "\\", "|", "~", "<", ">", "€", "£", "¥", "•")
+        // Arabic script: percent, decimal and thousands separators in place of € £ ¥.
+        val row2Chars = if (language.isArabicScript) listOf("_", "\\", "|", "~", "<", ">", "٪", "٫", "٬", "•")
+            else if (pound) listOf("_", "\\", "|", "~", "<", ">", "€", "$", "¥", "•")
+            else listOf("_", "\\", "|", "~", "<", ">", "€", "£", "¥", "•")
         val row2 = row2Chars.map { s ->
             KeyDefinition(code = s[0].code, label = s, keyType = KeyType.CHARACTER, weight = 1.0f)
         }
 
         val row3Keys = mutableListOf<KeyDefinition>()
         row3Keys.add(KeyDefinition(code = -2, label = "123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.4f))
-
-        val middleChars = listOf(".", ",", "?", "!", "'")
-        for (s in middleChars) {
-            val accents = ACCENTS_MAP[s[0]] ?: emptyList()
-            row3Keys.add(KeyDefinition(code = s[0].code, label = s, keyType = KeyType.CHARACTER, weight = 1.0f, accents = accents))
-        }
-
+        row3Keys.addAll(row3Middle(language))
         row3Keys.add(KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f))
 
         val row4Keys = bottomRow(KeyDefinition(code = -1, label = "ABC", keyType = KeyType.SWITCH_ALPHA, weight = 1.35f), bottom.copy(comma = false, web = FIELD_TEXT))
@@ -427,17 +530,19 @@ object KeyboardLayoutFactory {
     /** Optional Gboard-style ?123 page (Settings › Layout): 1–0 / @#₹_&-+()/ / =\< *"':;!? ⌫. */
     // Like Gboard, its pages always keep "," and "." next to the space bar: they have no other
     // period key, so the Period Key setting (letters page) must not take it away here.
-    private fun createGboardNumericRows(bottom: BottomRowSpec): List<List<KeyDefinition>> {
+    private fun createGboardNumericRows(bottom: BottomRowSpec, language: LanguageLayout = LanguageLayout.QWERTY): List<List<KeyDefinition>> {
+        val marks = if (language.isArabicScript) charRow("*\"':؛!؟").map { k -> ARABIC_PUNCT_ACCENTS[k.label]?.let { k.copy(accents = it) } ?: k }
+            else charRow("*\"':;!?")
         val row3 = listOf(KeyDefinition(code = -3, label = "=\\<", keyType = KeyType.SWITCH_SYMBOL, weight = 1.4f)) +
-            charRow("*\"':;!?") + KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f)
+            marks + KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f)
         val row4 = bottomRow(KeyDefinition(code = -1, label = "ABC", keyType = KeyType.SWITCH_ALPHA, weight = 1.35f), bottom.copy(comma = true, period = true, web = FIELD_TEXT))
         return listOf(charRow("1234567890"), charRow("@#₹_&-+()/"), row3, row4)
     }
 
     /** Gboard-style second page: ~`|•√π÷×§Δ / €¥$¢^°={}\\ / ?123 %©®™✓[] ⌫. */
-    private fun createGboardSymbolRows(bottom: BottomRowSpec): List<List<KeyDefinition>> {
+    private fun createGboardSymbolRows(bottom: BottomRowSpec, language: LanguageLayout = LanguageLayout.QWERTY): List<List<KeyDefinition>> {
         val row3 = listOf(KeyDefinition(code = -2, label = "?123", keyType = KeyType.SWITCH_NUMERIC, weight = 1.4f)) +
-            charRow("%©®™✓[]", accents = false) + KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f)
+            charRow(if (language.isArabicScript) "%٪©®™[]" else "%©®™✓[]", accents = false) + KeyDefinition(code = -5, label = "⌫", keyType = KeyType.DELETE, weight = 1.4f)
         val row4 = bottomRow(KeyDefinition(code = -1, label = "ABC", keyType = KeyType.SWITCH_ALPHA, weight = 1.35f), bottom.copy(comma = true, period = true, web = FIELD_TEXT))
         return listOf(charRow("~`|•√π÷×§Δ", accents = false), charRow("€¥\$¢^°={}\\", accents = false), row3, row4)
     }

@@ -84,9 +84,9 @@ class LanguageDownloadOverlay(context: Context) : FrameLayout(context) {
         title.setTextColor(t.textPrimary); subtitle.setTextColor(t.textSecondary)
         // Try Again is the main action (filled, like iOS); the other is a quiet glass capsule.
         retry.setTextColor(if (t.isDark) 0xFF1C1C1E.toInt() else 0xFFFFFFFF.toInt())
-        retry.background = GradientDrawable().apply { setColor(if (t.isDark) 0xFFF2F2F7.toInt() else 0xFF1C1C1E.toInt()); cornerRadius = 18 * d }
+        retry.background = GlassFace(if (t.isDark) 0xFFF2F2F7.toInt() else 0xFF1C1C1E.toInt(), t.isDark, d)
         back.setTextColor(t.textPrimary)
-        back.background = GradientDrawable().apply { setColor(t.modifierKeyBackground); cornerRadius = 18 * d }
+        back.background = GlassFace(t.modifierKeyBackground, t.isDark, d)
     }
 
     fun showDownloading(language: String, sizeMb: Int) {
