@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "AI 서비스가 다른 주소로 이동시켰습니다. 키보드 설정 › 글쓰기 도구 › AI 서비스에 최종 주소를 입력하세요.",
 "Type a shortcut": "단축어를 입력하세요",
 "A shortcut can’t have spaces in it": "단축어에는 공백을 넣을 수 없습니다",
-"That shortcut is too long": "단축어가 너무 깁니다"
+"That shortcut is too long": "단축어가 너무 깁니다",
+"More…": "더 보기…",
+"Add your own words to a keyboard: a text file, one word per line": "키보드에 나만의 단어 추가: 한 줄에 한 단어인 텍스트 파일"
 }

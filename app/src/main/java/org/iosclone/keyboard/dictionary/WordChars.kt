@@ -3,9 +3,9 @@ package org.iosclone.keyboard.dictionary
 /**
  * A character that belongs to a word: letters, the apostrophe, and the marks that sit on or
  * beside a letter (Tamil and Bengali vowel signs, Arabic vowel marks). Marks aren't "letters"
- * in Unicode, but a word doesn't end at one.
+ * in Unicode, but a word doesn't end at one. The joiner is part of Sinhala and Malayalam words.
  */
-fun Char.inWord(): Boolean = isLetter() || this == '\'' || isMark()
+fun Char.inWord(): Boolean = isLetter() || this == '\'' || isMark() || this == '\u200D'
 
 fun Char.isMark(): Boolean = when (Character.getType(this)) {
     Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt() -> true

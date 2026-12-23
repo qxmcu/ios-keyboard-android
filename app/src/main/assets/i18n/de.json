@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "Der KI-Dienst hat an eine andere Adresse weitergeleitet. Trage die endgültige Adresse unter Tastatureinstellungen › Schreibwerkzeuge › KI-Dienst ein.",
 "Type a shortcut": "Gib einen Kurzbefehl ein",
 "A shortcut can’t have spaces in it": "Ein Kurzbefehl darf keine Leerzeichen enthalten",
-"That shortcut is too long": "Dieser Kurzbefehl ist zu lang"
+"That shortcut is too long": "Dieser Kurzbefehl ist zu lang",
+"More…": "Mehr…",
+"Add your own words to a keyboard: a text file, one word per line": "Eigene Wörter für eine Tastatur: eine Textdatei, ein Wort pro Zeile"
 }

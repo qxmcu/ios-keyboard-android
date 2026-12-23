@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "AI-tjänsten skickade vidare till en annan adress. Ange den slutliga adressen i Tangentbordsinställningar › Skrivverktyg › AI-tjänst.",
 "Type a shortcut": "Skriv ett kortkommando",
 "A shortcut can’t have spaces in it": "Ett kortkommando kan inte innehålla mellanslag",
-"That shortcut is too long": "Kortkommandot är för långt"
+"That shortcut is too long": "Kortkommandot är för långt",
+"More…": "Mer…",
+"Add your own words to a keyboard: a text file, one word per line": "Lägg till egna ord i ett tangentbord: en textfil, ett ord per rad"
 }

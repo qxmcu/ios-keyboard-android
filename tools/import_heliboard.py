@@ -119,9 +119,18 @@ def read_texts(hb, name):
         elif section == "[extra_keys]": extra.append((int(p[0].rstrip(":")), p[1], p[2:]))
     return pops, extra
 
+# Letters NFC always takes apart: one key all the same.
+WHOLE = {"\u09a1\u09bc": "\u09dc", "\u09a2\u09bc": "\u09dd", "\u09af\u09bc": "\u09df"}
+# Long-press letters HeliBoard types some other way (Sinhala's vowels from their parts), and Kazakh's own row.
+POPUPS = {
+    "si": {"අ": "ආඇඈ", "උ": "ඌ", "එ": "ඒඓ", "ඔ": "ඕඖ", "ෙ": "ේොෝෛෞ", "ි": "ී", "ැ": "ෑ", "ු": "ූ"},
+    "ml": {"ോ": "ൌ"}, "bn": {"য": "য়".replace("\u09af\u09bc", "\u09df")},
+}
+
 def single(s):
     """Our keys hold one character (Latin letters by code point after NFC)."""
     s = unicodedata.normalize("NFC", s)
+    s = WHOLE.get(s, s)
     return s if len(s) == 1 else None
 
 def kstr(s): return json.dumps(s, ensure_ascii=False).replace("$", "\\$")
@@ -134,6 +143,9 @@ def main(hb):
         rows, shifted, pops = read_layout(hb, layout)
         tpops, extra = read_texts(hb, texts)
         for k, v in tpops.items(): pops.setdefault(k, []).extend(v)
+        for k, v in POPUPS.get(code, {}).items(): pops.setdefault(k, []).extend(v)
+        if code == "kk":
+            pops["э"] = [x for x in pops["э"] if x != "һ"]; pops["х"].insert(0, "һ")
         rows = [r[:] for r in rows]; shifted = [s[:] for s in shifted]
         for (ri, key, more) in extra:
             rows[ri - 1].append(key); shifted[ri - 1].append(None)

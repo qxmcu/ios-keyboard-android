@@ -966,3 +966,5 @@ AI-tjänsten skickade vidare till en annan adress. Ange den slutliga adressen i 
 Skriv ett kortkommando
 Ett kortkommando kan inte innehålla mellanslag
 Kortkommandot är för långt
+Mer…
+Lägg till egna ord i ett tangentbord: en textfil, ett ord per rad

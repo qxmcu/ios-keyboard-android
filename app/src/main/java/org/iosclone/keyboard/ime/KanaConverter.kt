@@ -22,9 +22,18 @@ object KanaConverter {
             "la" to "ぁ", "li" to "ぃ", "lu" to "ぅ", "le" to "ぇ", "lo" to "ぉ", "ltu" to "っ", "-" to "ー"))
         for ((c, k) in mapOf("ky" to "き", "sy" to "し", "ty" to "ち", "ny" to "に", "hy" to "ひ", "my" to "み", "ry" to "り",
             "gy" to "ぎ", "zy" to "じ", "jy" to "じ", "dy" to "ぢ", "by" to "び", "py" to "ぴ")) {
-            put(c + "a", k + "ゃ"); put(c + "u", k + "ゅ"); put(c + "o", k + "ょ")
+            put(c + "a", k + "ゃ"); put(c + "u", k + "ゅ"); put(c + "o", k + "ょ"); put(c + "i", k + "ぃ"); put(c + "e", k + "ぇ")
         }
+        // 1.7.1: the other spellings Japanese keyboards take (the table Mozc and Microsoft's IME share).
+        fun row(c: String, k: String, small: String = "ぁぃぅぇぉ") { for (i in 0 until 5) if (small[i] != '-') putIfAbsent(c + vowels[i], k + small[i]) }
+        for ((c, k) in mapOf("q" to "く", "qw" to "く", "gw" to "ぐ", "ts" to "つ", "tw" to "と", "dw" to "ど", "sw" to "す", "f" to "ふ", "fw" to "ふ")) row(c, k)
+        for ((c, k) in mapOf("cy" to "ち", "th" to "て", "dh" to "で", "fy" to "ふ", "vy" to "ゔ", "qy" to "く")) row(c, k, "ゃぃゅぇょ")
+        putAll(mapOf("kwa" to "くぁ", "kwi" to "くぃ", "kwe" to "くぇ", "kwo" to "くぉ", "qu" to "く", "ca" to "か", "ci" to "し", "cu" to "く", "ce" to "せ", "co" to "こ",
+            "wi" to "うぃ", "we" to "うぇ", "wha" to "うぁ", "whi" to "うぃ", "whu" to "う", "whe" to "うぇ", "who" to "うぉ", "wyi" to "ゐ", "wye" to "ゑ", "ye" to "いぇ",
+            "xn" to "ん", "xtsu" to "っ", "ltsu" to "っ", "xwa" to "ゎ", "lwa" to "ゎ", "xka" to "ゕ", "lka" to "ゕ", "xke" to "ゖ", "lke" to "ゖ",
+            "lya" to "ゃ", "lyu" to "ゅ", "lyo" to "ょ"))
     }
+    private val longest = table.keys.maxOf { it.length }
 
     /** Converts as much of [romaji] as possible; unfinished letters stay at the end. */
     /** [finish]: the word is done (converting / committing), so a last "n" is ん. */
@@ -36,6 +45,7 @@ object KanaConverter {
             val c = s[i]
             // Double consonant → っ (not for n).
             if (i + 1 < s.length && c == s[i + 1] && c.isLetter() && c !in "aiueon") { out.append('っ'); i++; continue }
+            if (s.startsWith("tch", i)) { out.append('っ'); i++; continue }
             // "n" before a consonant (not y) → ん; "nn" → ん, but "nni" is ん + に.
             if (c == 'n' && i + 1 < s.length) {
                 val next = s[i + 1]
@@ -47,7 +57,7 @@ object KanaConverter {
                 if (next !in "aiueoy'") { out.append('ん'); i++; continue }
             }
             var matched = false
-            for (len in 3 downTo 1) {
+            for (len in longest downTo 1) {
                 if (i + len > s.length) continue
                 table[s.substring(i, i + len)]?.let { out.append(it); i += len; matched = true }
                 if (matched) break

@@ -966,3 +966,5 @@ Dịch vụ AI đã chuyển hướng sang địa chỉ khác. Nhập địa ch�
 Nhập phím tắt
 Phím tắt không được có dấu cách
 Phím tắt đó quá dài
+Thêm…
+Thêm từ của riêng bạn vào bàn phím: một tệp văn bản, mỗi dòng một từ

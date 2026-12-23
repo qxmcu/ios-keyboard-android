@@ -942,9 +942,13 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         punctSpaceRemoved = null
         super.onStartInput(attribute, restarting)
-        dictionaryEngine.undoManager.reset()
-        if (!restarting) keptAfterUndo = null // a word undone in a private field must not count in the next one
+        // A new field, or the app set this one's text itself: the word being composed isn't ours any more.
+        if (isComposing()) { dropComposition(); if (restarting) currentInputConnection?.finishComposingText() }
         cursorWordFix = null
+        // Some apps restart the field after every letter: the word goes on (checked in onStartInputView).
+        if (restarting) return
+        dictionaryEngine.undoManager.reset()
+        keptAfterUndo = null // a word undone in a private field must not count in the next one
         editingFrom = null
         wordBuffer.clear()
         currentWordTouches.clear()
@@ -960,7 +964,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 if (path in DictionaryEngine.packsFor(currentLanguage)) dictionaryEngine.reloadLanguage(currentLanguage)
             }
         }
-        editingFrom = null
+        if (!restarting) editingFrom = null
         // App Language changed in Settings: rebuild the keyboard's text in the new language.
         org.iosclone.keyboard.i18n.I18n.init(this)
         if (org.iosclone.keyboard.i18n.I18n.current != builtLanguage && rootLayout != null) setInputView(onCreateInputView())
@@ -1005,7 +1009,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val webAddress = inputClass == EditorInfo.TYPE_CLASS_TEXT && inputVariation == EditorInfo.TYPE_TEXT_VARIATION_URI
         val searchBox = autoCapEligibleField && imeAction == EditorInfo.IME_ACTION_SEARCH
         fieldAsTyped = info?.privateImeOptions == AS_TYPED
-        privateInput = fieldAsTyped || !(webAddress || (autoCapEligibleField && (!noSuggestions || searchBox)))
+        privateInput = fieldAsTyped || !(webAddress || autoCapEligibleField)
+        // Other boxes that ask for no suggestions still get words in the bar. Their words are only
+        // replaced where people write messages, never in names, codes and the like.
+        val message = isCapSentences || (inputType and EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT) != 0 || imeAction == EditorInfo.IME_ACTION_SEND ||
+            inputVariation == EditorInfo.TYPE_TEXT_VARIATION_SHORT_MESSAGE || inputVariation == EditorInfo.TYPE_TEXT_VARIATION_LONG_MESSAGE
+        fieldNoFixes = noSuggestions && !searchBox && !message
         fieldKeepsQuiet = noSuggestions || webAddress
         fieldNoLearning = ((info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         if (!restarting) fieldIncognitoOff = false
@@ -1021,6 +1030,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         fieldPad = if (preferences.numberPad) org.iosclone.keyboard.layout.NumberPad.kindFor(inputType) else null
         val numericField = fieldPad != null || inputClass == EditorInfo.TYPE_CLASS_NUMBER || inputClass == EditorInfo.TYPE_CLASS_PHONE
         currentMode = when {
+            // The app restarted the same field while typing: stay on the 123 page.
+            restarting && inputType == startedType && (currentMode == KeyboardMode.NUMERIC || currentMode == KeyboardMode.SYMBOL) -> currentMode
             numericField -> KeyboardMode.NUMERIC
             currentLanguage.caseless -> KeyboardMode.LOWERCASE
             // Auto-Capitalization off wins over the app's own caps hints (issue #5).
@@ -1040,7 +1051,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         applyCurrentTheme()
         updateKeyboardLayout()
         showMainKeyboard()
-        updateNextWordPredictions()
+        startedType = inputType
+        if (restarting && goOnWithWord()) updateSuggestions() else updateNextWordPredictions()
         inputViewActive = true
         org.iosclone.keyboard.codes.CodeBox.onNew = { refreshQuickPaste() }
         refreshQuickPaste()
@@ -1051,6 +1063,26 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
     }
 
+    private var startedType = 0
+
+    /**
+     * After an app restarted the field: the word at the cursor is still the one being typed.
+     * False when there is none.
+     */
+    private fun goOnWithWord(): Boolean {
+        val ic = currentInputConnection
+        val before = ic?.getTextBeforeCursor(40, 0)?.toString().orEmpty()
+        if (wordBuffer.isNotEmpty() && before.takeLastWhile { it.inWord() } == wordBuffer.toString()) return true
+        wordBuffer.clear()
+        currentWordTouches.clear()
+        editingFrom = null
+        if (ic == null || composerLanguage()) return false
+        val word = before.takeLastWhile { it.inWord() }
+        if (word.isEmpty() || word.length > 32 || ic.getTextAfterCursor(1, 0)?.firstOrNull()?.inWord() == true) return false
+        wordBuffer.append(word)
+        return true
+    }
+
     override fun onUpdateSelection(
         oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int
     ) {
@@ -1059,7 +1091,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // "word ." → "word." leaves the cursor where it was; any other move ends the backspace undo.
         if (punctSpaceRemoved != null && (newSelStart != oldSelStart || newSelEnd != newSelStart)) punctSpaceRemoved = null
         // Cursor moved away from a word being composed (Korean / Japanese / Chinese): keep it as it is.
-        if (isComposing() && (newSelStart != newSelEnd || newSelEnd != candidatesEnd)) resetComposition(commit = true)
+        // It is already in the field, or the app took it out (a sent message): never type it again (#31).
+        if (isComposing() && (newSelStart != newSelEnd || newSelEnd != candidatesEnd)) {
+            dropComposition()
+            currentInputConnection?.finishComposingText()
+        }
         // Cursor moved by the user while live dictation words are showing: they step aside.
         if (liveDictation.showingLive && (newSelStart != newSelEnd || newSelEnd != candidatesEnd)) liveDictation.userEdited()
         if (keyboardView?.isTrackpadMode == true) return
@@ -1303,6 +1339,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      */
     private fun checkCursorWordForSuggestions() {
         cursorWordFix = null
+        if (currentLanguage == LanguageLayout.THAI) return
         if (privateInput || !preferences.predictiveTextEnabled) return
         try {
             val ic = currentInputConnection ?: return
@@ -1684,6 +1721,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             customNumbers = preferences.customPage("numbers"),
             customSymbolPage = preferences.customPage("symbols"),
             persianDigits = preferences.faPersianDigits,
+            wideMarks = japaneseOrChinese() && composerLanguage(),
             region = if (currentLanguage == LanguageLayout.QWERTY) preferences.englishRegion else ""
         ).apply {
             // Space Below the Keys also tightens the bar of icons under the keys (46 → 32 dp;
@@ -2070,7 +2108,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onKey(key: KeyDefinition) {
         if (translateActive) {
             when (key.keyType) {
-                KeyType.SPACE -> { translatePanel?.append(" "); retranslate() }
+                KeyType.SPACE -> { ownBox()?.type(" "); retranslate() }
                 KeyType.RETURN -> insertTranslation()
                 else -> Unit
             }
@@ -2080,7 +2118,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
         if (wtDescribeActive) {
             when (key.keyType) {
-                KeyType.SPACE -> writingToolsView?.appendInstruction(" ")
+                KeyType.SPACE -> ownBox()?.type(" ")
                 KeyType.RETURN -> endWritingToolsDescribe(submit = true)
                 else -> Unit
             }
@@ -2088,7 +2126,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         if (emojiSearchActive) {
             when (key.keyType) {
-                KeyType.SPACE -> emojiPickerView?.appendSearch(" ")
+                KeyType.SPACE -> ownBox()?.type(" ")
                 KeyType.RETURN -> endEmojiSearch()
                 else -> Unit
             }
@@ -2096,7 +2134,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         if (gifSearchActive) {
             when (key.keyType) {
-                KeyType.SPACE -> gifPanelView?.appendSearch(" ")
+                KeyType.SPACE -> ownBox()?.type(" ")
                 KeyType.RETURN -> endGifSearch(keep = true)
                 else -> Unit
             }
@@ -2104,7 +2142,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         if (clipInputActive) {
             when (key.keyType) {
-                KeyType.SPACE -> clipboardDrawerView?.appendInput(" ")
+                KeyType.SPACE -> ownBox()?.type(" ")
                 KeyType.RETURN -> endClipInput(keep = true)
                 else -> Unit
             }
@@ -2125,7 +2163,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 if (preferences.doubleSpacePeriodEnabled && lastKeyWasSpace && spaceFollowedWord && (now - lastSpacePressTime < 700) &&
                     wordBuffer.isEmpty() && appAgrees) {
                     ic.deleteSurroundingText(1, 0)
-                    ic.commitText(". ", 1)
+                    ic.commitText(if (japaneseOrChinese()) "。" else ". ", 1)
                     lastSpacePressTime = 0
                     spaceFollowedWord = false
                     currentMode = sentenceCapMode()
@@ -2183,29 +2221,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onText(text: String, touchX: Float, touchY: Float) {
         lastGlideWord = null
         cursorWordFix = null
-        if (wtDescribeActive) {
-            writingToolsView?.appendInstruction(text)
-            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
-            return
-        }
-        if (emojiSearchActive) {
-            emojiPickerView?.appendSearch(text)
-            return
-        }
-        if (gifSearchActive) {
-            gifPanelView?.appendSearch(text)
-            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
-            return
-        }
-        if (clipInputActive) {
-            clipboardDrawerView?.appendInput(text)
-            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
-            return
-        }
-        if (translateActive) {
-            translatePanel?.append(text)
-            retranslate()
-            if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
+        ownBox()?.let { box ->
+            box.type(text)
+            if (translateActive) retranslate()
+            if (currentMode == KeyboardMode.UPPERCASE && !emojiSearchActive) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
             return
         }
         if (composeText(text)) return
@@ -2249,6 +2268,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
         if (text.length == 1 && text[0].inWord()) {
             wordKeyMatrix()
+            // The app changed the text under the word, or the cursor was put at its end: go on with all of it.
+            if (wordBuffer.isEmpty()) ic.getTextBeforeCursor(40, 0)?.toString()?.dropLast(1)?.takeLastWhile { it.inWord() }
+                ?.takeIf { it.isNotEmpty() && it.length <= 32 }?.let { wordBuffer.append(it) }
             if (touchX >= 0f && touchY >= 0f) {
                 currentWordTouches.add(org.iosclone.keyboard.dictionary.TouchPoint(text[0], touchX, touchY))
             }
@@ -2274,25 +2296,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onDelete() {
         cursorWordFix = null
-        if (wtDescribeActive) {
-            writingToolsView?.deleteInstructionChar()
-            return
-        }
-        if (emojiSearchActive) {
-            emojiPickerView?.deleteSearchChar()
-            return
-        }
-        if (gifSearchActive) {
-            gifPanelView?.deleteSearchChar()
-            return
-        }
-        if (clipInputActive) {
-            clipboardDrawerView?.deleteInputChar()
-            return
-        }
-        if (translateActive) {
-            translatePanel?.deleteChar()
-            retranslate()
+        ownBox()?.let { box ->
+            box.backspace()
+            if (translateActive) retranslate()
             return
         }
         if (composeDelete()) return
@@ -2326,9 +2332,15 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (!dictionaryEngine.incognito) dictionaryEngine.dropFixFor(undoRecord.originalTyped)
             // Private fields leave nothing behind: there only [keptAfterUndo] keeps the word as typed.
             newlyIgnored = !dictionaryEngine.incognito && dictionaryEngine.undoManager.ignoreForNow(undoRecord.originalTyped)
-            keptAfterUndo = undoRecord.originalTyped
             wordBuffer.clear()
             currentWordTouches.clear()
+            if (composerLanguage()) {
+                // Built letter by letter: nothing is taken up again, the word is just left alone from now on.
+                if (newlyIgnored) dictionaryEngine.undoManager.ignoreWordPermanently(undoRecord.originalTyped)
+                suggestionStripView?.clearSuggestions()
+                return
+            }
+            keptAfterUndo = undoRecord.originalTyped
             wordBuffer.append(undoRecord.originalTyped)
             updateSuggestions()
             return
@@ -2391,7 +2403,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      * Common abbreviations ("z.B.", "e.g.", "b.") are deliberately not treated as sentence ends.
      */
     /** Ends a sentence: . ! ? and the Arabic question mark ؟. */
-    private fun isSentenceEnd(c: Char): Boolean = c == '.' || c == '!' || c == '?' || c == '؟'
+    private fun isSentenceEnd(c: Char): Boolean = c == '。' || c == '！' || c == '？' || c == '.' || c == '!' || c == '?' || c == '؟'
 
     /** Separates clauses: , ; : and the Arabic comma ، and semicolon ؛. */
     private fun isClauseMark(c: Char): Boolean = c == ',' || c == ';' || c == ':' || c == '،' || c == '؛'
@@ -2953,7 +2965,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     /** Autocorrect setting, except Vietnamese (1.7.0: composed words are never auto-replaced). */
-    private fun autocorrectOn() = preferences.autocorrectEnabled && fieldKind != KeyboardLayoutFactory.FIELD_URL && currentLanguage != LanguageLayout.VIETNAMESE
+    private fun autocorrectOn() = preferences.autocorrectEnabled && !fieldNoFixes && fieldKind != KeyboardLayoutFactory.FIELD_URL && currentLanguage != LanguageLayout.VIETNAMESE
 
     /** The last space typed came straight after a word (so a second one makes a period). */
     private var spaceFollowedWord = false
@@ -2970,8 +2982,20 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             editingFrom = null
             return
         }
+        if (currentLanguage == LanguageLayout.THAI) { learnThai(typed, previousWords); return }
         learnFromEdit(typed)
         dictionaryEngine.onWordCommitted(typed, previousWords = previousWords)
+    }
+
+    /** Thai: the words in [run] and what follows what; letters that make no word are not learned. */
+    private fun learnThai(run: String, previousWords: List<String>) {
+        editingFrom = null
+        if (dictionaryEngine.incognito) return
+        val before = ArrayList(previousWords)
+        for (w in dictionaryEngine.thaiWords(run)) {
+            if (dictionaryEngine.isThaiWord(w)) dictionaryEngine.onWordCommitted(w, previousWords = before.takeLast(4))
+            before += w
+        }
     }
 
     /**
@@ -3066,6 +3090,18 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (!dictionaryEngine.incognito) { dictionaryEngine.undoManager.ignoreWordPermanently(w); dictionaryEngine.learnWordNow(w) }
             return false } }
         if (!isStandaloneWord(textBefore, typed)) return false
+        if (currentLanguage == LanguageLayout.THAI) {
+            val fixed = dictionaryEngine.thaiFix(typed, wordKeyMatrix()) ?: return false
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(typed.length, 0)
+            ic.commitText(fixed + separator, 1)
+            ic.endBatchEdit()
+            dictionaryEngine.undoManager.recordReplacement(typed, fixed, separator)
+            editingFrom = null
+            wordBuffer.clear(); currentWordTouches.clear()
+            updateNextWordPredictions()
+            return true
+        }
         val result = dictionaryEngine.getSuggestions(
             rawInput = typed,
             previousWords = previousWords,
@@ -3130,6 +3166,21 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             updateNextWordPredictions()
             return
         }
+        if (currentLanguage == LanguageLayout.THAI) {
+            // No space: the pick takes the place of the end of what is typed, and typing goes on.
+            val text = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
+            val replaces = if (wordBuffer.isEmpty()) 0
+                else dictionaryEngine.thaiPicks(wordBuffer.toString(), extractPreviousWords(text)).firstOrNull { it.text == candidate }?.replaces
+                    ?: (minOf(candidate.length, wordBuffer.length) downTo 1).firstOrNull { candidate.startsWith(wordBuffer.substring(wordBuffer.length - it)) } ?: 0
+            ic.beginBatchEdit()
+            if (replaces > 0) ic.deleteSurroundingText(replaces, 0)
+            ic.commitText(candidate, 1)
+            ic.endBatchEdit()
+            wordBuffer.setLength(wordBuffer.length - replaces); wordBuffer.append(candidate)
+            currentWordTouches.clear()
+            updateSuggestions()
+            return
+        }
         val glided = lastGlideWord
         lastGlideWord = null
         if (glided != null && wordBuffer.isEmpty() &&
@@ -3170,7 +3221,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val ic = currentInputConnection ?: return
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val previousWords = extractPreviousWords(textBefore)
-        tapContext = previousWords
+        if (currentLanguage != LanguageLayout.THAI) tapContext = previousWords
         val keyMatrix = wordKeyMatrix()
         val result = dictionaryEngine.getSuggestions(
             rawInput = wordBuffer.toString(),
@@ -3288,7 +3339,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         val sentenceStart = t.indexOfLast { it == '\n' || isSentenceEnd(it) }
         if (sentenceStart >= 0) t = t.substring(sentenceStart + 1)
-        return t.split(WORD_SPLIT).filter { it.isNotBlank() }.takeLast(4)
+        val words = t.split(WORD_SPLIT).filter { it.isNotBlank() }
+        return (if (currentLanguage == LanguageLayout.THAI) words.takeLast(4).flatMap { dictionaryEngine.thaiWords(it) } else words).takeLast(4)
     }
 
     companion object {
@@ -3354,7 +3406,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
         fun blurFitsWindow(windowHeight: Int, keyboardHeight: Int, density: Float): Boolean =
             windowHeight - keyboardHeight <= (72 * density).toInt()
-        private val WORD_SPLIT = Regex("[^\\p{L}\\p{M}'0-9]+")
+        private val WORD_SPLIT = Regex("[^\\p{L}\\p{M}\\u200D'0-9]+")
     }
 
     // ---------------------------------------------------------------- helpers
@@ -3365,12 +3417,24 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private val hangul = org.iosclone.keyboard.ime.HangulComposer()
     /** Japanese: romaji (and leftover kana) being typed; Chinese: pinyin letters. */
     private val reading = StringBuilder()
-    private var cjkCandidates: List<org.iosclone.keyboard.ime.CjkConverter.Candidate> = emptyList()
-    @Volatile private var jaDict: org.iosclone.keyboard.ime.CjkConverter? = null
-    @Volatile private var zhDict: org.iosclone.keyboard.ime.CjkConverter? = null
+    private var cjkCandidates: List<org.iosclone.keyboard.ime.SentenceConverter.Candidate> = emptyList()
+    @Volatile private var jaDict: org.iosclone.keyboard.ime.SentenceConverter? = null
+    @Volatile private var zhDict: org.iosclone.keyboard.ime.SentenceConverter? = null
+    /** The word tables of 1.6 / 1.7.0, until the sentence ones are on the phone. */
+    @Volatile private var oldDict: org.iosclone.keyboard.ime.CjkConverter? = null
+    private val cjkLoading = java.util.concurrent.atomic.AtomicBoolean()
+    private val cjkPool by lazy { java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "converter").apply { isDaemon = true } } }
+    /** What the pieces picked so far for one reading were, to remember them as one. */
+    private val pickedReading = StringBuilder()
+    private val pickedText = StringBuilder()
+    private var candidateBar: org.iosclone.keyboard.view.CandidatesView? = null
+    private var candidatePage: org.iosclone.keyboard.view.CandidatesView? = null
 
-    private fun composerLanguage() = currentLanguage == LanguageLayout.KOREAN || currentLanguage == LanguageLayout.JAPANESE ||
-        currentLanguage == LanguageLayout.CHINESE_PINYIN || (currentLanguage == LanguageLayout.VIETNAMESE && vietEngineOn())
+    private fun japaneseOrChinese() = currentLanguage == LanguageLayout.JAPANESE || currentLanguage == LanguageLayout.CHINESE_PINYIN
+
+    private fun composerLanguage() = currentLanguage == LanguageLayout.KOREAN ||
+        (japaneseOrChinese() && !fieldPassword && fieldKind != KeyboardLayoutFactory.FIELD_EMAIL) ||
+        (currentLanguage == LanguageLayout.VIETNAMESE && vietEngineOn())
 
     fun isComposing() = !hangul.isEmpty || reading.isNotEmpty() || vietRaw.isNotEmpty()
 
@@ -3378,8 +3442,6 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     /** Raw keys of the Vietnamese word being typed ("vieetj"). */
     private val vietRaw = StringBuilder()
-    /** Last word Telex / VNI changed: (what was committed, the raw keys), for Backspace undo. */
-    private var vietUndo: Pair<String, String>? = null
     /** Password field: Telex / VNI is off there (plain letters). */
     private var fieldPassword = false
 
@@ -3393,7 +3455,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     fun vietRawForTest(): String = vietRaw.toString()
 
     private fun vietComposed(partial: Boolean) =
-        org.iosclone.keyboard.ime.VietnameseInput.compose(vietRaw.toString(), vietMethod(), vietStyle(), partial)
+        org.iosclone.keyboard.ime.VietnameseInput.compose(vietRaw.toString(), vietMethod(), vietStyle(), partial) {
+            if (partial) VietnameseWords.startsEnglish(it.lowercase()) else VietnameseWords.isEnglish(this, it.lowercase())
+        }
 
     private fun showVietnamese() {
         val ic = currentInputConnection ?: return
@@ -3410,8 +3474,31 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 .firstOrNull { it.isNotEmpty() && !it.equals(word, true) && !it.equals(raw, true) && it.startsWith(word, ignoreCase = true) } ?: ""
         } catch (_: Exception) { "" }
         suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
-            centerCandidate = word, leftCandidate = if (raw != word) raw else "", rightCandidate = completion,
+            centerCandidate = word, leftCandidate = if (raw != word) raw else "",
+            rightCandidate = vietOffer(raw, word) ?: completion,
             isExactMatch = true, rawTypedWord = raw))
+    }
+
+    /** Fixes in Vietnamese go by the same switches as elsewhere ([autocorrectOn] leaves its composed words out). */
+    private fun vietFixesOn() = preferences.autocorrectEnabled && !fieldNoFixes && !privateInput && fieldKind != KeyboardLayoutFactory.FIELD_URL
+
+    private fun vietFixes(raw: String, shown: String): Pair<List<String>, Boolean> {
+        val none = emptyList<String>() to false
+        if (VietnameseWords.isEnglish(this, raw.lowercase()) || shown.any { !it.isLetter() } && vietMethod() != org.iosclone.keyboard.ime.VietnameseInput.Method.VNI) return none
+        val before = currentInputConnection?.getTextBeforeCursor(100, 0)?.toString() ?: return none
+        val at = before.removeSuffix(shown)
+        // A name in the middle of a sentence, a handle, part of a link: left alone.
+        if (at.length == before.length || at.lastOrNull()?.let { !it.isWhitespace() && it !in "(\"“'" } == true) return none
+        val start = isAtSentenceStart(at)
+        if (shown.drop(1).any { it.isUpperCase() } || shown[0].isUpperCase() && !start) return none
+        val (words, sure) = dictionaryEngine.vietnameseFixes(raw, shown, vietMethod(), vietStyle(), extractPreviousWords(at), wordKeyMatrix())
+        return (if (shown[0].isUpperCase()) words.map { currentLanguage.capital(it) } else words) to sure
+    }
+
+    /** The bar's right slot: the word with its marks ("khong" → "không"), or what a slip was meant to be. */
+    private fun vietOffer(raw: String, shown: String): String? {
+        dictionaryEngine.vietnameseWithMarks(shown)?.let { return if (shown[0].isUpperCase()) currentLanguage.capital(it) else it }
+        return if (vietFixesOn() && shown.length > 2 && !org.iosclone.keyboard.ime.VietnameseInput.isValidPrefix(shown)) vietFixes(raw, shown).first.firstOrNull() else null
     }
 
     /** English words stay as typed (Settings): "pass" stays "pass", not Telex's "pas". */
@@ -3423,53 +3510,157 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     /** Ends the Vietnamese word: commits it (or the raw keys, for English words) or drops it. */
-    private fun finishVietnamese(commit: Boolean) {
+    private fun finishVietnamese(commit: Boolean, separator: String? = null) {
         if (vietRaw.isEmpty()) return
         val ic = currentInputConnection
         val raw = vietRaw.toString()
         val viet = vietComposed(partial = false)
-        val out = if (vietKeepsRaw(raw, viet)) raw else viet
+        val kept = if (vietKeepsRaw(raw, viet)) raw else viet
+        // 1.7.1: a slip that makes no Vietnamese word is fixed at the end of the word (backspace undoes it).
+        val out = if (commit && separator != null && kept == viet && kept == vietComposed(partial = true) && vietFixesOn())
+            vietFixes(raw, kept).let { (w, sure) -> if (sure) w[0] else kept } else kept
         vietRaw.setLength(0)
         if (commit) {
             ic?.commitText(out, 1)
-            vietUndo = if (out != raw) out to raw else null
-            if (!fieldNoLearning && !isIncognito()) dictionaryEngine.onWordCommitted(out)
+            if (out != kept) dictionaryEngine.undoManager.recordReplacement(kept, out, separator!!)
+            else if (!fieldNoLearning && !isIncognito()) dictionaryEngine.onWordCommitted(out)
         } else ic?.setComposingText("", 1)
         ic?.finishComposingText()
     }
 
-    /** Backspace right after a word Telex / VNI changed (and its space): put the raw keys back once. */
-    private fun vietUndoOnDelete(): Boolean {
-        val (word, raw) = vietUndo ?: return false
-        vietUndo = null
-        val ic = currentInputConnection ?: return false
-        val before = ic.getTextBeforeCursor(word.length + 1, 0)?.toString() ?: return false
-        val cut = when {
-            before == "$word " || before.endsWith(" $word ") -> word.length + 1
-            before.endsWith(word) -> word.length
-            else -> return false
-        }
-        ic.beginBatchEdit()
-        ic.deleteSurroundingText(cut, 0)
-        ic.commitText(raw, 1)
-        ic.endBatchEdit()
-        suggestionStripView?.clearSuggestions()
+    /**
+     * The cursor is right after a word ("chào" after a backspace, or a tap): take it up again, so
+     * a tone or a mark can still be added. False when it isn't one Telex / VNI could have typed.
+     */
+    private fun vietTakeUp(ic: android.view.inputmethod.InputConnection, before: String): Boolean {
+        val word = before.takeLastWhile { it.isLetter() }
+        if (word.length > 12 || before.dropLast(word.length).lastOrNull()?.let { it.isDigit() || it == '@' || it == '_' } == true) return false
+        if (!ic.getSelectedText(0).isNullOrEmpty() || ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return false
+        val raw = vietRawOf(word) ?: return false
+        ic.finishComposingText() // a leftover from before a restart would be skipped by the delete
+        ic.deleteSurroundingText(word.length, 0)
+        vietRaw.append(raw)
         return true
     }
 
-    private fun cjkDict(): org.iosclone.keyboard.ime.CjkConverter? {
-        val ja = currentLanguage == LanguageLayout.JAPANESE
-        (if (ja) jaDict else zhDict)?.let { return it }
-        val path = if (ja) "dictionaries/ja_kana.txt" else "dictionaries/zh_pinyin.txt"
-        return try {
-            val input = org.iosclone.keyboard.settings.Packs.open(this, path)
-            if (input == null) {
-                // Not downloaded yet (tiny APK): fetch it; candidates show once it's here.
-                org.iosclone.keyboard.settings.Packs.download(this, path)
-                return null
+    private fun vietRawOf(word: String): String? =
+        org.iosclone.keyboard.ime.VietnameseInput.rawFor(word, vietMethod(), vietStyle()) { VietnameseWords.startsEnglish(it.lowercase()) }
+
+    private fun vietBackspace(raw: String): String? =
+        org.iosclone.keyboard.ime.VietnameseInput.backspace(raw, vietMethod(), vietStyle()) { VietnameseWords.startsEnglish(it.lowercase()) }
+
+    // ---------------------------------------------------------------- typing in the keyboard's own boxes
+
+    /** One of the keyboard's own text boxes (Translate, searches, a clip's name, Describe your change). */
+    private class OwnBox(val text: () -> String, val append: (String) -> Unit, val delete: () -> Unit)
+
+    private fun ownBox(): OwnBox? = when {
+        wtDescribeActive -> writingToolsView?.let { v -> OwnBox({ v.instruction }, v::appendInstruction, v::deleteInstructionChar) }
+        emojiSearchActive -> emojiPickerView?.let { v -> OwnBox({ v.searchQuery }, v::appendSearch, v::deleteSearchChar) }
+        gifSearchActive -> gifPanelView?.let { v -> OwnBox({ v.query }, v::appendSearch, v::deleteSearchChar) }
+        clipInputActive -> clipboardDrawerView?.let { v -> OwnBox({ v.typedInput() }, v::appendInput, v::deleteInputChar) }
+        translateActive -> translatePanel?.let { v -> OwnBox({ v.sourceText }, v::append) { v.deleteChar() } }
+        else -> null
+    }
+
+    /** The word (Vietnamese) or syllable (Korean) being composed in such a box, as shown there. */
+    private val boxRaw = StringBuilder()
+    private val boxHangul = org.iosclone.keyboard.ime.HangulComposer()
+    private var boxShown = ""
+
+    private fun boxForget() { boxRaw.setLength(0); boxHangul.flush(); boxShown = "" }
+
+    private fun OwnBox.show(new: String) {
+        val same = new.commonPrefixWith(boxShown).length
+        repeat(boxShown.length - same) { delete() }
+        if (same < new.length) append(new.substring(same))
+        boxShown = new
+    }
+
+    /** Types [t] in the box: Vietnamese and Korean are composed there like in an app. */
+    private fun OwnBox.type(t: String) {
+        if (boxShown.isNotEmpty() && !text().endsWith(boxShown)) boxForget()
+        val c = t.singleOrNull()
+        if (c != null && currentLanguage == LanguageLayout.VIETNAMESE) {
+            val V = org.iosclone.keyboard.ime.VietnameseInput
+            if (V.isComposingKey(c, vietMethod(), boxRaw.isNotEmpty())) {
+                val word = text().takeLastWhile { it.isLetter() }
+                if (boxRaw.isEmpty() && word.isNotEmpty()) {
+                    val raw = vietRawOf(word)
+                    if (raw == null) { append(t); return }
+                    boxRaw.append(raw); boxShown = word
+                }
+                boxRaw.append(c)
+                show(V.compose(boxRaw.toString(), vietMethod(), vietStyle(), partial = true) { VietnameseWords.startsEnglish(it.lowercase()) })
+                return
             }
-            input.use { org.iosclone.keyboard.ime.CjkConverter.load(it) }.also { if (ja) jaDict = it else zhDict = it }
-        } catch (_: Exception) { null }
+            if (boxRaw.isNotEmpty()) {
+                val raw = boxRaw.toString()
+                val viet = V.compose(raw, vietMethod(), vietStyle(), partial = false) { VietnameseWords.isEnglish(this@IOSInputMethodService, it.lowercase()) }
+                show(if (vietKeepsRaw(raw, viet)) raw else viet)
+            }
+        } else if (c != null && currentLanguage == LanguageLayout.KOREAN && boxHangul.handles(c)) {
+            val done = boxHangul.input(c)
+            show(done + boxHangul.composing)
+            boxShown = boxHangul.composing
+            return
+        }
+        boxForget()
+        append(t)
+    }
+
+    private fun OwnBox.backspace() {
+        if (boxShown.isNotEmpty() && !text().endsWith(boxShown)) boxForget()
+        if (boxRaw.isNotEmpty()) {
+            val left = vietBackspace(boxRaw.toString())
+            delete()
+            boxShown = boxShown.dropLast(1)
+            boxRaw.setLength(0)
+            if (left.isNullOrEmpty()) boxShown = "" else boxRaw.append(left)
+        } else if (!boxHangul.isEmpty) {
+            boxHangul.backspace()
+            show(boxHangul.composing)
+        } else delete()
+    }
+
+    /** Reads the converter of the Japanese or Chinese keyboard in the background; candidates show once it's there. */
+    private fun loadConverter() {
+        if (!japaneseOrChinese()) return
+        val ja = currentLanguage == LanguageLayout.JAPANESE
+        if ((if (ja) jaDict else zhDict) != null || !cjkLoading.compareAndSet(false, true)) return
+        val packs = org.iosclone.keyboard.settings.Packs
+        val path = DictionaryEngine.packsFor(currentLanguage).first()
+        val old = oldConverterPack(currentLanguage)
+        cjkPool.execute {
+            var found = false
+            try {
+                org.iosclone.keyboard.ime.ConversionChoices.of(this, ja)
+                val input = packs.open(this, path)
+                if (input != null) {
+                    val c = input.buffered().use { org.iosclone.keyboard.ime.SentenceConverter.load(it) }
+                    if (ja) { jaDict = c; zhDict = null } else { zhDict = c; jaDict = null }
+                    oldDict = null; found = true
+                    packs.delete(this, old)
+                } else if (oldDict == null) packs.open(this, old)?.use { oldDict = org.iosclone.keyboard.ime.CjkConverter.load(it); found = true }
+            } catch (e: Throwable) { Log.w("IOSKeyboard", "converter", e) }
+            cjkLoading.set(false)
+            if (found) mainHandler.post { if (reading.isNotEmpty() && japaneseOrChinese() && isComposing()) showComposition() }
+        }
+    }
+
+    private fun oldConverterPack(language: LanguageLayout) = if (language == LanguageLayout.JAPANESE) "dictionaries/ja_kana.txt" else "dictionaries/zh_pinyin.txt"
+
+    /** Tests: the converter of the current language has loaded. */
+    fun converterReadyForTest() = (if (currentLanguage == LanguageLayout.JAPANESE) jaDict else zhDict) != null
+
+    private fun convert(key: String): List<org.iosclone.keyboard.ime.SentenceConverter.Candidate> {
+        val ja = currentLanguage == LanguageLayout.JAPANESE
+        val now = if (ja) jaDict else zhDict
+        if (now == null) {
+            loadConverter()
+            return oldDict?.candidates(key).orEmpty().map { org.iosclone.keyboard.ime.SentenceConverter.Candidate(it.text, it.consumes) }
+        }
+        return now.candidates(key, org.iosclone.keyboard.ime.ConversionChoices.of(this, ja))
     }
 
     /** What the user sees in the text field for the Japanese / Chinese reading. */
@@ -3483,39 +3674,93 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         // Candidates: dictionary words, then the kana / katakana themselves (Japanese).
         val key = if (currentLanguage == LanguageLayout.JAPANESE) org.iosclone.keyboard.ime.KanaConverter.toHiragana(reading.toString(), finish = true)
             else reading.toString().lowercase()
-        val words = ArrayList(cjkDict()?.candidates(key) ?: emptyList())
+        val words = ArrayList(convert(key))
         if (currentLanguage == LanguageLayout.JAPANESE && key.isNotEmpty()) {
-            val kana = org.iosclone.keyboard.ime.CjkConverter.Candidate(key, key.length)
-            // Particles and single kana stay kana first ("は", "を", "が" …).
-            if (key.length == 1 || key in JA_PARTICLES) words.add(0, kana) else words += kana
-            words += org.iosclone.keyboard.ime.CjkConverter.Candidate(org.iosclone.keyboard.ime.KanaConverter.toKatakana(key), key.length)
+            val kana = org.iosclone.keyboard.ime.SentenceConverter.Candidate(key, key.length)
+            // Particles and single kana stay kana first ("は", "を", "が" …); otherwise the kana come
+            // after the likeliest conversions.
+            val at = if (key.length == 1 || key in JA_PARTICLES) 0 else minOf(4, words.size)
+            words.add(at, kana)
+            words.add(minOf(at + 1, words.size), org.iosclone.keyboard.ime.SentenceConverter.Candidate(org.iosclone.keyboard.ime.KanaConverter.toKatakana(key), key.length))
         }
         cjkCandidates = words.distinctBy { it.text }
         val c = cjkCandidates.map { it.text }
+        showCandidates(c)
         suggestionStripView?.setSuggestions(org.iosclone.keyboard.dictionary.AutocorrectResult(
             centerCandidate = c.getOrNull(0) ?: "", leftCandidate = c.getOrNull(1) ?: "", rightCandidate = c.getOrNull(2) ?: "",
             isExactMatch = true, rawTypedWord = ""))
     }
 
+    /** The bar becomes a line of candidates while there are any (iOS); the arrow opens them all over the keys. */
+    private fun showCandidates(list: List<String>) {
+        if (list.isEmpty()) {
+            if (candidateBar?.visibility != View.VISIBLE) return
+            candidateBar?.visibility = View.GONE
+            suggestionStripView?.covered = false
+            showAllCandidates(false)
+            return
+        }
+        val host = predictionBarHost ?: return
+        val bar = candidateBar?.takeIf { it.parent === host } ?: org.iosclone.keyboard.view.CandidatesView(this, wraps = false).also {
+            it.onPicked = { i -> cjkCandidates.getOrNull(i)?.let { c -> composeSelect(c.text) } }
+            it.onExpand = { showAllCandidates(candidatePage?.visibility != View.VISIBLE) }
+            host.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            candidateBar = it
+        }
+        bar.applyTheme(currentTheme)
+        bar.show(list)
+        bar.visibility = View.VISIBLE
+        suggestionStripView?.covered = true
+        candidatePage?.takeIf { it.visibility == View.VISIBLE }?.show(list)
+    }
+
+    private fun showAllCandidates(show: Boolean) {
+        val keys = keyboardView ?: return
+        candidateBar?.expanded = show
+        if (!show) {
+            val page = candidatePage?.takeIf { it.visibility == View.VISIBLE } ?: return
+            page.visibility = View.GONE
+            keys.visibility = View.VISIBLE
+            return
+        }
+        val box = contentContainer ?: return
+        val page = candidatePage?.takeIf { it.parent === box } ?: org.iosclone.keyboard.view.CandidatesView(this, wraps = true).also {
+            it.onPicked = { i -> cjkCandidates.getOrNull(i)?.let { c -> composeSelect(c.text) } }
+            box.addView(it, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, keys.height))
+            candidatePage = it
+        }
+        setPanelHeight(page, keys.height)
+        page.applyTheme(currentTheme)
+        page.show(cjkCandidates.map { it.text })
+        keys.visibility = View.GONE
+        page.visibility = View.VISIBLE
+    }
+
+    fun candidateBarForTest() = candidateBar
+    fun candidatePageForTest() = candidatePage
+
     /** Tests: the conversion candidates on offer. */
     fun compositionCandidatesForTest(): List<String> = cjkCandidates.map { it.text }
 
     private fun composeText(text: String): Boolean {
-        vietUndo = null
         if (!composerLanguage() || text.length != 1) { if (isComposing()) resetComposition(commit = true); return false }
         val c = text[0]
         val ic = currentInputConnection ?: return false
         if (currentLanguage == LanguageLayout.VIETNAMESE) {
             if (!org.iosclone.keyboard.ime.VietnameseInput.isComposingKey(c, vietMethod(), vietRaw.isNotEmpty())) {
-                finishVietnamese(commit = true); return false
+                finishVietnamese(commit = true, separator = c.toString().takeIf { it[0] in ".,!?;:)" }); return false
             }
-            if (vietRaw.isEmpty()) {
-                // Inside a word typed some other way ("abc123", "me@x"): plain letters.
-                val prev = try { ic.getTextBeforeCursor(1, 0)?.toString() } catch (_: Exception) { null }
-                if (!prev.isNullOrEmpty() && (prev[0].isLetterOrDigit() || prev[0] == '@' || prev[0] == '_')) return false
-            }
-            vietRaw.append(c)
-            showVietnamese()
+            ic.beginBatchEdit()
+            try {
+                if (vietRaw.isEmpty()) {
+                    // Inside a word typed some other way ("abc123", "me@x"): plain letters.
+                    val before = try { ic.getTextBeforeCursor(24, 0)?.toString() } catch (_: Exception) { null }.orEmpty()
+                    val prev = before.lastOrNull()
+                    if (prev != null && (prev.isDigit() || prev == '@' || prev == '_' || prev.isLetter() && !vietTakeUp(ic, before))) return false
+                }
+                vietRaw.append(c)
+                showVietnamese()
+            } finally { ic.endBatchEdit() }
             if (currentMode == KeyboardMode.UPPERCASE) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
             return true
         }
@@ -3530,7 +3775,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         } else {
             val letter = c.isLetter() && c.lowercaseChar() in 'a'..'z' || (c == '-' && currentLanguage == LanguageLayout.JAPANESE && reading.isNotEmpty()) ||
                 (c == '\'' && reading.isNotEmpty())
-            if (!letter) { resetComposition(commit = true); return false }
+            if (!letter) {
+                // Punctuation after a reading: the likeliest conversion, then the mark.
+                val best = cjkCandidates.firstOrNull()
+                if (reading.isNotEmpty() && best != null && !c.isLetterOrDigit()) composeSelect(best.text)
+                resetComposition(commit = true); return false
+            }
             reading.append(c.lowercaseChar())
             showComposition()
         }
@@ -3539,10 +3789,14 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     private fun composeDelete(): Boolean {
-        if (!isComposing()) return vietUndoOnDelete()
+        if (!isComposing()) return false
         val ic = currentInputConnection ?: return false
         if (vietRaw.isNotEmpty()) {
-            vietRaw.setLength(vietRaw.length - 1)
+            val shown = vietComposed(partial = true)
+            val left = vietBackspace(vietRaw.toString())
+            vietRaw.setLength(0)
+            if (left == null) { ic.commitText(shown.dropLast(1), 1); suggestionStripView?.clearSuggestions(); return true }
+            vietRaw.append(left)
             if (vietRaw.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); updateNextWordPredictions() }
             else showVietnamese()
             return true
@@ -3554,10 +3808,28 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             updateKoreanSuggestions()
         } else {
             reading.setLength(reading.length - 1)
-            if (reading.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); cjkCandidates = emptyList(); updateNextWordPredictions() }
+            if (reading.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); cjkCandidates = emptyList(); forgetPicked(); showCandidates(emptyList()); updateNextWordPredictions() }
             else showComposition()
         }
         return true
+    }
+
+    private fun forgetPicked() { pickedReading.setLength(0); pickedText.setLength(0) }
+
+    /** Remembers what was chosen, unless this field or mode learns nothing. */
+    private fun rememberChoice(key: String, c: org.iosclone.keyboard.ime.SentenceConverter.Candidate, done: Boolean) {
+        val part = key.take(c.consumes).replace("'", "")
+        pickedReading.append(part); pickedText.append(c.text)
+        if (!dictionaryEngine.incognito) {
+            val known = org.iosclone.keyboard.ime.ConversionChoices.of(this, currentLanguage == LanguageLayout.JAPANESE)
+            // Not the likeliest one: its words count on their own as well.
+            if (c !== cjkCandidates.firstOrNull() && c.parts.size > 1) for ((r, t) in c.parts) if (r.length > 1) known.learn(r, t)
+            // An unfinished reading ("おは", "nih") isn't what the word is read as.
+            val whole = c.parts.isEmpty() || c.parts.sumOf { it.first.length } == part.length
+            if (whole) known.learn(part, c.text)
+            if (done && whole && pickedReading.length > part.length) known.learn(pickedReading.toString(), pickedText.toString())
+        }
+        if (done) forgetPicked()
     }
 
     /** Space: Japanese / Chinese convert to the first candidate; Korean finishes the syllable. Return: keep the reading. */
@@ -3566,7 +3838,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val ic = currentInputConnection ?: return false
         if (vietRaw.isNotEmpty()) {
             // Commit the word; the key itself (space / return) is then typed as usual.
-            finishVietnamese(commit = true)
+            finishVietnamese(commit = true, separator = if (space) " " else null)
             return false
         }
         if (currentLanguage == LanguageLayout.KOREAN) {
@@ -3627,7 +3899,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             // A word from the bar (the raw keys, the Vietnamese word or a completion): drop the
             // composing word and let the normal path type the pick and a space.
             val ic = currentInputConnection
-            vietRaw.setLength(0); vietUndo = null
+            vietRaw.setLength(0)
             ic?.setComposingText("", 1); ic?.finishComposingText()
             return false
         }
@@ -3637,10 +3909,21 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val ja = currentLanguage == LanguageLayout.JAPANESE
         val fullKey = if (ja) org.iosclone.keyboard.ime.KanaConverter.toHiragana(reading.toString(), finish = true) else reading.toString()
         val rest = fullKey.drop(cand.consumes)
+        rememberChoice(fullKey, cand, done = rest.isEmpty())
         ic.commitText(word, 1)
         reading.setLength(0); reading.append(rest)
-        if (reading.isNotEmpty()) showComposition() else { cjkCandidates = emptyList(); suggestionStripView?.clearSuggestions() }
+        if (reading.isNotEmpty()) showComposition() else { cjkCandidates = emptyList(); showCandidates(emptyList()); suggestionStripView?.clearSuggestions() }
         return true
+    }
+
+    /** Forgets the word being composed without touching the field. */
+    private fun dropComposition() {
+        vietRaw.setLength(0)
+        hangul.flush()
+        reading.setLength(0)
+        cjkCandidates = emptyList()
+        forgetPicked()
+        showCandidates(emptyList())
     }
 
     private fun resetComposition(commit: Boolean) {
@@ -3656,6 +3939,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         ic?.finishComposingText()
         cjkCandidates = emptyList()
+        forgetPicked()
+        showCandidates(emptyList())
     }
 
     // ---------------------------------------------------------------- Translate
@@ -3711,6 +3996,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val missing = org.iosclone.keyboard.dictionary.DictionaryEngine.packsFor(language)
             .filter { org.iosclone.keyboard.settings.Packs.isPack(this, it) && !org.iosclone.keyboard.settings.Packs.isAvailable(this, it) }
             .filterNot { it == supplement }
+            .filterNot { path ->
+                // Japanese and Chinese from before 1.7.1: the old word table keeps working while the new one comes.
+                (language == LanguageLayout.JAPANESE || language == LanguageLayout.CHINESE_PINYIN) && packs.isAvailable(this, oldConverterPack(language)) &&
+                    true.also { if (!packs.isDownloading(path)) packs.download(this, path) { done -> if (done && language == currentLanguage) loadConverter() } }
+            }
+        if (missing.isEmpty()) loadConverter()
         val o = languageOverlay ?: return
         // Upgrades with the original pack keep typing offline. Never put a
         // blocking overlay over a working keyboard for optional vocabulary.
@@ -3736,6 +4027,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 o.hide()
                 languageBeforeDownload = null
                 jaDict = null; zhDict = null
+                loadConverter()
                 dictionaryEngine.reloadLanguage(language)
                 updateKeyboardLayout()
             } else o.showFailed(language.shortName, languageBeforeDownload?.shortName)
@@ -3882,6 +4174,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     /** The field asked not to learn (private tabs), or Incognito is on. */
     private var fieldNoLearning = false
     private var privateInput = false
+    /** Words are offered but never replaced (a box that asked for no suggestions). */
+    private var fieldNoFixes = false
     /** One of this app's own fields that takes text exactly as typed ([AS_TYPED]). */
     private var fieldAsTyped = false
     /** Words may be predicted here, but nothing typed is learned (search boxes that ask for no suggestions, links). */
@@ -4002,15 +4296,19 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         panel.clear()
     }
 
-    private fun pickTranslateLanguage(target: Boolean, anchor: View) {
+    private fun pickTranslateLanguage(target: Boolean, anchor: View, page: Int = 0) {
         val root = rootFrame ?: return
         val current = if (target) translateTo else translateFrom
         val menu = IOSContextMenu(this, currentTheme)
-        val codes = (listOf(current) + org.iosclone.keyboard.translate.TranslateLanguages.codes).distinct().take(12)
-        for (c in codes) menu.item(org.iosclone.keyboard.translate.TranslateLanguages.name(c), selected = c == current) {
+        // The languages you type in come first; the rest follow page by page.
+        val all = org.iosclone.keyboard.translate.TranslateLanguages.codes
+        val mine = preferences.enabledLanguages.map { org.iosclone.keyboard.translate.TranslateLanguages.fromLocale(it.localeCode) }.filter { it in all }
+        val pages = (listOf(current) + mine + all).distinct().chunked(11)
+        for (c in pages[page]) menu.item(org.iosclone.keyboard.translate.TranslateLanguages.name(c), selected = c == current) {
             if (target) { preferences.translationTargetLang = c; setTranslateLanguages(translateFrom, c) }
             else setTranslateLanguages(c, translateTo)
         }
+        menu.item("More…") { pickTranslateLanguage(target, anchor, (page + 1) % pages.size) }
         val loc = IntArray(2); anchor.getLocationInWindow(loc)
         val rl = IntArray(2); root.getLocationInWindow(rl)
         openMenu?.dismiss()
@@ -4087,6 +4385,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         learnEmailBeforeCursor()
+        if (japaneseOrChinese()) cjkPool.execute { org.iosclone.keyboard.ime.ConversionChoices.save() }
         super.onFinishInputView(finishingInput)
         org.iosclone.keyboard.view.IOSContextMenu.dismissAll()
         org.iosclone.keyboard.view.ToolsBar.dismissAll()
@@ -4099,7 +4398,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (clipInputActive) endClipInput(keep = false, relayout = false)
         gifLinkOffer = null
         if (translateActive) endTranslate()
-        if (isComposing()) resetComposition(commit = true)
+        if (isComposing()) {
+            // Sent and cleared just before closing: nothing to finish.
+            if (currentInputConnection?.getTextBeforeCursor(1, 0)?.isEmpty() == true) dropComposition() else resetComposition(commit = true)
+        }
         wtDescribeActive = false
         writingToolsView?.close()
         suggestionStripView?.showAccentBar(null, -1)

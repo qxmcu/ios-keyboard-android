@@ -966,3 +966,5 @@ Der KI-Dienst hat an eine andere Adresse weitergeleitet. Trage die endgültige A
 Gib einen Kurzbefehl ein
 Ein Kurzbefehl darf keine Leerzeichen enthalten
 Dieser Kurzbefehl ist zu lang
+Mehr…
+Eigene Wörter für eine Tastatur: eine Textdatei, ein Wort pro Zeile

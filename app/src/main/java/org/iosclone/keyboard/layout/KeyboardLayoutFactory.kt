@@ -34,6 +34,14 @@ object KeyboardLayoutFactory {
         'क' to listOf("क़"),
         'ज' to listOf("ज़"),
         'फ' to listOf("फ़"),
+        'ख' to listOf("ख़"),
+        'ग' to listOf("ग़"),
+        'ड' to listOf("ड़"),
+        'ढ' to listOf("ढ़"),
+        'ो' to listOf("ॉ"),
+        'ओ' to listOf("ऑ"),
+        'े' to listOf("ॅ"),
+        '्' to listOf("़"),
         'ค' to listOf("ฅ"),
         'ข' to listOf("ฃ")
     )
@@ -148,6 +156,8 @@ object KeyboardLayoutFactory {
         customNumbers: String? = null,
         customSymbolPage: String? = null,
         persianDigits: Boolean = true,
+        /** Japanese / Chinese: their own punctuation (。、「」), the plain marks on long-press. */
+        wideMarks: Boolean = false,
         /** "gb": English (UK), £ in place of $ on the number pages. */
         region: String = "",
         /** Move Buttons: the user's own places. */
@@ -191,6 +201,14 @@ object KeyboardLayoutFactory {
             if (k.keyType == KeyType.CHARACTER && k.label == ".") k.copy(accents = WEB_ENDINGS) else k } }
         // Gboard style: the letters page opens "?123".
         if (gboardSymbols) rows = rows.map { row -> row.map { if (it.keyType == KeyType.SWITCH_NUMERIC && it.label == "123") it.copy(label = "?123") else it } }
+        if (wideMarks && fieldKind == FIELD_TEXT) {
+            val marks = if (language == LanguageLayout.JAPANESE) JAPANESE_MARKS else CHINESE_MARKS
+            val own = mode == KeyboardMode.NUMERIC && myNumbers != null || mode == KeyboardMode.SYMBOL && mySymbols != null
+            if (!own) rows = rows.map { row -> row.map { k ->
+                val m = if (k.keyType == KeyType.CHARACTER) marks[k.label] else null
+                if (m == null) k else k.copy(code = m.codePointAt(0), label = m, accents = (listOf(m, k.label) + k.accents).distinct())
+            } }
+        }
         // The user's own symbols row on the #+= page.
         val mine = symbolList(customSymbols)
         if (mode == KeyboardMode.SYMBOL && mine.isNotEmpty())
@@ -382,6 +400,9 @@ object KeyboardLayoutFactory {
     /** The standard letter rows of a keyboard (Layout Editor starts from these). */
     fun baseLetterRows(language: LanguageLayout): List<String> = letterRows(language, shifted = false)
 
+    /** The letters behind Shift ([baseLetterRows] without it). */
+    fun shiftedLetterRows(language: LanguageLayout): List<String> = letterRows(language, shifted = true)
+
     /** Layout Editor works on keyboards without a second Shift layer. */
     fun isEditable(language: LanguageLayout) = language !in SHIFT_LAYER
 
@@ -464,6 +485,13 @@ object KeyboardLayoutFactory {
         "%" to listOf("%", "٪"),
         "\"" to listOf("\"", "«", "»", "“", "”"),
     )
+
+    /** The 123 and #+= pages of the Japanese and Chinese keyboards, by the key they stand on. */
+    private val JAPANESE_MARKS = mapOf("." to "。", "," to "、", "?" to "？", "!" to "！", "'" to "・", ":" to "：", ";" to "@",
+        "(" to "（", ")" to "）", "$" to "「", "£" to ";", "&" to "」", "@" to "¥", "\"" to "&", "¥" to "'", "~" to "〜", "•" to "…")
+    private val CHINESE_MARKS = mapOf("." to "。", "," to "，", "?" to "？", "!" to "！", "'" to "、", ":" to "：", ";" to "；",
+        "(" to "（", ")" to "）", "$" to "¥", "£" to "$", "&" to "@", "@" to "“", "\"" to "”", "¥" to "'", "[" to "【", "]" to "】",
+        "<" to "《", ">" to "》", "~" to "～", "•" to "…", "€" to "&")
 
     /** Middle keys of row 3 on the 123 / #+= pages. */
     private fun row3Middle(language: LanguageLayout): List<KeyDefinition> {

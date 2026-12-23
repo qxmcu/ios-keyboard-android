@@ -24,29 +24,17 @@ An Android keyboard that looks and behaves like the iOS 26 keyboard: Liquid Glas
 
 It's a one-person fan project that gets better with every update.
 
-## What's new in 1.7.0
+## What's new in 1.7.1
 
-| New Settings | Move Buttons | Number pad | Login codes |
-| --- | --- | --- | --- |
-| ![](docs/screenshots/60_settings_home.png) | ![](docs/screenshots/65_move_buttons.png) | ![](marketing/screenshots/v1.7.0/number_pad.png) | ![](marketing/screenshots/v1.7.0/login_code.png) |
+- **Vietnamese works properly**: "dduowcj" gives "được", backspace deletes letters instead of bringing the keys back, a word you already sent doesn't come back, and you can add a tone to a finished word. It also has autocorrect now, and offers the marks you left out ("khong" → "không").
+- **Japanese and Chinese write whole sentences**: they convert with grammar in mind, learn what you pick, and have a bar you can scroll or open over the keys, plus their own punctuation.
+- **Hindi and Thai have autocorrect and predictions**, and Thai finds the words by itself, without spaces.
+- **Much bigger word lists** and real next-word data for Afrikaans, Armenian, Bengali, Filipino, Georgian, Malayalam, Sinhala, Tamil, Telugu and Urdu. Greek and Arabic fix more slips too.
+- **Missing letters are back** on the Bengali (য, ড়, ঢ়, য়), Sinhala (ආ, ඇ, ඒ, ේ, ො…) and Hindi (ऑ, ॉ, dotted letters) keyboards.
+- **Predictions and autocorrect in more apps**: search boxes, comment boxes and fields that restart while you type.
+- **Korean** also fixes two slips in a long word, and slips in front of particles.
 
-- **New Settings**: redesigned in the keyboard's own glass, with a search field that takes you to the exact row, and pages that slide and follow your finger like on iOS.
-- **32 new keyboards**, all with autocorrect and predictions, plus Vietnamese (Telex and VNI), Persian, English (UK), Spanish (Latin America) and a Brazilian Portuguese mode.
-- **Move Buttons**: put comma, period, emoji, mic and globe anywhere, even between letters.
-- **Number pad**: fields that only take numbers get big number keys.
-- **Codes from Notifications** (off by default): the bar offers a login code as soon as it arrives.
-- **Predictions in Google search** and other search boxes that used to leave the bar empty. Nothing typed there is learned.
-- **Predictive Key Taps**: a tap between two letters goes to the one your word needs.
-- **Text Replacement** takes symbols (`;home`, `#ad`) and phrases of several lines, and can be saved to a file.
-- **Arabic vowel marks and tatweel** on a key of their own, and **Kazakh** with 100,000 words and its own letter row.
-- **Smarter autocorrect**: badly mashed words are fixed the first time (83% in our test), the word after the cursor counts too, German nouns get their capital and names their accents, Korean has autocorrect, and typo fixing in Russian, Ukrainian, Arabic, Greek and Kazakh is much better.
-- **The spell checker** in other apps works in the languages you type in.
-- **Prediction bar**: a Paste chip after you copy something, password-manager accounts (Android 11+), your own left and right buttons.
-- **Clipboard**: photos, search, names and filters.
-- **GIFs** from GIPHY or KLIPY with your own free key.
-- **Less battery and heat**: opening pages and glide typing take about half the work, and blur pauses while the phone is warm.
-
-Your keyboard looks the same as before until you change something, and nothing new goes online unless you turn it on. The full list is in the [release notes](docs/RELEASE_NOTES.md), with every older version. Updating? See [Updating](#updating).
+The full list is in the [release notes](docs/RELEASE_NOTES.md), with every older version. The app itself is still about 20 MB: every language is a download you only get if you use it. Updating? See [Updating](#updating).
 
 ## Features
 
@@ -89,7 +77,7 @@ Optional, in Settings › Typing & Autocorrect:
 | --- |
 | ![](docs/screenshots/49_multilingual.png) |
 
-Autocorrect and next-word predictions work in 48 languages: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian and Arabic, plus the 32 keyboards with HeliBoard layouts below. Korean has autocorrect and next-word predictions, Vietnamese has predictions. Add a second keyboard and write in both without switching: once a sentence is in Spanish, "amgo" becomes *amigo*. Missing accents are added too ("fur" → "für", "nao" → "não"). Everything runs on your phone. How well each language does is measured in [docs/multilanguage-benchmark.txt](docs/multilanguage-benchmark.txt).
+Autocorrect and next-word predictions work in every keyboard: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian and Arabic, Persian, Hindi, Thai, Vietnamese and Korean, plus the 32 keyboards with HeliBoard layouts below. Japanese and Chinese convert whole sentences. Add a second keyboard and write in both without switching: once a sentence is in Spanish, "amgo" becomes *amigo*. Missing accents are added too ("fur" → "für", "nao" → "não"). Everything runs on your phone. How well each language does is measured in [docs/multilanguage-benchmark.txt](docs/multilanguage-benchmark.txt).
 
 ### Keyboards for 55 languages
 | Keyboards | Turkish |
@@ -252,7 +240,7 @@ Pull requests adding or improving keyboard layouts for different languages would
 
 Settings › Software Update checks GitHub. When there's a new version, a small card shows the version, the download size and what's new. Tap **Update** and it downloads and installs. The first time, Android asks you to allow "Install unknown apps" for iOS Keyboard; the card takes you there, and the update carries on by itself when you come back.
 
-**Coming from 1.5.8 or newer (1.6.0 to 1.6.3 included):** 1.7.0 installs over it and keeps everything: settings, themes, layouts, learned words and downloaded languages. Only Settings looks different; the keyboard stays as you set it up. Languages you already downloaded get their new word lists by themselves, once, on Wi-Fi, and the old ones keep working until then.
+**Coming from 1.5.8 or newer (1.7.0 included):** 1.7.1 installs over it and keeps everything: settings, themes, layouts, learned words and downloaded languages. The keyboard stays as you set it up. Languages you already downloaded get their new word lists by themselves, once, on Wi-Fi, and the old ones keep working until then.
 
 **Coming from 1.5.7 or older:** from 1.5.8 on, every release is signed with the same permanent key, so updates install in place. Older versions were signed differently, and Android won't install over a different key (no app can get around that), so you need to reinstall once. The updater handles it: it backs up everything (settings, themes, key images, shortcuts, pinned clips, learned words and fixes) to `Downloads/iOSKeyboard-backup.json`, saves the new APK next to it and asks Android to remove the old copy. Install the saved APK, then tap **Settings › Restore Backup…**. You can also back up and restore by hand from the same section.
 
@@ -277,7 +265,8 @@ Settings › Software Update checks GitHub. When there's a new version, a small 
 | Teach it a typo | If autocorrect misses a word, fix it yourself (tap the right word in the bar, or delete and retype). Next time it fixes that typo for you |
 | Delete whole words | Hold delete and slide left to select words, let go to delete (Settings › Typing & Autocorrect › Swipe Left on ⌫ to Delete Words) |
 | Type a number without switching | Turn on **Settings › Languages & Layouts › Long-Press for Numbers**, then hold a key on the top row |
-| Korean, Japanese, Chinese | Korean jamo join into syllables as you type; Japanese Romaji becomes kana, Chinese Pinyin becomes characters, and the bar offers the words (tap one) |
+| Korean, Japanese, Chinese | Korean jamo join into syllables as you type. Japanese Romaji and Chinese Pinyin turn into whole sentences: space takes the first one, tap another in the bar, or open the arrow for all of them |
+| Vietnamese | Telex or VNI. Backspace deletes letters, z (Telex) or 0 (VNI) takes a tone away, and a tone key right after a finished word changes it |
 | Caps lock | Double-tap shift |
 | Paste from history | Tap the clipboard icon in the prediction bar; hold a clip to pin, copy or delete it |
 | Search emoji | Tap **Search Emoji** and type |
@@ -334,7 +323,7 @@ Everything here runs on your phone. Nothing you type is sent anywhere.
 
 **Glide typing** matches the shape of your swipe against about 90,000 words, and words you use often become swipeable too.
 
-**Languages**: English has the most work in it (165,000 words, built in). Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian and Arabic each download their own word list and next-word data the first time you use them. They fix about 9 in 10 typos in the tests (Russian and Ukrainian about 3 in 4, Arabic about half) and save 35–50% of keystrokes; the numbers per language are in [docs/multilanguage-benchmark.txt](docs/multilanguage-benchmark.txt). If you add more than one keyboard, you can mix languages in one message without switching, and once a sentence is clearly in one of your other languages, typos in it are fixed in that language.
+**Languages**: English has the most work in it (165,000 words, built in). Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian, Arabic and the other keyboards each download their own word list and next-word data the first time you use them. Most fix 8 or 9 in 10 typos in the tests (Russian and Ukrainian about 3 in 4) and save 35–50% of keystrokes; the numbers per language are in [docs/multilanguage-benchmark.txt](docs/multilanguage-benchmark.txt). If you add more than one keyboard, you can mix languages in one message without switching, and once a sentence is clearly in one of your other languages, typos in it are fixed in that language.
 
 The same dictionary can underline typos in other apps if you pick *iOS Keyboard* as Android's spell checker. Where the word lists come from is in [Credits](#credits) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -345,10 +334,12 @@ The same dictionary can underline typos in other apps if you pick *iOS Keyboard*
 Things being worked on. If you hit something that isn't here, please report it.
 
 - **Autocorrect and predictions** are decent for everyday English but not iOS level. Long or unusual words, names and mixed-language messages are where it slips most. It learns your words after you've typed them a few times. Badly mashed words are read from where your taps landed now; about 8 in 10 are fixed right away and the rest are suggested in the bar.
-- **Other languages get less.** English is the most accurate. The other languages are good on common words but miss more, Arabic and Greek most of all. Hindi, Thai, Japanese and Chinese have no autocorrect yet, just the layout. Korean autocorrect only fixes one slipped, doubled or missed key per word, and leaves alone any word it can't tell apart from a real one. Vietnamese has Telex, VNI and predictions but no autocorrect yet.
-- **The 1.7.0 languages are new.** Big languages (Czech, Greek, Hebrew, Romanian and more) have lists of up to 100,000 words. Afrikaans, Armenian, Sinhala, Tamil, Telugu, Filipino, Urdu and Georgian have small lists (a few thousand words or fewer), so autocorrect knows less there. Sinhala, Tamil, Telugu, Malayalam and Georgian have little next-word data. Better word lists are welcome.
-- **Japanese is basic.** Romaji turns into hiragana and the bar offers kanji, but it's a dictionary lookup, not a real Japanese input engine. It doesn't understand grammar, doesn't learn, and converts word by word. Some less common Romaji spellings don't convert. Long sentences need you to pick words piece by piece.
-- **Chinese is basic too.** Pinyin without tones, matched against a word list. Common words work, sentence-level guessing like on iOS doesn't, and rarer words may be missing.
+- **Other languages get a little less.** English is the most accurate. Most others fix 8 or 9 out of 10 slips in the tests; Sinhala about 7, Thai about 6. Languages with many word endings (Armenian, Georgian, Tamil, Telugu, Malayalam, Sinhala) leave a word alone when it could be a real form, so a few slips stay. Hindi and Urdu spellings that people write in several ways aren't changed.
+- **The word lists come from subtitles and web pages**, so names, slang and dialect words are where they miss most. Tell me the ones that annoy you.
+- **Japanese is good, not iOS level.** It gets about two thirds of everyday sentences completely right the first time and 95% of the characters. Rare names and long, formal sentences need a tap or two in the bar. There is no flick (kana) keyboard yet, only Romaji.
+- **Chinese too**: about 7 in 10 sentences are right the first time (94% of the characters). Simplified characters only, no Traditional, no handwriting and no nine-key Pinyin yet.
+- **Vietnamese autocorrect** only fixes a word that isn't a Vietnamese syllable. A wrong but real word ("bán" for "bạn") stays, and missing marks are offered in the bar, not added by themselves.
+- **Korean autocorrect** leaves alone any word it can't tell apart from a real one.
 - **Blur depends on your phone.** Android only lets apps blur what's behind them on Android 12+, and only when the phone allows it. Power Saving, "Reduce transparency/blur" in Accessibility, or the phone maker can switch it off. When that happens the glass stays frosted instead. Settings › Appearance tells you which it is.
 - **Spell check in other apps** has to be switched on by you (Android Settings › Spell checker › iOS Keyboard). It covers the languages you type in that have a big word list; the ones with small lists are left unchecked so good words aren't underlined.
 - **Writing Tools** without an AI service only does simple on-device fixes. The good stuff needs a key (Gemini's is free) or your own server.
@@ -361,13 +352,13 @@ Things being worked on. If you hit something that isn't here, please report it.
 - **Moving from 1.5.7 or older** needs one last reinstall because of the permanent signing key that came with 1.5.8. The updater backs everything up first (see [Updating](#updating)). From 1.5.8 on, updates install in place.
 - **Downloads need the internet once.** Other languages' word lists, the iOS emoji font and Translate languages download the first time you use them. Offline, you keep English and your phone's own emoji until you're back online.
 - **The APK is still about 20 MB.** Most of what's left is offline translation and offline dictation, which can't be downloaded separately yet.
-- A few people have reported **lag or heat** on some phones. 1.7.0 does about half the work for pages and glide typing, but I can't test every phone. If it happens to you, tell me the phone, the app, and whether turning off Blur helps.
+- A few people have reported **lag or heat** on some phones. 1.7.0 halved the work for pages and glide typing, but I can't test every phone. If it happens to you, tell me the phone, the app, and whether turning off Blur helps.
 
 
 ## Upcoming features (next update)
 
+- **A kana flick keyboard** for Japanese and **Traditional Chinese**.
 - **More of the badly mashed words fixed right away.**
-- **Bigger word lists** for the smaller 1.7.0 languages.
 
 ## Privacy
 
@@ -408,7 +399,13 @@ The screenshots in this README are drawn by the tests from the real keyboard, so
 - GIF search is Powered by [GIPHY](https://giphy.com) or [KLIPY](https://klipy.com), with your own key.
 - [Google ML Kit](https://developers.google.com/ml-kit/language/translation) on-device translation.
 - The emoji list comes from Unicode's [emoji-test.txt](https://unicode.org/Public/emoji/16.0/emoji-test.txt) (Unicode License).
-- [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (CC BY-SA 4.0) and [CC-CEDICT](https://cc-cedict.org) (CC BY-SA 4.0) for Japanese and Chinese word suggestions.
+- [Mozc](https://github.com/google/mozc) (BSD 3-Clause), the open-source side of Google Japanese Input: the words and grammar costs behind Japanese. Its words build on IPAdic by the Nara Institute of Science and Technology.
+- [rime-ice](https://github.com/iDvel/rime-ice) by iDvel (GPL-3.0), made for the [Rime](https://rime.im) input method: the Chinese words and their Pinyin.
+- [OPUS](https://opus.nlpl.eu) with [OpenSubtitles](https://www.opensubtitles.org) and NLLB: the everyday text that word lists and next-word data are counted from.
+- [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) (word lists CC0): Thai words, and the idea for how Thai text is split.
+- [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and [CC-CEDICT](https://cc-cedict.org) (CC BY-SA 4.0): the Japanese and Chinese words of the versions before 1.7.1.
+- [Esensats](https://github.com/Esensats): a long list of bug reports and pull requests behind 1.7.0, from the Kazakh keyboard and the spell checker to predictive key taps, the AI service settings and clipboard fixes. Thank you!
+- [duckman142](https://github.com/duckman142) for the detailed Vietnamese report that led to the 1.7.1 fixes.
 - [Coopsec161](https://github.com/Coopsec161) — the flush bottom-edge fix, German keyboard, auto-capitalization and the iOS-style settings dialogs come from [their fork](https://github.com/Coopsec161/ios-keyboard-android). Thanks!
 - **Testers**: big thanks to everyone who tests pre-releases and reports bugs. A lot of the fixes in each version come straight from their reports.
 

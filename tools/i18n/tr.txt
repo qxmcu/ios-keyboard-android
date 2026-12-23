@@ -966,3 +966,5 @@ Yapay zekâ hizmeti başka bir adrese yönlendirdi. Son adresi Klavye Ayarları 
 Bir kısayol yazın
 Kısayolda boşluk olamaz
 Bu kısayol çok uzun
+Daha fazla…
+Bir klavyeye kendi kelimelerinizi ekleyin: her satırda bir kelime olan metin dosyası

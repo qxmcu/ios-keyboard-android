@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "Dịch vụ AI đã chuyển hướng sang địa chỉ khác. Nhập địa chỉ cuối cùng trong Cài đặt bàn phím › Công cụ viết › Dịch vụ AI.",
 "Type a shortcut": "Nhập phím tắt",
 "A shortcut can’t have spaces in it": "Phím tắt không được có dấu cách",
-"That shortcut is too long": "Phím tắt đó quá dài"
+"That shortcut is too long": "Phím tắt đó quá dài",
+"More…": "Thêm…",
+"Add your own words to a keyboard: a text file, one word per line": "Thêm từ của riêng bạn vào bàn phím: một tệp văn bản, mỗi dòng một từ"
 }

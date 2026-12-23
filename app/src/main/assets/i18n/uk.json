@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "ШІ-сервіс переспрямував на іншу адресу. Вкажіть кінцеву адресу в «Налаштування клавіатури › Інструменти письма › ШІ-сервіс».",
 "Type a shortcut": "Введіть скорочення",
 "A shortcut can’t have spaces in it": "У скороченні не може бути пробілів",
-"That shortcut is too long": "Це скорочення задовге"
+"That shortcut is too long": "Це скорочення задовге",
+"More…": "Більше…",
+"Add your own words to a keyboard: a text file, one word per line": "Додайте свої слова до клавіатури: текстовий файл, одне слово в рядку"
 }

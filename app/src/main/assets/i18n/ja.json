@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "AIサービスが別のアドレスに転送しました。最終的なアドレスを「キーボード設定」›「作文ツール」›「AIサービス」に入力してください。",
 "Type a shortcut": "ショートカットを入力してください",
 "A shortcut can’t have spaces in it": "ショートカットにスペースは使えません",
-"That shortcut is too long": "ショートカットが長すぎます"
+"That shortcut is too long": "ショートカットが長すぎます",
+"More…": "その他…",
+"Add your own words to a keyboard: a text file, one word per line": "キーボードに自分の単語を追加：1行に1語のテキストファイル"
 }

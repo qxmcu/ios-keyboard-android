@@ -249,4 +249,4 @@ ko | – | – | 13.1% | 22.7% | (0.0% / 0.0%)
 
 ## Still not done
 
-Vietnamese, Hindi and Thai autocorrect. Korean autocorrect fixes one edit per word only.
+(1.7.1 added Vietnamese, Hindi and Thai autocorrect, and two slips per word in Korean.)

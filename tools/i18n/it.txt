@@ -966,3 +966,5 @@ Il servizio IA ha reindirizzato a un altro indirizzo. Inserisci l’indirizzo fi
 Scrivi un’abbreviazione
 Un’abbreviazione non può contenere spazi
 Questa abbreviazione è troppo lunga
+Altro…
+Aggiungi parole tue a una tastiera: un file di testo, una parola per riga

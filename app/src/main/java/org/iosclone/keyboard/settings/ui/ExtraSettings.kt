@@ -789,7 +789,7 @@ fun WordListsSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
     IOSGroupedCard {
         IOSSettingsActionRow(
             title = "Import Word List",
-            subtitle = "Add your own words to a keyboard: a text file, one word per line. Hindi and Thai use it for autocorrect too",
+            subtitle = "Add your own words to a keyboard: a text file, one word per line",
             onClick = {
                 val langs = prefs.enabledLanguages.filter { ImportedDictionaries.canImport(it) }.ifEmpty { LanguageLayout.entries.filter { ImportedDictionaries.canImport(it) } }
                 dialogs.sheet(IOSActionSheetSpec("Import Word List", langs.map { it.localName }) { which ->

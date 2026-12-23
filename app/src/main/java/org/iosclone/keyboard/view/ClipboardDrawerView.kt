@@ -189,6 +189,7 @@ class ClipboardDrawerView @JvmOverloads constructor(
         updateInputField()
     }
 
+    fun typedInput(): String = inputText
     fun appendInput(text: String) { inputText += text; inputChanged() }
     fun deleteInputChar() { if (inputText.isNotEmpty()) { inputText = inputText.dropLast(1); inputChanged() } }
 

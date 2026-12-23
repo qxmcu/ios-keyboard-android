@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "أعادت خدمة الذكاء الاصطناعي التوجيه إلى عنوان آخر. ضع العنوان النهائي في إعدادات لوحة المفاتيح › أدوات الكتابة › خدمة الذكاء الاصطناعي.",
 "Type a shortcut": "اكتب اختصارًا",
 "A shortcut can’t have spaces in it": "لا يمكن أن يحتوي الاختصار على مسافات",
-"That shortcut is too long": "هذا الاختصار طويل جدًا"
+"That shortcut is too long": "هذا الاختصار طويل جدًا",
+"More…": "المزيد…",
+"Add your own words to a keyboard: a text file, one word per line": "أضف كلماتك الخاصة إلى لوحة مفاتيح: ملف نصي بكلمة في كل سطر"
 }

@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "Yapay zekâ hizmeti başka bir adrese yönlendirdi. Son adresi Klavye Ayarları › Yazma Araçları › Yapay Zekâ Hizmeti bölümüne girin.",
 "Type a shortcut": "Bir kısayol yazın",
 "A shortcut can’t have spaces in it": "Kısayolda boşluk olamaz",
-"That shortcut is too long": "Bu kısayol çok uzun"
+"That shortcut is too long": "Bu kısayol çok uzun",
+"More…": "Daha fazla…",
+"Add your own words to a keyboard: a text file, one word per line": "Bir klavyeye kendi kelimelerinizi ekleyin: her satırda bir kelime olan metin dosyası"
 }

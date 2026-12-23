@@ -50,23 +50,89 @@ class VietnameseTypingTest {
         assertEquals("pas ", h.text)
     }
 
-    @Test fun backspaceUndoesTheChangeOnce() {
+    // ---- issue #31
+
+    @Test fun backspaceDeletesLetters_neverBringsTheKeysBack() {
         val h = harness()
-        h.type("vieetj ")
-        assertEquals("việt ", h.text)
-        h.type("\b")
-        assertEquals("vieetj", h.text)
-        h.type("\b")
-        assertEquals("vieet", h.text)
+        h.type("chaof ")
+        assertEquals("chào ", h.text)
+        h.type("\b"); assertEquals("chào", h.text)
+        h.type("\b"); assertEquals("chà", h.text)
+        h.type("o "); assertEquals("chào ", h.text)
     }
 
     @Test fun backspaceWhileComposing() {
         val h = harness()
         h.type("vieetj")
         assertEquals("việt", h.text)
-        h.type("\b")
-        assertEquals("việt".let { "viêt" }, h.text)
-        assertEquals("vieet", h.service.vietRawForTest())
+        h.type("\b"); assertEquals("việ", h.text)
+        h.type("c "); assertEquals("việc ", h.text)
+    }
+
+    @Test fun wordsFromTheReport() {
+        val h = harness()
+        for ((keys, want) in listOf("dduowcj" to "được", "vddeef" to "vđề")) {
+            h.type("$keys "); assertTrue("$keys: ${h.text}", h.text.endsWith("$want "))
+        }
+        h.type("chaofg"); assertTrue(h.text, h.text.endsWith(" chàog"))
+        h.type("\b "); assertTrue(h.text, h.text.endsWith(" chào "))
+    }
+
+    @Test fun aFinishedWordCanStillGetATone() {
+        val h = harness(); h.reportSelectionChanges()
+        h.type("chao \bf "); assertEquals("chào ", h.text)
+        h.field.setText("toi duoc di"); h.field.setSelection(8); h.idle(50)
+        h.type("wj"); assertEquals("toi dược di", h.text)
+        h.type("z"); assertEquals("toi dươc di", h.text)
+        // In the middle of a word letters stay letters.
+        h.field.setText("chao"); h.field.setSelection(2); h.idle(50)
+        h.type("f"); assertEquals("chfao", h.text)
+    }
+
+    @Test fun aSentMessageDoesNotComeBack() {
+        val langs = listOf(LanguageLayout.VIETNAMESE to "xin chaof", LanguageLayout.KOREAN to "안녕ㅎㅏㄴ", LanguageLayout.JAPANESE to "konnichiha", LanguageLayout.CHINESE_PINYIN to "nihao")
+        for ((lang, keys) in langs) for (restarts in listOf(false, true)) {
+            val h = harness { enabledLanguages = listOf(lang); activeLanguage = lang }
+            h.reportSelectionChanges()
+            h.type(keys.filter { lang != LanguageLayout.KOREAN || it.code in 0x3131..0x3163 }); h.idle(50)
+            assertTrue("$lang is composing", h.service.isComposing())
+            h.field.setText("")
+            if (restarts) { h.service.onStartInput(h.info, true); h.service.onStartInputView(h.info, true) }
+            h.idle(100)
+            assertEquals("$lang, restart $restarts", "", h.text)
+            if (lang == LanguageLayout.VIETNAMESE) { h.type("chaof "); assertEquals("chào ", h.text) }
+        }
+    }
+
+    @Test fun worksInAppsThatRestartOrReportEveryLetter() {
+        val h = harness(); h.reportSelectionChanges()
+        for (c in "Xin chaof, nguowif Vieetj ") { h.type("$c"); h.service.onStartInput(h.info, true); h.service.onStartInputView(h.info, true); h.idle(30) }
+        assertEquals("Xin chào, người Việt ", h.text)
+    }
+
+    @Test fun translateTypesVietnamese() {
+        val h = harness { translationEnabled = true }
+        h.service.translator = object : org.iosclone.keyboard.translate.KeyboardTranslator {
+            override suspend fun prepare(from: String, to: String) {}
+            override suspend fun translate(text: String, from: String, to: String) = "[$from>$to] $text"
+        }
+        h.service.startTranslate(); h.settle()
+        val panel = h.service.translatePanelForTest()!!
+        h.type("xin chaofg"); assertEquals("xin chàog", panel.sourceText)
+        h.type("\b"); h.settle(); assertEquals("xin chào", panel.sourceText)
+        assertTrue(panel.translationText, panel.translationText.startsWith("[vi>") && panel.translationText.endsWith("] xin chào"))
+        h.type(" \b\b"); assertEquals("xin chà", panel.sourceText)
+        h.type("o test ok"); assertEquals("xin chào test ok", panel.sourceText)
+        assertEquals("nothing reached the app", "", h.text)
+    }
+
+    @Test fun translateTypesKorean() {
+        val h = harness { translationEnabled = true; enabledLanguages = listOf(LanguageLayout.KOREAN); activeLanguage = LanguageLayout.KOREAN }
+        h.service.startTranslate(); h.settle()
+        val panel = h.service.translatePanelForTest()!!
+        h.type("ㅎㅏㄴㄱㅡㄹ"); assertEquals("한글", panel.sourceText)
+        h.type("\b"); assertEquals("한그", panel.sourceText)
+        h.type(" ㄱ"); assertEquals("한그 ㄱ", panel.sourceText)
     }
 
     @Test fun barOffersTheRawKeys() {

@@ -966,3 +966,5 @@ El servicio de IA redirigió a otra dirección. Pon la dirección final en Ajust
 Escribe un atajo
 Un atajo no puede tener espacios
 Ese atajo es demasiado largo
+Más…
+Añade tus propias palabras a un teclado: un archivo de texto, una palabra por línea

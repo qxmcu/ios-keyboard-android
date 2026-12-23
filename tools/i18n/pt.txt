@@ -966,3 +966,5 @@ O serviço de IA redirecionou para outro endereço. Coloque o endereço final em
 Digite um atalho
 Um atalho não pode ter espaços
 Esse atalho é longo demais
+Mais…
+Adicione suas palavras a um teclado: um arquivo de texto, uma palavra por linha

@@ -9,6 +9,7 @@ import android.content.Context
 internal object VietnameseWords {
     private const val ENGLISH_TOP = 20_000
     @Volatile private var english: Set<String>? = null
+    @Volatile private var sorted: Array<String> = emptyArray()
     private val lock = Any()
 
     /** Loads the list in the background (called when the Vietnamese keyboard opens). */
@@ -19,6 +20,13 @@ internal object VietnameseWords {
     }
 
     fun isEnglish(context: Context, word: String): Boolean = word in load(context.applicationContext)
+
+    /** An English word or the start of one. While typing: false until the list is loaded, never waits for it. */
+    fun startsEnglish(part: String): Boolean {
+        val list = sorted
+        val i = list.binarySearch(part)
+        return i >= 0 || list.getOrNull(-i - 1)?.startsWith(part) == true
+    }
 
     private fun load(context: Context): Set<String> {
         english?.let { return it }
@@ -34,6 +42,7 @@ internal object VietnameseWords {
                     }
                 }
             } catch (_: Exception) {}
+            sorted = set.toTypedArray().also { it.sort() }
             english = set
             return set
         }

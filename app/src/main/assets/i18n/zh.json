@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "AI 服务重定向到了其他地址。请在“键盘设置”›“写作工具”›“AI 服务”中填写最终地址。",
 "Type a shortcut": "请输入快捷短语",
 "A shortcut can’t have spaces in it": "快捷短语不能包含空格",
-"That shortcut is too long": "该快捷短语太长"
+"That shortcut is too long": "该快捷短语太长",
+"More…": "更多…",
+"Add your own words to a keyboard: a text file, one word per line": "为键盘添加你自己的词：每行一个词的文本文件"
 }

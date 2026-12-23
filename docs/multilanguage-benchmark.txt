@@ -16,3 +16,27 @@ ru | 94.5% | 0.0% | 28.4% | 42.4% | (0.0% / 29.8%)
 uk | 95.2% | 0.0% | 28.4% | 41.9% | (0.0% / 29.5%)
 ar | 82.5% | 0.0% | 19.8% | 34.2% | (0.0% / 25.5%)
 ko | – | – | 13.1% | 22.7% | (0.0% / 0.0%)
+
+1.7.1: languages of tools/build_text_lists.py
+lang | typos fixed | real words changed | next word in bar | keystrokes saved
+af | 91.5% | 0.0% | 38.9% | 47.0%
+bn | 86.5% | 0.0% | 23.3% | 41.6%
+el | 82.0% | 0.0% | 28.9% | 44.1%
+ar | 83.0% | 0.0% | 19.8% | 34.8%
+hi | 80.5% | 1.5% | 32.3% | 43.3%
+hy | 90.5% | 0.0% | 39.7% | 50.9%
+ka | 84.5% | 0.0% | 35.2% | 52.2%
+ml | 99.0% | 0.0% | 15.3% | 46.5%
+si | 72.5% | 0.0% | 18.8% | 38.3%
+ta | 93.0% | 0.0% | 18.7% | 46.3%
+te | 92.5% | 0.0% | 21.9% | 44.1%
+tl | 89.0% | 0.0% | 38.5% | 51.7%
+ur | 79.5% | 0.0% | 29.7% | 41.2%
+
+1.7.1: slips fixed in languages with their own way of finding words (neighbouring key, held-out sentences)
+vi | 94% fixed | under 1% of the slips fixed wrongly | 0.1% of right words changed
+th | 62% fixed | 1% of the slips fixed wrongly | 0% of right sentences changed
+
+1.7.1: sentences converted right the first time | characters right
+ja | 65.7% | 95%
+zh | 70% | 94%

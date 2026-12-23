@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "El servicio de IA redirigió a otra dirección. Pon la dirección final en Ajustes del teclado › Herramientas de escritura › Servicio de IA.",
 "Type a shortcut": "Escribe un atajo",
 "A shortcut can’t have spaces in it": "Un atajo no puede tener espacios",
-"That shortcut is too long": "Ese atajo es demasiado largo"
+"That shortcut is too long": "Ese atajo es demasiado largo",
+"More…": "Más…",
+"Add your own words to a keyboard: a text file, one word per line": "Añade tus propias palabras a un teclado: un archivo de texto, una palabra por línea"
 }

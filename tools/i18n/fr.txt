@@ -966,3 +966,5 @@ Le service d’IA a redirigé vers une autre adresse. Indiquez l’adresse final
 Saisissez un raccourci
 Un raccourci ne peut pas contenir d’espaces
 Ce raccourci est trop long
+Plus…
+Ajoutez vos propres mots à un clavier : un fichier texte, un mot par ligne

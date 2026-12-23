@@ -966,3 +966,5 @@ AI-tjenesten omdirigerede til en anden adresse. Angiv den endelige adresse i Tas
 Skriv en genvej
 En genvej kan ikke indeholde mellemrum
 Genvejen er for lang
+Mere…
+Tilføj dine egne ord til et tastatur: en tekstfil, ét ord pr. linje

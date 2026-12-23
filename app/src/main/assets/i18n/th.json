@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "บริการ AI เปลี่ยนเส้นทางไปยังที่อยู่อื่น ใส่ที่อยู่สุดท้ายใน การตั้งค่าแป้นพิมพ์ › เครื่องมือการเขียน › บริการ AI",
 "Type a shortcut": "พิมพ์คำย่อ",
 "A shortcut can’t have spaces in it": "คำย่อมีช่องว่างไม่ได้",
-"That shortcut is too long": "คำย่อนั้นยาวเกินไป"
+"That shortcut is too long": "คำย่อนั้นยาวเกินไป",
+"More…": "เพิ่มเติม…",
+"Add your own words to a keyboard: a text file, one word per line": "เพิ่มคำของคุณเองให้แป้นพิมพ์: ไฟล์ข้อความ หนึ่งคำต่อบรรทัด"
 }

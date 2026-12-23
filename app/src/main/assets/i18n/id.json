@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "Layanan AI mengalihkan ke alamat lain. Masukkan alamat akhirnya di Pengaturan Keyboard › Alat Penulisan › Layanan AI.",
 "Type a shortcut": "Ketik pintasan",
 "A shortcut can’t have spaces in it": "Pintasan tidak boleh berisi spasi",
-"That shortcut is too long": "Pintasan itu terlalu panjang"
+"That shortcut is too long": "Pintasan itu terlalu panjang",
+"More…": "Lainnya…",
+"Add your own words to a keyboard: a text file, one word per line": "Tambahkan kata Anda sendiri ke keyboard: file teks, satu kata per baris"
 }

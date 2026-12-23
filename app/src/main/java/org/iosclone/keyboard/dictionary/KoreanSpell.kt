@@ -6,8 +6,9 @@ import kotlin.math.ln
 
 /**
  * Korean spelling fixes on the keys typed (2-beolsik jamo), not on syllables: 한 is ㅎㅏㄴ, so a
- * slip onto a neighbouring key is one edit. One edit away at most (a neighbouring key, a key
- * typed twice or missed, two keys swapped), ranked by word count, like a noisy-channel speller.
+ * slip onto a neighbouring key is one edit. One edit away (a neighbouring key, a key typed twice
+ * or missed, two keys swapped), or two neighbouring keys in a long word, ranked by word count,
+ * like a noisy-channel speller.
  *
  * Korean words take particles and endings (학교 + 에서), so most real words aren't in any list. A
  * word is left alone when it splits into a known stem and a common ending, learned from the list.
@@ -56,11 +57,51 @@ class KoreanSpell(words: Array<String>, private val counts: LongArray) {
     fun fix(word: String, keys: Map<Char, KeyCenter>?, kw: Float): Pair<String?, List<String>> {
         if (looksReal(word)) return null to emptyList()
         val c = candidates(word, keys, kw)
-        val top = c.firstOrNull() ?: return null to emptyList()
+        fun count(w: String) = byKeys[keysOf(w)]?.let { counts[it] } ?: 0L
+        val top = c.firstOrNull()
         // Only common words are fixed into (a rare one is likelier a real word we don't know).
-        val sure = counts[byKeys[keysOf(top.first)] ?: 0] >= MIN_COUNT && (c.size == 1 || top.second - c[1].second >= MARGIN)
-        return (if (sure) top.first else null) to c.take(3).map { it.first }
+        if (top != null) {
+            val sure = count(top.first) >= MIN_COUNT && (c.size == 1 || top.second - c[1].second >= MARGIN)
+            return (if (sure) top.first else null) to c.take(3).map { it.first }
+        }
+        // 1.7.1: the slip is in the word before a particle or ending (핮교에서 → 학교에서).
+        val twoSlips = twoSlips(word, keys, kw)
+        if (twoSlips.isNotEmpty() && counts[twoSlips[0]] >= MIN_COUNT * 25 && (twoSlips.size == 1 || counts[twoSlips[0]] > counts[twoSlips[1]] * 4))
+            return wordsArr[twoSlips[0]] to twoSlips.take(3).map { wordsArr[it] }
+        val withEnding = ArrayList<Pair<String, Double>>()
+        for (n in 1..3) if (word.length > n + 1) {
+            val end = word.substring(word.length - n); if (end !in endings) continue
+            for ((w, s) in candidates(word.substring(0, word.length - n), keys, kw).take(3)) if (w.length > 1 && w in stems) withEnding += (w + end) to s
+        }
+        val e = withEnding.sortedByDescending { it.second }.distinctBy { it.first }
+        if (e.isNotEmpty()) {
+            val stem = candidatesCount(e[0].first)
+            val sure = stem >= MIN_COUNT * 5 && (e.size == 1 || e[0].second - e[1].second >= MARGIN)
+            return (if (sure) e[0].first else null) to e.take(3).map { it.first }
+        }
+        return null to twoSlips.take(3).map { wordsArr[it] }
     }
+
+    /** Words two neighbouring keys away, commonest first; only for words long enough to still be told apart. */
+    private fun twoSlips(word: String, keys: Map<Char, KeyCenter>?, kw: Float): List<Int> {
+        val s = keysOf(word) ?: return emptyList()
+        if (s.length !in 8..18) return emptyList()
+        val all = keys?.keys?.filter { it in JAMO_KEYS }?.plus(SHIFTED.values)?.distinct() ?: JAMO_KEYS.toList()
+        val near = s.map { neighbours(it, keys, kw, all) }
+        val two = HashSet<Int>(); val b = StringBuilder(s)
+        for (i in s.indices) {
+            for (x in near[i]) {
+                b.setCharAt(i, x)
+                for (j in i + 1 until s.length) { for (y in near[j]) { b.setCharAt(j, y); byKeys[b.toString()]?.let { two += it } }; b.setCharAt(j, s[j]) }
+            }
+            b.setCharAt(i, s[i])
+        }
+        return two.sortedByDescending { counts[it] }
+    }
+
+    /** How common the word is that [word] is made of (without its ending). */
+    private fun candidatesCount(word: String): Long =
+        (1..3).filter { word.length > it }.maxOf { n -> byKeys[keysOf(word.substring(0, word.length - n))]?.let { counts[it] } ?: 0L }
 
     private fun neighbours(c: Char, keys: Map<Char, KeyCenter>?, kw: Float, all: List<Char>): List<Char> {
         val base = UNSHIFT[c] ?: c

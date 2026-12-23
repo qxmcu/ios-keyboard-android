@@ -966,3 +966,5 @@ Usługa AI przekierowała na inny adres. Wpisz ostateczny adres w Ustawienia kla
 Wpisz skrót
 Skrót nie może zawierać spacji
 Ten skrót jest za długi
+Więcej…
+Dodaj własne słowa do klawiatury: plik tekstowy, jedno słowo w wierszu

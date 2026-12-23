@@ -966,5 +966,7 @@
 "The AI service redirected to a different address. Put the final address in Keyboard Settings › Writing Tools › AI Service.": "AI-tjenesten omdirigerede til en anden adresse. Angiv den endelige adresse i Tastaturindstillinger › Skriveværktøjer › AI-tjeneste.",
 "Type a shortcut": "Skriv en genvej",
 "A shortcut can’t have spaces in it": "En genvej kan ikke indeholde mellemrum",
-"That shortcut is too long": "Genvejen er for lang"
+"That shortcut is too long": "Genvejen er for lang",
+"More…": "Mere…",
+"Add your own words to a keyboard: a text file, one word per line": "Tilføj dine egne ord til et tastatur: en tekstfil, ét ord pr. linje"
 }

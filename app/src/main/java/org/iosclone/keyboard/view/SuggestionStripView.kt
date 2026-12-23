@@ -87,6 +87,9 @@ class SuggestionStripView @JvmOverloads constructor(
      */
     var autofillActive = false
         set(v) { if (field != v) { field = v; invalidate() } }
+    /** Japanese / Chinese candidates cover the bar: only its background is drawn. */
+    var covered = false
+        set(v) { if (field != v) { field = v; invalidate() } }
     /** Width kept free at the right end for the password manager's own icon. */
     var reservedRight = 0
         set(v) { if (field != v) { field = v; invalidate() } }
@@ -284,7 +287,7 @@ class SuggestionStripView @JvmOverloads constructor(
         }
         accentItems?.let { drawAccentBar(canvas, it); return }
         loupeBefore?.let { drawLoupe(canvas, it, loupeAfter); return }
-        if (autofillActive && status == null) return
+        if (covered || autofillActive && status == null) return
 
         leftButton?.let { drawBarButton(canvas, it, orbRect, pressed == ORB) }
         rightButton?.let { drawBarButton(canvas, it, clipRect, pressed == CLIP) }

@@ -966,3 +966,5 @@ The AI service redirected to a different address. Put the final address in Keybo
 Type a shortcut
 A shortcut can’t have spaces in it
 That shortcut is too long
+More…
+Add your own words to a keyboard: a text file, one word per line

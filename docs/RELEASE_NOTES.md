@@ -1,3 +1,39 @@
+## What's new in 1.7.1
+
+The app is still about 20 MB. Every language is a separate download that you only get if you use it.
+
+### Vietnamese
+- **Words come out right**: "dduowcj" gives "được", "vddeef" gives "vđề".
+- **Backspace deletes letters** and never brings the typed keys back ("chào" no longer turns into "chaof"). Only z (Telex) or 0 (VNI) takes a tone away.
+- **Fix a word without retyping it**: put the cursor after a finished word and add a tone or a mark.
+- **A sent message stays sent**: the last word no longer comes back in Messenger and similar apps.
+- **Autocorrect**: a slip that makes no Vietnamese word is fixed when you press space ("khôbg" → "không"). Delete brings back what you typed. English words, names and short forms like "vđề" or "ntn" are left alone.
+- **Forgotten marks** are offered in the bar ("khong" → "không").
+- **Vietnamese and Korean also work in the keyboard's own boxes**, such as Translate, emoji search and clipboard names. The Translate button now lists every language, under More….
+
+### Japanese and Chinese
+- **Whole sentences**: they are converted with grammar in mind instead of word by word. In our tests about 65% of Japanese and 70% of Chinese sentences are completely right the first time, with 95% and 94% of the characters.
+- **It learns**: what you pick comes first next time. Reset Keyboard Dictionary forgets it, and Incognito Mode never learns.
+- **A real candidate bar**: scroll it, or tap the arrow to see everything over the keys.
+- **Their own punctuation** (。、「」？！), with the plain signs on long-press.
+- **Pinyin slips** ("nihoa"), first letters ("nh") and apostrophes ("xi'an") work, and so do rarer Romaji spellings ("wiki", "matcha", "tse").
+
+### More languages done properly
+- **Hindi and Thai have autocorrect and predictions.** Thai is split into words by itself, so the bar completes the last word even though there are no spaces.
+- **Bigger word lists**: Tamil, Telugu, Sinhala, Bengali and Georgian now have about 100,000 words, Armenian 80,000, Malayalam 60,000, Afrikaans 46,000, Filipino 35,000 and Urdu 30,000. Most had only a few thousand. All of them predict the next word.
+- **Arabic and Greek** know more words and fix more slips (Greek from 72% to 82% in our test).
+- **Word endings**: Armenian, Georgian, Tamil, Telugu, Malayalam and Sinhala words are no longer "corrected" when they are just a form the list doesn't have.
+- **Korean** fixes two slips in a long word, and slips in front of particles.
+- **Missing letters**: Bengali can type য, ড়, ঢ় and য়, Sinhala its long and combined vowels (ආ ඇ ඒ ේ ො ෝ), Hindi ऑ, ॉ and the dotted letters.
+
+### Fixes
+- **The prediction bar and autocorrect show up in more apps**: search boxes, comment boxes, and apps that restart the text field while you type.
+- After an app clears or changes the text, the next word is checked again.
+
+### Updating from an older version
+- **Everything stays**: settings, themes, layouts, learned words and downloaded languages.
+- **Languages you already downloaded get their new word lists by themselves**, once, on Wi-Fi. The old list keeps working until the new one is there.
+
 ## What's new in 1.7.0
 
 Everything new is off (or looks exactly as before) until you turn it on. Nothing new goes over the network unless you turn it on. (The number pad, predictions in search boxes, predictive key taps and the new Settings are on from the start.)

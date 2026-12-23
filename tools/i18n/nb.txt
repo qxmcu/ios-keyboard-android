@@ -966,3 +966,5 @@ AI-tjenesten sendte videre til en annen adresse. Legg inn den endelige adressen 
 Skriv en snarvei
 En snarvei kan ikke ha mellomrom
 Snarveien er for lang
+Mer…
+Legg til egne ord i et tastatur: en tekstfil, ett ord per linje

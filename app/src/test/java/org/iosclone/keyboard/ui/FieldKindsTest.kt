@@ -51,16 +51,49 @@ class FieldKindsTest {
         assertEquals("nothing was learned", "tomorow tomorrow ", h.text.lowercase())
     }
 
-    @Test fun otherQuietFields_stayQuiet() {
+    @Test fun quietFields_offerWords_neverReplaceThem() {
         val h = TypingHarness(quiet, EditorInfo.IME_ACTION_DONE)
-        h.tapType("tomorow ")
-        assertTrue(h.suggestions.toString(), words(h).isEmpty())
+        h.tapType("tomorow")
+        assertTrue(h.suggestions.toString(), h.suggestions.any { it.equals("tomorrow", true) })
+        h.tapType(" ")
         assertEquals("tomorow ", h.text.lowercase())
         for (v in listOf(InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) {
             val p = TypingHarness(quiet or v, EditorInfo.IME_ACTION_SEARCH)
             p.tapType("tomorow ")
             assertTrue(words(p).isEmpty()); assertEquals("tomorow ", p.text)
         }
+    }
+
+    /** Comment and chat boxes that ask for no suggestions still get fixes (iOS). */
+    @Test fun quietMessageBoxes_correct() {
+        for ((type, action) in listOf(quiet or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE to EditorInfo.IME_ACTION_NONE,
+            quiet to EditorInfo.IME_ACTION_SEND, quiet or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE to EditorInfo.IME_ACTION_DONE)) {
+            val h = TypingHarness(type, action)
+            h.tapType("see you tomorow ")
+            assertEquals("see you tomorrow ", h.text.lowercase())
+        }
+    }
+
+    /** Some apps restart the box after every letter; the bar and autocorrect go on. */
+    @Test fun boxRestartedAfterEveryLetter_stillPredictsAndCorrects() {
+        val h = TypingHarness(text, EditorInfo.IME_ACTION_DONE); h.reportSelectionChanges()
+        fun type(s: String) = s.forEach { c ->
+            h.tapType("$c"); h.service.onStartInput(h.info, true); h.service.onStartInputView(h.info, true); h.idle(30)
+        }
+        type("see you tomorow")
+        assertTrue(h.suggestions.toString(), h.suggestions.any { it.equals("tomorrow", true) })
+        type(" "); assertEquals("see you tomorrow ", h.text.lowercase())
+        h.type("\b"); assertEquals("undo still works", "see you tomorow", h.text.lowercase())
+        // The app empties the box: nothing is left over.
+        h.field.setText(""); h.service.onStartInput(h.info, true); h.service.onStartInputView(h.info, true); h.idle(30)
+        type("helo "); assertEquals("hello ", h.text.lowercase())
+    }
+
+    @Test fun cursorPutAtTheEndOfAWord_goesOnWithIt() {
+        val h = TypingHarness(text, EditorInfo.IME_ACTION_DONE)
+        h.field.setText("see tomoro"); h.field.setSelection(10); h.settle()
+        h.tapType("w ")
+        assertEquals("see tomorrow ", h.text.lowercase())
     }
 
     @Test fun addressBar_offersWords_neverCorrects() {

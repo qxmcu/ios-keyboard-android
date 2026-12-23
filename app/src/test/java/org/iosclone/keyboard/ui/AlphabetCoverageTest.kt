@@ -13,7 +13,8 @@ class AlphabetCoverageTest {
         LanguageLayout.QWERTY to "en", LanguageLayout.SPANISH to "es", LanguageLayout.AZERTY to "fr", LanguageLayout.QWERTZ to "de",
         LanguageLayout.CYRILLIC to "ru", LanguageLayout.ITALIAN to "it", LanguageLayout.PORTUGUESE to "pt", LanguageLayout.DUTCH to "nl",
         LanguageLayout.POLISH to "pl", LanguageLayout.SWEDISH to "sv", LanguageLayout.NORWEGIAN to "no", LanguageLayout.DANISH to "da",
-        LanguageLayout.TURKISH to "tr", LanguageLayout.INDONESIAN to "id", LanguageLayout.UKRAINIAN to "uk"
+        LanguageLayout.TURKISH to "tr", LanguageLayout.INDONESIAN to "id", LanguageLayout.UKRAINIAN to "uk",
+        LanguageLayout.HINDI to "hi", LanguageLayout.THAI to "th", LanguageLayout.PERSIAN to "fa"
     ) + org.iosclone.keyboard.layout.ImportedLayouts.specs.mapValues { it.value.code }
 
     /** Arabic, Hindi, Thai, Korean have no word list: check their full alphabets. */
@@ -52,9 +53,11 @@ class AlphabetCoverageTest {
                 .filter { w -> if (cyr) w.all { it in '\u0400'..'\u04FF' } else w.none { it in '\u0400'..'\u04FF' } }
                 .filter { w -> lang != LanguageLayout.UKRAINIAN || w.none { it in "ъыэё" } }
                 .filter { w -> lang != LanguageLayout.CYRILLIC || w.all { it in "абвгдеёжзийклмнопрстуфхцчшщъыьэюя-" } }
-                .flatMap { it.filter { c -> c.isLetter() }.map { c -> c.toString() } }.toSet()
+                .flatMap { it.filter { c -> c.isLetter() && c != 'ـ' || c in '\u0900'..'\u0DFF' }.map { c -> c.toString() } }.toSet()
             val ok = typeable(lang)
-            val miss = chars.filter { it !in ok && it.lowercase() !in ok }
+            // Vowel signs can also be typed in their parts.
+            fun parts(c: String) = java.text.Normalizer.normalize(c, java.text.Normalizer.Form.NFD).let { d -> d.length > 1 && d.all { it.toString() in ok } }
+            val miss = chars.filter { it !in ok && it.lowercase() !in ok && !parts(it) }
             if (miss.isNotEmpty()) missing += "$lang: ${miss.sorted().joinToString("")}"
         }
         for ((lang, abc) in alphabets) {
