@@ -136,6 +136,10 @@ class EditAndHardwareTest {
         assertEquals(View.GONE, h.keyboard.visibility)
     }
 
+    @Test fun aPhysicalKeyDoesNotShadeTheKeys() {
+        assertFalse(TypingHarness().keyboard.defaultFocusHighlightEnabled)
+    }
+
     @Test @Config(qualifiers = "+keysexposed-qwerty") fun offMeansAndroidDecides() {
         val h = TypingHarness { }
         assertFalse(h.service.onEvaluateInputViewShown())

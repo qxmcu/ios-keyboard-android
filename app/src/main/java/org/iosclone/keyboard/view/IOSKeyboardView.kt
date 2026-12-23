@@ -395,6 +395,8 @@ class IOSKeyboardView @JvmOverloads constructor(
 
     init {
         isFocusable = true
+        // A physical key ends touch mode, and Android would then shade the focused view grey.
+        defaultFocusHighlightEnabled = false
         isHapticFeedbackEnabled = true
         setBackgroundColor(Color.TRANSPARENT)
         for (name in listOf(
