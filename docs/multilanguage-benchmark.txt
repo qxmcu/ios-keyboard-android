@@ -145,8 +145,8 @@ zu | 95.0% | 2.8% | 94.5% | 0.0% | 13.5% | 44.7%
 (Portuguese is gentle by default and leaves slang and doubtful words alone: about 94% with Brazilian Portuguese (Gentle) off.)
 
 1.7.2: languages without spaces, slips in whole stretches of text | fixed | fixed wrongly
-th | 82.3% | 7.0%
-lo | 77.0% | 8.0%
-km | 80.0% | 8.3%
-my | 84.0% | 6.3%
+th | 83.3% | 5.3%
+lo | 77.2% | 8.8%
+km | 77.5% | 10.5%
+my | 80.2% | 9.0%
 ko (slips on the letter keys, single words) | 70.7% | 5.0%
