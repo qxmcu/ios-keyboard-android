@@ -33,6 +33,15 @@ enum class ClipKind(val icon: String, val tint: Int, val tint2: Int, val label: 
         private val code = Regex("""^(?:\d{4,8}|[A-Z0-9]{6,8}|\d{3}[- ]\d{3})$""")
         private val phone = Regex("""^\+?[\d\s().\-]{7,}$""")
 
+        private val linkInside = Regex("""(?:https?://|www\.)[^\s<>"“”]+""", RegexOption.IGNORE_CASE)
+
+        /** The link inside a longer copy ("Look: https://a.b/c"), or null when there is none or nothing else. */
+        fun linkIn(text: String): String? {
+            if (text.length > 4000) return null
+            val link = linkInside.find(text)?.value?.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '\'', '’') ?: return null
+            return link.takeIf { it.length < text.trim().length }
+        }
+
         fun of(text: String): ClipKind {
             if (text.length > 2000) return TEXT // long copies are never a link / code / number
             val t = text.trim()
@@ -72,6 +81,10 @@ class ClipboardDrawerView @JvmOverloads constructor(
     /** A photo was tapped (the service sends it to the app or copies it). */
     var onImageSelected: ((ClipboardEntry) -> Unit)? = null
     var onCloseRequested: (() -> Unit)? = null
+    /** True in an address bar: a tap pastes only the link of a longer clip. */
+    var linkOnly: () -> Boolean = { false }
+    /** Clips picked with Select (in the order they were tapped), or null when not selecting. */
+    private var selected: LinkedHashSet<Long>? = null
     /** Hold menu › Copy on a photo: put it on the system clipboard. */
     var onImageCopy: ((ClipboardEntry) -> Unit)? = null
     var historyEnabled: Boolean = true
@@ -150,6 +163,7 @@ class ClipboardDrawerView @JvmOverloads constructor(
         scroll.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(context)
         scroll.adapter = adapter
         scroll.itemAnimator = null
+        androidx.recyclerview.widget.ItemTouchHelper(SwipeAway()).attachToRecyclerView(scroll)
         scroll.setPadding(0, 0, 0, ui.dp(12f))
         scroll.clipToPadding = false
         scroll.isVerticalScrollBarEnabled = false
@@ -234,6 +248,7 @@ class ClipboardDrawerView @JvmOverloads constructor(
 
     private fun buildHeader(hasClearable: Boolean) {
         header.removeAllViews()
+        selected?.let { ids -> buildSelectHeader(ids); return }
         header.addView(ui.text("Clipboard", 21f, bold = true), LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         if (historyEnabled) {
             header.addView(ui.circleButton("ic_search", tr("Search Clipboard")) { if (inputMode == null) { beginInput("search"); onInputRequested?.invoke() } }
@@ -242,6 +257,93 @@ class ClipboardDrawerView @JvmOverloads constructor(
         }
         if (hasClearable) header.addView(ui.circleButton("ic_trash", tr("Clear history")) { confirmClear() })
         header.addView(ui.circleButton("ic_xmark", tr("Close")) { onCloseRequested?.invoke() })
+    }
+
+    /** Select: how many are picked, and what to do with them. */
+    private fun buildSelectHeader(ids: LinkedHashSet<Long>) {
+        header.addView(ui.text(ids.size.toString() + " " + tr("Selected"), 21f, bold = true), LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        val clips = helper?.getRecentClips().orEmpty().associateBy { it.id }
+        val picked = ids.mapNotNull { clips[it] }
+        if (picked.any { !it.isImage }) header.addView(ui.circleButton("ic_t_paste", tr("Paste")) {
+            val text = picked.filter { !it.isImage }.joinToString("\n") { it.text }
+            endSelect(); onClipSelected?.invoke(text)
+        }.apply { tag = "clip_paste_selected" })
+        if (picked.isNotEmpty()) {
+            header.addView(ui.circleButton("ic_pin", tr("Pin")) {
+                val pin = picked.any { !it.isPinned }
+                picked.forEach { helper?.pinClip(it.id, pin) }; endSelect()
+            }.apply { tag = "clip_pin_selected" })
+            header.addView(ui.circleButton("ic_trash", tr("Delete")) { picked.forEach { helper?.deleteClip(it.id) }; endSelect() }
+                .apply { tag = "clip_delete_selected" })
+        }
+        header.addView(ui.circleButton("ic_xmark", tr("Cancel")) { endSelect() })
+    }
+
+    fun beginSelect(clip: ClipboardEntry) { selected = linkedSetOf(clip.id); refreshClips() }
+    private fun endSelect() { selected = null; refreshClips() }
+    private fun toggle(clip: ClipboardEntry): Boolean {
+        val ids = selected ?: return false
+        if (!ids.remove(clip.id)) ids += clip.id
+        if (ids.isEmpty()) selected = null
+        refreshClips()
+        return true
+    }
+
+    /** Tests: the clips picked with Select, or null when not selecting. */
+    fun selectedForTest(): List<Long>? = selected?.toList()
+
+    /** Opened anew: never in the middle of selecting. */
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE && selected != null) { selected = null; refreshClips() }
+    }
+
+    /** Swipe a clip to the left to delete it, like Mail. Pinned clips stay: they are kept on purpose. */
+    private inner class SwipeAway : androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback(0, androidx.recyclerview.widget.ItemTouchHelper.LEFT) {
+        private val red = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF3B30.toInt() }
+        private val bin by lazy { ui.icon("ic_trash")?.mutate()?.apply { setTint(Color.WHITE) } }
+        override fun getSwipeDirs(rv: androidx.recyclerview.widget.RecyclerView, h: androidx.recyclerview.widget.RecyclerView.ViewHolder): Int {
+            val clip = (items.getOrNull(h.bindingAdapterPosition) as? Item.Clip)?.clip
+            return if (clip == null || clip.isPinned || selected != null) 0 else super.getSwipeDirs(rv, h)
+        }
+        override fun onMove(rv: androidx.recyclerview.widget.RecyclerView, a: androidx.recyclerview.widget.RecyclerView.ViewHolder, b: androidx.recyclerview.widget.RecyclerView.ViewHolder) = false
+        override fun getSwipeThreshold(h: androidx.recyclerview.widget.RecyclerView.ViewHolder) = 0.4f
+        override fun onSwiped(h: androidx.recyclerview.widget.RecyclerView.ViewHolder, direction: Int) = swipedAway(h.bindingAdapterPosition)
+        override fun onChildDraw(c: android.graphics.Canvas, rv: androidx.recyclerview.widget.RecyclerView, h: androidx.recyclerview.widget.RecyclerView.ViewHolder,
+                                 dX: Float, dY: Float, state: Int, active: Boolean) {
+            val v = h.itemView
+            if (dX < 0f) {
+                val r = ui.dp(18f).toFloat(); val gap = ui.dp(6f)
+                val left = v.right + dX + gap; val right = v.right.toFloat()
+                if (right > left) {
+                    c.drawRoundRect(left, v.top.toFloat(), right, v.bottom.toFloat(), r, r, red)
+                    val s = ui.dp(20f)
+                    if (right - left > s * 2) bin?.let {
+                        val cx = ((left + right) / 2).toInt(); val cy = (v.top + v.bottom) / 2
+                        it.setBounds(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2); it.draw(c)
+                    }
+                }
+            }
+            super.onChildDraw(c, rv, h, dX, dY, state, active)
+        }
+    }
+
+    /** The row at [position] was swiped off the list. */
+    fun swipedAway(position: Int) {
+        (items.getOrNull(position) as? Item.Clip)?.let { helper?.deleteClip(it.clip.id) }
+        refreshClips()
+    }
+
+    /** A check mark in place of the icon while selecting. */
+    private fun check(on: Boolean) = ImageView(context).apply {
+        if (on) { setImageDrawable(ui.icon("ic_set_check")); setColorFilter(Color.WHITE) }
+        val p = ui.dp(7f); setPadding(p, p, p, p)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            if (on) setColor(theme.accentBlue) else { setColor(Color.TRANSPARENT); setStroke(ui.dp(1.5f), theme.textSecondary) }
+        }
+        val m = ui.dp(4f)
+        layoutParams = LayoutParams(ui.dp(26f), ui.dp(26f)).apply { setMargins(m, m, m, m) }
     }
 
     private fun confirmClear() {
@@ -460,6 +562,7 @@ class ClipboardDrawerView @JvmOverloads constructor(
                     outline.setRoundRect(0, 0, view.width, view.height, ui.dp(8f).toFloat())
             }
         }
+        selected?.let { addView(check(clip.id in it)) }
         addView(thumb, LayoutParams(ui.dp(44f), ui.dp(44f)))
         loadThumb(clip.imagePath, thumb)
         val texts = LinearLayout(context).apply { orientation = VERTICAL; setPadding(ui.dp(12f), 0, ui.dp(8f), 0) }
@@ -475,8 +578,8 @@ class ClipboardDrawerView @JvmOverloads constructor(
         })
         tag = clip
         isClickable = true
-        setOnClickListener { onImageSelected?.invoke(clip) }
-        setOnLongClickListener { showClipMenu(it, clip); true }
+        setOnClickListener { if (!toggle(clip)) onImageSelected?.invoke(clip) }
+        setOnLongClickListener { if (!toggle(clip)) showClipMenu(it, clip); true }
     }
 
     /** Thumbnails are decoded off the main thread, at about 132 px, and kept in a small cache. */
@@ -514,7 +617,7 @@ class ClipboardDrawerView @JvmOverloads constructor(
                 android.content.res.ColorStateList.valueOf(ui.pressColor()), null,
                 android.graphics.drawable.ColorDrawable(Color.WHITE)
             )
-            addView(tile(kind))
+            addView(selected?.let { check(clip.id in it) } ?: tile(kind))
             val texts = LinearLayout(context).apply {
                 orientation = VERTICAL
                 setPadding(ui.dp(14f), 0, ui.dp(8f), 0)
@@ -546,8 +649,8 @@ class ClipboardDrawerView @JvmOverloads constructor(
                 layoutParams = LayoutParams(ui.dp(15f), ui.dp(15f))
             })
             isClickable = true
-            setOnClickListener { onClipSelected?.invoke(clip.text) }
-            setOnLongClickListener { showClipMenu(it, clip); true }
+            setOnClickListener { if (!toggle(clip)) onClipSelected?.invoke(ClipKind.linkIn(clip.text)?.takeIf { linkOnly() } ?: clip.text) }
+            setOnLongClickListener { if (!toggle(clip)) showClipMenu(it, clip); true }
         }
     }
 
@@ -566,6 +669,8 @@ class ClipboardDrawerView @JvmOverloads constructor(
         if (clip.isPinned) menu.item("Move to Top") { h.moveToTop(clip.id); refreshClips() }
         if (clip.isImage) menu.item("Copy") { onImageCopy?.invoke(clip) }
         else menu.item("Copy") { h.copyToClipboard(clip.text) }
+        if (!clip.isImage) ClipKind.linkIn(clip.text)?.let { link -> menu.item("Paste Link") { onClipSelected?.invoke(link) } }
+        menu.item("Select") { beginSelect(clip) }
         menu.item("Rename") { beginInput("rename", clip); onInputRequested?.invoke() }
         menu.item("Delete") { h.deleteClip(clip.id); refreshClips() }
             .show(this, (loc[0] - mine[0]).toFloat() + ui.dp(12f), (loc[1] - mine[1]).toFloat() + anchor.height / 2f, widthDp = 190)

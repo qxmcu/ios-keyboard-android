@@ -57,6 +57,57 @@ enum class LanguageLayout(val displayName: String, val localeCode: String) {
     TELUGU("Telugu (తెలుగు)", "te_IN"),
     TAGALOG("Tagalog", "tl_PH"),
     URDU("Urdu (اردو)", "ur_PK"),
+    AZERBAIJANI("Azerbaijani (Azərbaycan)", "az_AZ"),
+    BELARUSIAN("Belarusian (Беларуская)", "be_BY"),
+    BOSNIAN("Bosnian (Bosanski)", "bs_BA"),
+    ALBANIAN("Albanian (Shqip)", "sq_AL"),
+    WELSH("Welsh (Cymraeg)", "cy_GB"),
+    IRISH("Irish (Gaeilge)", "ga_IE"),
+    SCOTTISH_GAELIC("Scottish Gaelic (Gàidhlig)", "gd_GB"),
+    LUXEMBOURGISH("Luxembourgish (Lëtzebuergesch)", "lb_LU"),
+    MALTESE("Maltese (Malti)", "mt_MT"),
+    OCCITAN("Occitan", "oc_FR"),
+    MONGOLIAN("Mongolian (Монгол)", "mn_MN"),
+    KYRGYZ("Kyrgyz (Кыргызча)", "ky_KG"),
+    TAJIK("Tajik (Тоҷикӣ)", "tg_TJ"),
+    TATAR("Tatar (Татар)", "tt_RU"),
+    UZBEK("Uzbek (Oʻzbek)", "uz_UZ"),
+    UYGHUR("Uyghur (ئۇيغۇرچە)", "ug_CN"),
+    PASHTO("Pashto (پښتو)", "ps_AF"),
+    SINDHI("Sindhi (سنڌي)", "sd_PK"),
+    GUJARATI("Gujarati (ગુજરાતી)", "gu_IN"),
+    MARATHI("Marathi (मराठी)", "mr_IN"),
+    NEPALI("Nepali (नेपाली)", "ne_NP"),
+    PUNJABI("Punjabi (ਪੰਜਾਬੀ)", "pa_IN"),
+    ODIA("Odia (ଓଡ଼ିଆ)", "or_IN"),
+    ASSAMESE("Assamese (অসমীয়া)", "as_IN"),
+    KANNADA("Kannada (ಕನ್ನಡ)", "kn_IN"),
+    KHMER("Khmer (ខ្មែរ)", "km_KH"),
+    LAO("Lao (ລາວ)", "lo_LA"),
+    BURMESE("Burmese (မြန်မာ)", "my_MM"),
+    AMHARIC("Amharic (አማርኛ)", "am_ET"),
+    TIGRINYA("Tigrinya (ትግርኛ)", "ti_ET"),
+    SWAHILI("Swahili (Kiswahili)", "sw_KE"),
+    HAUSA("Hausa", "ha_NG"),
+    IGBO("Igbo", "ig_NG"),
+    YORUBA("Yoruba (Yorùbá)", "yo_NG"),
+    SOMALI("Somali (Soomaali)", "so_SO"),
+    OROMO("Oromo (Afaan Oromoo)", "om_ET"),
+    KINYARWANDA("Kinyarwanda", "rw_RW"),
+    MALAGASY("Malagasy", "mg_MG"),
+    CHICHEWA("Chichewa", "ny_MW"),
+    SHONA("Shona (ChiShona)", "sn_ZW"),
+    SESOTHO("Sesotho", "st_ZA"),
+    TSWANA("Tswana (Setswana)", "tn_ZA"),
+    TSONGA("Tsonga (Xitsonga)", "ts_ZA"),
+    XHOSA("Xhosa (IsiXhosa)", "xh_ZA"),
+    ZULU("Zulu (IsiZulu)", "zu_ZA"),
+    JAVANESE("Javanese (Basa Jawa)", "jv_ID"),
+    SUNDANESE("Sundanese (Basa Sunda)", "su_ID"),
+    CEBUANO("Cebuano", "ceb_PH"),
+    HAITIAN_CREOLE("Haitian Creole (Kreyòl Ayisyen)", "ht_HT"),
+    MAORI("Māori", "mi_NZ"),
+    SAMOAN("Samoan (Gagana Samoa)", "sm_WS"),
     // IMPORTED-END
     ;
 
@@ -90,13 +141,31 @@ enum class LanguageLayout(val displayName: String, val localeCode: String) {
     val isLatin: Boolean get() = ImportedLayouts.specs[this]?.latin ?: (this !in setOf(CYRILLIC, UKRAINIAN, ARABIC, PERSIAN, HINDI, CHINESE_PINYIN, JAPANESE, KOREAN, THAI, VIETNAMESE))
 
     /** Cyrillic keyboards; their languages mix like the Latin ones do. */
-    val isCyrillic: Boolean get() = this == CYRILLIC || this == UKRAINIAN || this == KAZAKH || this == BULGARIAN || this == MACEDONIAN
+    val isCyrillic: Boolean get() = this == CYRILLIC || this == UKRAINIAN || this == KAZAKH || this == BULGARIAN || this == MACEDONIAN ||
+        this == BELARUSIAN || this == MONGOLIAN || this == KYRGYZ || this == TAJIK || this == TATAR
 
     /** Words are built in the text field before they are committed (an input method engine). */
     val composes: Boolean get() = this == KOREAN || this == JAPANESE || this == CHINESE_PINYIN || this == VIETNAMESE
 
     /** Written in Arabic script: Arabic punctuation (؟ ، ؛) and right-to-left text. */
-    val isArabicScript: Boolean get() = this == ARABIC || this == PERSIAN || this == URDU
+    val isArabicScript: Boolean get() = this == ARABIC || this == PERSIAN || this == URDU || this == PASHTO || this == SINDHI || this == UYGHUR
+
+    /** Written without spaces between words: the words are found in the text (see ThaiWords). */
+    val spaceless: Boolean get() = this == THAI || this == LAO || this == KHMER || this == BURMESE
+
+    /** A vowel key changes the letter before it (see Ethiopic). */
+    val isEthiopic: Boolean get() = this == AMHARIC || this == TIGRINYA
+
+    /** The full stops and commas of this script, held on the period key. */
+    val stops: List<String> get() = when (this) {
+        HINDI, MARATHI, NEPALI, PUNJABI, ODIA, ASSAMESE, BENGALI -> listOf("।", "॥")
+        AMHARIC, TIGRINYA -> listOf("።", "፣", "፤", "፥", "፧", "፡")
+        BURMESE -> listOf("။", "၊")
+        KHMER -> listOf("។", "៕", "ៗ", "៖")
+        LAO -> listOf("ໆ", "ຯ")
+        ARMENIAN -> listOf("։", "՝", "՞", "՛", "՜")
+        else -> emptyList()
+    }
 
     /** No capital letters (Shift is never turned on by itself). */
     val caseless: Boolean get() = ImportedLayouts.specs[this]?.let { !it.cased }

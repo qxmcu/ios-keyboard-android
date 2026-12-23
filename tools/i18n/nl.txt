@@ -968,3 +968,27 @@ Een afkorting mag geen spaties bevatten
 Die afkorting is te lang
 Meer…
 Voeg je eigen woorden toe aan een toetsenbord: een tekstbestand, één woord per regel
+Splitsen in liggende stand
+Met de telefoon op zijn kant zit de helft van de toetsen onder elke duim
+Leersnelheid
+Hoe snel een nieuw woord wordt geleerd. Houd een woord in de balk vast om het toe te voegen of te vergeten
+Snel (1 keer)
+Normaal (3 keer)
+Langzaam (6 keer)
+Hulp bij een fysiek toetsenbord
+Voorspellingen, correcties en accenten terwijl je op een Bluetooth- of USB-toetsenbord typt. Alleen de balk is zichtbaar. Houd een letter vast voor accenten, Ctrl + ; voor emoji, Ctrl + spatie voor de volgende taal
+Eén woord voor een toetsenbord: het wordt voorgesteld en nooit gecorrigeerd
+Geblokkeerde woorden
+Woorden die je nooit voorgesteld wilt krijgen
+Houd een woord in de voorspellingsbalk vast en kies Niet voorstellen om het te blokkeren.
+Japans
+Kana: twaalf grote toetsen. Tik op あ, of veeg naar links, omhoog, rechts of omlaag voor い う え お.
+Kana
+Romaji
+‘{0}’ vergeten
+‘{0}’ toevoegen
+‘{0}’ niet voorstellen
+geselecteerd
+Plak link
+Selecteer
+Selectiemodus

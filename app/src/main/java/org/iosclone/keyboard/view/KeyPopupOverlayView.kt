@@ -43,6 +43,47 @@ class KeyPopupOverlayView(context: Context) : View(context) {
         invalidate()
     }
 
+    private var flickKey: KeyDefinition? = null
+    private var flickTo = 0
+    private var flickAll = false
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    /** Kana keys: the kana a flick reaches ([to] is where the finger is); [all] shows every one around the key. */
+    fun showFlick(key: KeyDefinition, to: Int, all: Boolean, originView: IOSKeyboardView) {
+        keyboardView = originView; activeKey = null
+        flickKey = key; flickTo = to; flickAll = all
+        invalidate()
+    }
+
+    fun hideFlick() { if (flickKey != null) { flickKey = null; invalidate() } }
+
+    /** Tests: the kana the finger is on, or null. */
+    fun flickForTest(): String? = flickKey?.let { org.iosclone.keyboard.layout.KanaFlick.typed(it.label, flickTo) }
+
+    private fun drawFlick(canvas: Canvas, key: KeyDefinition, d: Float, viewWidth: Float) {
+        val b = key.bounds
+        val w = b.width(); val h = b.height()
+        for (i in 0..4) {
+            if (i != flickTo && !flickAll) continue
+            val s = org.iosclone.keyboard.layout.KanaFlick.typed(key.label, i)
+            if (i > 0 && s == key.label) continue
+            val r = android.graphics.RectF(b)
+            when (i) { 1 -> r.offset(-w, 0f); 2 -> r.offset(0f, -h); 3 -> r.offset(w, 0f); 4 -> r.offset(0f, h) }
+            if (r.left < 2 * d) r.offset(2 * d - r.left, 0f)
+            if (r.right > viewWidth - 2 * d) r.offset(viewWidth - 2 * d - r.right, 0f)
+            val on = i == flickTo
+            paint.setShadowLayer(6f * d, 0f, 2f * d, 0x40000000)
+            paint.color = if (on) currentTheme.accentBlue else if (currentTheme.isDark) 0xFF5A5A5E.toInt() else 0xFFFFFFFF.toInt()
+            canvas.drawRoundRect(r, 9f * d, 9f * d, paint)
+            paint.clearShadowLayer()
+            paint.color = if (on) 0xFFFFFFFF.toInt() else currentTheme.textPrimary
+            paint.textAlign = android.graphics.Paint.Align.CENTER
+            paint.textSize = (h * 0.52f).coerceAtMost(26f * d)
+            val fm = paint.fontMetrics
+            canvas.drawText(s, r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, paint)
+        }
+    }
+
     /** Tests: the key whose letter bubble is showing, or null. */
     fun activeKeyForTest(): KeyDefinition? = activeKey
 
@@ -69,7 +110,8 @@ class KeyPopupOverlayView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         cursorLoupe.draw(canvas, currentTheme, width.toFloat())
-        val key = activeKey ?: return
+        val flick = flickKey
+        val key = activeKey ?: flick ?: return
         val origin = keyboardView ?: return
         val density = resources.displayMetrics.density
 
@@ -86,7 +128,8 @@ class KeyPopupOverlayView(context: Context) : View(context) {
         canvas.save()
         canvas.translate(offsetX, offsetY)
 
-        magnifierPopup.draw(canvas, key, currentTheme, density, origin.width.toFloat())
+        if (flick != null) drawFlick(canvas, flick, density, origin.width.toFloat())
+        else magnifierPopup.draw(canvas, key, currentTheme, density, origin.width.toFloat())
 
         canvas.restore()
         if (magnifierPopup.isAnimating()) postInvalidateOnAnimation()

@@ -51,7 +51,9 @@ object ShareSetup {
         "swipe_down_to_close" to 'b', "bar_left_button" to 's', "bar_right_button" to 's', "glass_top_shine" to 'b',
         "clipboard_max_items" to 'i', "gif_rating" to 's', "english_region" to 's',
         // 1.7.0
-        "button_spots" to 's'
+        "button_spots" to 's',
+        // 1.7.2
+        "learning_speed" to 's', "split_landscape" to 'b', "physical_keyboard" to 'b', "ja_method" to 's'
     )
     private const val LAYOUT_PREFIX = "layout_rows_"
 

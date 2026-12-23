@@ -968,3 +968,27 @@ Ett kortkommando kan inte innehålla mellanslag
 Kortkommandot är för långt
 Mer…
 Lägg till egna ord i ett tangentbord: en textfil, ett ord per rad
+Dela i liggande läge
+När telefonen hålls på sidan ligger hälften av tangenterna under varje tumme
+Inlärningshastighet
+Hur snabbt ett nytt ord lärs in. Håll på ett ord i fältet för att lägga till eller glömma det
+Snabb (1 gång)
+Normal (3 gånger)
+Långsam (6 gånger)
+Hjälp med ett fysiskt tangentbord
+Förslag, rättningar och accenter när du skriver på ett Bluetooth- eller USB-tangentbord. Bara fältet visas. Håll en bokstav för dess accenter, Ctrl + ; för emoji, Ctrl + mellanslag för nästa språk
+Ett ord för ett tangentbord: det föreslås och rättas aldrig
+Blockerade ord
+Ord du bett om att aldrig få som förslag
+Håll på ett ord i förslagsfältet och välj Föreslå inte för att blockera det.
+Japanska
+Kana: tolv stora tangenter. Tryck på あ, eller svep åt vänster, upp, höger eller ner för い う え お.
+Kana
+Romaji
+Glöm ”{0}”
+Lägg till ”{0}”
+Föreslå inte ”{0}”
+valda
+Klistra in länk
+Markera
+Markeringsläge

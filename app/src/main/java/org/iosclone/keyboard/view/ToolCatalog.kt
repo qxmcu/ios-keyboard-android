@@ -25,6 +25,7 @@ object ToolCatalog {
         item("Paste", "paste", "ic_t_paste", true),
         item("Select All", "select_all", "ic_t_select_all", true),
         item("Select Word", "select_word", "ic_t_select_word", true),
+        item("Select Mode", "select_mode", "ic_t_select_mode", true),
         item("Cursor Left", "left", "ic_t_left", true),
         item("Cursor Right", "right", "ic_t_right", true),
         item("Cursor Up", "up", "ic_t_up", true),

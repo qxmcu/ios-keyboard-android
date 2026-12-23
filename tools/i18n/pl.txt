@@ -968,3 +968,27 @@ Skrót nie może zawierać spacji
 Ten skrót jest za długi
 Więcej…
 Dodaj własne słowa do klawiatury: plik tekstowy, jedno słowo w wierszu
+Podziel w poziomie
+Gdy telefon jest obrócony, połowa klawiszy leży pod każdym kciukiem
+Szybkość uczenia
+Jak szybko nowe słowo zostaje zapamiętane. Przytrzymaj słowo na pasku, aby je dodać lub zapomnieć
+Szybko (1 użycie)
+Normalnie (3 użycia)
+Wolno (6 użyć)
+Pomoc przy klawiaturze fizycznej
+Podpowiedzi, poprawki i znaki diakrytyczne podczas pisania na klawiaturze Bluetooth lub USB. Widać tylko pasek. Przytrzymaj literę, aby zobaczyć jej warianty, Ctrl + ; to emoji, Ctrl + spacja to następny język
+Jedno słowo dla klawiatury: jest podpowiadane i nigdy nie poprawiane
+Zablokowane słowa
+Słowa, które mają nigdy nie być podpowiadane
+Przytrzymaj słowo na pasku podpowiedzi i wybierz Nie podpowiadaj, aby je zablokować.
+Japoński
+Kana: dwanaście dużych klawiszy. Stuknij あ lub przesuń w lewo, w górę, w prawo lub w dół, aby wpisać い う え お.
+Kana
+Romaji
+Zapomnij „{0}”
+Dodaj „{0}”
+Nie podpowiadaj „{0}”
+zaznaczone
+Wklej link
+Zaznacz
+Tryb zaznaczania

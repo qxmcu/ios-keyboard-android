@@ -52,6 +52,120 @@ LANGS = {
     "te": ("TELUGU", "Telugu (తెలుగు)", "te_IN", "telugu", "te", "te_IN/te_IN", "tel"),
     "tl": ("TAGALOG", "Tagalog", "tl_PH", "qwerty", "tl", None, "tgl"),
     "ur": ("URDU", "Urdu (اردو)", "ur_PK", "urdu", "ur", None, "urd"),
+    # 1.7.2. Layout None: OWN below.
+    "az": ("AZERBAIJANI", "Azerbaijani (Azərbaycan)", "az_AZ", None, None, None, "aze"),
+    "be": ("BELARUSIAN", "Belarusian (Беларуская)", "be_BY", "belarusian", "be", "be_BY/be-official", "bel"),
+    "bs": ("BOSNIAN", "Bosnian (Bosanski)", "bs_BA", "qwertz", "hr", "bs_BA/bs_BA", "bos"),
+    "sq": ("ALBANIAN", "Albanian (Shqip)", "sq_AL", "qwerty", None, "sq_AL/sq_AL", "sqi"),
+    "cy": ("WELSH", "Welsh (Cymraeg)", "cy_GB", "qwerty", None, "cy", "cym"),
+    "ga": ("IRISH", "Irish (Gaeilge)", "ga_IE", "qwerty", None, "ga", "gle"),
+    "gd": ("SCOTTISH_GAELIC", "Scottish Gaelic (Gàidhlig)", "gd_GB", "qwerty", None, "gd_GB/gd_GB", "gla"),
+    "lb": ("LUXEMBOURGISH", "Luxembourgish (Lëtzebuergesch)", "lb_LU", "qwertz", None, "lb", "ltz"),
+    "mt": ("MALTESE", "Maltese (Malti)", "mt_MT", None, None, None, "mlt"),
+    "oc": ("OCCITAN", "Occitan", "oc_FR", "qwerty", None, "oc_FR/oc_FR", "oci"),
+    "mn": ("MONGOLIAN", "Mongolian (Монгол)", "mn_MN", "mongolian", "mn", "mn", "khk"),
+    "ky": ("KYRGYZ", "Kyrgyz (Кыргызча)", "ky_KG", "russian", "ky", None, "kir"),
+    "tg": ("TAJIK", "Tajik (Тоҷикӣ)", "tg_TJ", None, None, None, "tgk"),
+    "tt": ("TATAR", "Tatar (Татар)", "tt_RU", None, None, None, "tat"),
+    "uz": ("UZBEK", "Uzbek (Oʻzbek)", "uz_UZ", "qwerty", "uz", None, "uzb"),
+    "ug": ("UYGHUR", "Uyghur (ئۇيغۇرچە)", "ug_CN", None, None, None, "uig"),
+    "ps": ("PASHTO", "Pashto (پښتو)", "ps_AF", None, None, None, "pus"),
+    "sd": ("SINDHI", "Sindhi (سنڌي)", "sd_PK", None, None, None, "snd"),
+    "gu": ("GUJARATI", "Gujarati (ગુજરાતી)", "gu_IN", None, None, "gu_IN/gu_IN", "guj"),
+    "mr": ("MARATHI", "Marathi (मराठी)", "mr_IN", None, None, None, "mar"),
+    "ne": ("NEPALI", "Nepali (नेपाली)", "ne_NP", None, None, None, "npi"),
+    "pa": ("PUNJABI", "Punjabi (ਪੰਜਾਬੀ)", "pa_IN", None, None, None, "pan"),
+    "or": ("ODIA", "Odia (ଓଡ଼ିଆ)", "or_IN", None, None, None, "ori"),
+    "as": ("ASSAMESE", "Assamese (অসমীয়া)", "as_IN", None, None, None, "asm"),
+    "kn": ("KANNADA", "Kannada (ಕನ್ನಡ)", "kn_IN", None, None, None, "kan"),
+    "km": ("KHMER", "Khmer (ខ្មែរ)", "km_KH", None, None, None, "khm"),
+    "lo": ("LAO", "Lao (ລາວ)", "lo_LA", None, None, None, "lao"),
+    "my": ("BURMESE", "Burmese (မြန်မာ)", "my_MM", None, None, None, "mya"),
+    "am": ("AMHARIC", "Amharic (አማርኛ)", "am_ET", None, None, None, "amh"),
+    "ti": ("TIGRINYA", "Tigrinya (ትግርኛ)", "ti_ET", None, None, None, "tir"),
+    "sw": ("SWAHILI", "Swahili (Kiswahili)", "sw_KE", "qwerty", None, "sw_TZ/sw_TZ", "swh"),
+    "ha": ("HAUSA", "Hausa", "ha_NG", "qwerty", None, None, "hau"),
+    "ig": ("IGBO", "Igbo", "ig_NG", "igbo", None, None, "ibo"),
+    "yo": ("YORUBA", "Yoruba (Yorùbá)", "yo_NG", "yoruba", None, None, "yor"),
+    "so": ("SOMALI", "Somali (Soomaali)", "so_SO", "qwerty", None, None, "som"),
+    "om": ("OROMO", "Oromo (Afaan Oromoo)", "om_ET", "qwerty", None, None, "orm"),
+    "rw": ("KINYARWANDA", "Kinyarwanda", "rw_RW", "qwerty", None, None, "kin"),
+    "mg": ("MALAGASY", "Malagasy", "mg_MG", "qwerty", None, None, "mlg"),
+    "ny": ("CHICHEWA", "Chichewa", "ny_MW", "qwerty", None, None, "nya"),
+    "sn": ("SHONA", "Shona (ChiShona)", "sn_ZW", "qwerty", None, None, "sna"),
+    "st": ("SESOTHO", "Sesotho", "st_ZA", "qwerty", None, None, "sot"),
+    "tn": ("TSWANA", "Tswana (Setswana)", "tn_ZA", "qwerty", None, None, "tsn"),
+    "ts": ("TSONGA", "Tsonga (Xitsonga)", "ts_ZA", "qwerty", None, None, "tso"),
+    "xh": ("XHOSA", "Xhosa (IsiXhosa)", "xh_ZA", "qwerty", None, None, "xho"),
+    "zu": ("ZULU", "Zulu (IsiZulu)", "zu_ZA", "qwerty", None, None, "zul"),
+    "jv": ("JAVANESE", "Javanese (Basa Jawa)", "jv_ID", "qwerty", None, None, "jav"),
+    "su": ("SUNDANESE", "Sundanese (Basa Sunda)", "su_ID", "qwerty", None, None, "sun"),
+    "ceb": ("CEBUANO", "Cebuano", "ceb_PH", "qwerty", None, None, "ceb"),
+    "ht": ("HAITIAN_CREOLE", "Haitian Creole (Kreyòl Ayisyen)", "ht_HT", "qwerty", None, None, "hat"),
+    "mi": ("MAORI", "Māori", "mi_NZ", "qwerty", None, None, "mri"),
+    "sm": ("SAMOAN", "Samoan (Gagana Samoa)", "sm_WS", "qwerty", None, None, "smo"),
+}
+
+# 1.7.2: (rows, Shift rows or None) of keyboards HeliBoard has no layout for, or one our one-letter
+# keys can't show. Tatar and Tajik: the Russian keys with their own letters on top, like Kazakh. Arranged after the Unicode CLDR keyboards (macOS and Windows layouts; Unicode
+# License), Sindhi and Ethiopic after the Keyman keyboards rac_sindhi and gff_amharic (MIT).
+OWN = {
+    "az": (["qüertyuiopöğ", "asdfghjklıə", "zxcvbnmçş"], None),
+    "mt": (["qwertyuiopġħ", "asdfghjklż", "zxcvbnmċ"], None),
+    "tg": (["ғӣқӯҳҷ", "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"], None),
+    "tt": (["әөүҗңһ", "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"], None),
+    "ug": (["چۋېرتيۇڭوپۆ", "ھسداەىقكلخج", "زشغۈبنمفگژئ"], None),
+    "ps": (["ضصپقفغعهخحجچ", "شسیبلاتنمکګ", "ۍېزرذدړوږ"], ["ًٌثٍُِطظځڅءژ", "ښئيةأآټڼّڰګ", "ژءزؤئډړؤږ"]),
+    "sd": (["قوعرتٿيهپڻ", "اسدفگحجڪکل", "زشچخبنمئ۾"], ["طؤغڙٽٺىھڦڱ", "آصڏڌڳڇڄكڀء", "ذضثظٻںڊڍ۽"]),
+    "gu": (["ૌૈાીૂબહગદજડ", "ોે્િુપરકતચટ", "ંમનવલસયૃ"], ["ઔઐઆઈઊભઙઘધઝઢ", "ઓએઅઇઉફઋખથછઠ", "ઁણઞઃળશષૉ"]),
+    "mr": (["ौैाीूबहगदजड", "ोे्िुपरकतचट", "ंमनवलसयृ"], ["औऐआईऊभङघधझढ", "ओएअइउफऱखथछठ", "ँणञॉळशषः"]),
+    "ne": (["टौेरतयुिोपइ", "ासदउगहजकलए", "षडचवबनम्"], ["ठऔैृथञूीओफई", "आशधऊघअझखळऐ", "ऋढछँभणंङ"]),
+    "pa": (["ੌੈਾੀੂਬਹਗਦਜਡ", "ੋੇ੍ਿੁਪਰਕਤਚਟ", "ੰਂਮਨਵਲਸਯੜ"], ["ਔਐਆਈਊਭਙਘਧਝਢ", "ਓਏਅਇਉਫੱਖਥਛਠ", "ੲ਼ਣਞੳਲਸਜਃ"]),
+    "or": (["ୌୈାୀୂବହଗଦଜଡ", "ୋେ୍ିୁପରକତଚଟ", "ଂମନଲସୟଯୃ"], ["ଔଐଆଈଊଭଙଘଧଝଢ", "ଓଏଅଇଉଫଳଖଥଛଠ", "ଁଣଞଶଷଵ଼ଃ"]),
+    "as": (["ৌৈাীূবহগদজড", "োে্িুপৰকতচট", "ংমনৱলসয়ৃ"], ["ঔঐআঈঊভঙঘধঝঢ", "ওএঅইউফৎখথছঠ", "ঁণঞঋশষযঃ়"]),
+    "kn": (["ೌೈಾೀೂಬಹಗದಜಡ", "ೋೇ್ಿುಪರಕತಚಟ", "ೆಂಮನವಲಸಯೊ"], ["ಔಐಆಈಊಭಙಘಧಝಢ", "ಓಏಅಇಉಫಋಖಥಛಠ", "ಎೃಣಞಳಶಷಃಒ"]),
+    "km": (["ឆឹេរតយុិោផៀឥ", "ាសដថងហ្កល់ើឲ", "ឋខចវបនមំៅៈ"], ["ឈឺែឬទួូីៅភឿឪ", "ាៃឌធអះញគឡ៉ឮឧ", "ឍឃជឯពណៗ៍័៏"]),
+    "lo": (["ຢຟໂຖຸູຄຕຈຂຊໍ", "ົໄຳພະິີຮນຍບລ", "ັຫກດເ້່າສວງ", "ຜປແອຶືທມໃຝ"], ["ຢຟໂຖ໌ຼຄຕຈຂຊໍ", "ົໄຳພະິີຣໜຽບລ", "ັຫກດເ໊໋າສວງ", "ຜປແອຶືໆໝໃຝ"]),
+    "my": (["ဆတနမအပကငသစဟ", "ေျိ်ါ့ြုူး", "ဖထခလဘညာယရ"], ["ဈဝဣဋဤဍဥဌဿဏဧ", "ဗှီ္ွံဲဒဓဂ", "ဇဎဃဠဩဉဦဪ၎"]),
+    # The consonants as they sound alone; a vowel key changes the letter before it (Ethiopic.kt).
+    "am": (["አኡኢኣኤእኦ", "ቅውርትይጥችጭፕጵ", "ስድፍግህጅክልሽጽ", "ዝሕዕብንምኝዥ"], None),
+    "ti": (["አኡኢኣኤእኦ", "ቅውርትይጥችጭፕጵ", "ስድፍግህጅክልሽጽ", "ዝሕዕብንምኝኽቕ"], None),
+}
+# Long-press letters of the 1.7.2 keyboards ("a: àâ" = hold a for à and â).
+HOLD = {
+    "az": {"i": "ı", "ı": "i", "e": "ə", "s": "ş", "c": "ç", "g": "ğ", "o": "ö", "u": "ü", "y": "ý", "a": "âä", "j": "w"},
+    "be": {"е": "ё", "ь": "ъ", "і": "и", "г": "ґ"}, "bs": {"d": "đ", "c": "čć", "s": "š", "z": "ž"},
+    "sq": {"e": "ëé", "c": "ç"}, "cy": {"a": "âáàä", "e": "êëéè", "i": "îïíì", "o": "ôöóò", "u": "ûüúù", "w": "ŵẅẃẁ", "y": "ŷÿýỳ"},
+    "ga": {"a": "á", "e": "é", "i": "í", "o": "ó", "u": "ú", "b": "ḃ", "c": "ċ", "d": "ḋ", "f": "ḟ", "g": "ġ", "m": "ṁ", "p": "ṗ", "s": "ṡ", "t": "ṫ"},
+    "gd": {"a": "àá", "e": "èé", "i": "ìí", "o": "òó", "u": "ùú"},
+    "lb": {"a": "äâà", "e": "éëèê", "i": "ïî", "o": "öô", "u": "üûù", "c": "ç", "s": "ß", "y": "ÿ"},
+    "mt": {"a": "à", "e": "è", "i": "ìî", "o": "ò", "u": "ù", "z": "ż", "c": "ċ", "g": "ġ", "h": "ħ"},
+    "oc": {"a": "àáâ", "e": "èéêë", "i": "íïî", "o": "òóô", "u": "úüùû", "c": "ç", "n": "ñ", "l": "ŀ"},
+    "ky": {"у": "ү", "о": "ө", "н": "ң", "е": "ё", "ь": "ъ"}, "mn": {"и": "і", "ш": "щ", "ц": "ъ", "у": "ү", "о": "ө"},
+    "tg": {"г": "ғ", "и": "ӣ", "к": "қ", "у": "ӯ", "х": "ҳ", "ч": "ҷ", "е": "ё"},
+    "tt": {"а": "ә", "о": "ө", "у": "ү", "ж": "җ", "н": "ң", "х": "һ", "е": "ё"},
+    "ps": {"ء": "ئ", "ا": "آأ", "ب": "پ", "پ": "ث", "ت": "ټ", "خ": "ځ", "ح": "څ", "ش": "ښ", "ن": "ڼ", "ی": "ىيېۍئ", "د": "ډ", "ز": "ژ", "ر": "ړ", "و": "ؤ", "ک": "ګ", "ه": "ة", "ف": "ط", "غ": "ظ", "ج": "چ"},
+    "sd": {"ا": "آ", "ب": "ٻڀ", "ت": "ٽٺث", "د": "ڌڏڊڍ", "ج": "ڄڃ", "ن": "ڻں", "گ": "ڳڱ", "پ": "ڦ", "ه": "ھ", "ي": "ىئ", "ز": "ذظض", "س": "صث", "ر": "ڙ", "چ": "ڇ", "ع": "غ", "ق": "ط"},
+    "ug": {"ا": "ئ", "ە": "ە", "و": "ۆ", "ۇ": "ۈ", "ى": "ې", "ز": "ژ", "ج": "چ", "ك": "گ", "ھ": "خ"},
+    "gu": {"અ": "આ", "ે": "ૅ", "ો": "ૉ", "ૃ": "ઋૐ", "એ": "ઍ", "ઓ": "ઑ", "્": "઼"},
+    "mr": {"ृ": "ऋ", "े": "ॅ", "ो": "ॉ", "ए": "ऍ", "ओ": "ऑ", "्": "़", "ं": "ँॐ"},
+    "ne": {"इ": "ई", "उ": "ऊ", "अ": "आ", "े": "ै", "्": "ः़", "न": "ण", "क": "ॐ"},
+    "pa": {"਼": "ੴ", "ਖ": "ਖ਼", "ਗ": "ਗ਼", "ਜ": "ਜ਼", "ਫ": "ਫ਼", "ਸ": "ਸ਼", "ਲ": "ਲ਼", "ੰ": "ੱ", "੍": "ੱ"},
+    "or": {"ଡ": "ଡ଼", "ଢ": "ଢ଼", "ୃ": "ଋ", "ବ": "ୱ", "ୁ": "ୂ"}, "as": {"ড": "ড়", "ঢ": "ঢ়", "ৃ": "ঋ", "ব": "র", "ত": "ৎ"},
+    "kn": {"ೃ": "ೄ", "ಜ": "ೞ", "ಯ": "಼", "ೇ": "ೕ", "ೈ": "ೖ"},
+    "km": {"ឥ": "ឦ", "ឧ": "ឩឱឳ", "ឲ": "ឱ", "ឯ": "ឰ", "ឪ": "ឩ", "់": "៌៑", "ោ": "ៅ", "ឬ": "ឫ", "ឮ": "ឭ", "ំ": "ះ"},
+    "lo": {"ຮ": "ຣ", "ນ": "ໜ", "ມ": "ໝ", "ຍ": "ຽ", "່": "໌", "ທ": "ໆ", "ລ": "ຼ"},
+    "my": {"အ": "ဣဤဥဦဧ", "ဩ": "ဪ", "သ": "ဿ", "င": "၎"},
+    "am": {"ስ": "ሥ", "ህ": "ኅኋሕ", "ጽ": "ፅ", "እ": "ዕ", "ክ": "ኳኽኵ", "ቅ": "ቋቍ", "ግ": "ጓጕ", "ብ": "ቭ", "ሕ": "ኅ", "ኡ": "ኧ"},
+    "ti": {"ስ": "ሥ", "ህ": "ኅ", "ጽ": "ፅ", "ብ": "ቭ", "ዝ": "ዥ", "ኽ": "ዃዅ", "ቅ": "ቋቍ", "ቕ": "ቛቝ", "ክ": "ኳኵ", "ግ": "ጓጕ", "ኡ": "ኧ"},
+    "ha": {"b": "ɓ", "d": "ɗ", "k": "ƙ", "y": "ƴ", "r": "r̃", "a": "àáâ", "e": "èéê", "i": "ìíî", "o": "òóô", "u": "ùúû"},
+    "ig": {"i": "ịìí", "o": "ọòó", "u": "ụùú", "n": "ṅñńǹ", "a": "àá", "e": "ẹèé", "m": "ḿ"},
+    "yo": {"e": "ẹéè", "ẹ": "é", "o": "ọóò", "s": "ṣ", "a": "áàã", "i": "íìĩ", "u": "úùũ", "n": "ńǹ", "ọ": "\u0301\u0300", "m": "ḿ"},
+    "st": {"s": "š", "o": "ôò", "e": "êè"}, "tn": {"s": "š", "o": "ôò", "e": "êè"}, "ts": {"n": "ṅ"}, "zu": {"b": "ɓ"},
+    "jv": {"e": "éèê", "a": "å"}, "su": {"e": "éè"}, "ceb": {"n": "ñ", "a": "áàâ", "i": "íìî", "o": "óòô", "u": "úùû", "e": "é"},
+    "mg": {"o": "ôòó", "a": "àâ", "n": "ñ", "e": "éèê", "i": "ìî"}, "rw": {"a": "âá", "e": "êé", "i": "îí", "o": "ôó", "u": "ûú"},
+    "ht": {"e": "èé", "o": "òó", "a": "àá", "i": "ì", "u": "ù", "n": "ñ"}, "ny": {"w": "ŵ"},
+    "mi": {"a": "ā", "e": "ē", "i": "ī", "o": "ō", "u": "ū"}, "sm": {"a": "ā", "e": "ē", "i": "ī", "o": "ō", "u": "ū", "'": "ʻ"},
 }
 
 def label_of(k):
@@ -140,10 +254,14 @@ def main(hb):
     hb = Path(hb)
     specs, info, dropped = [], {}, {}
     for code, (enum, disp, loc, layout, texts, hun, tat) in LANGS.items():
-        rows, shifted, pops = read_layout(hb, layout)
+        if code in OWN:
+            r, sh = OWN[code]
+            rows, shifted, pops = [list(x) for x in r], [list(x) for x in (sh or [[None] * len(y) for y in r])], {}
+        else: rows, shifted, pops = read_layout(hb, layout)
         tpops, extra = read_texts(hb, texts)
         for k, v in tpops.items(): pops.setdefault(k, []).extend(v)
         for k, v in POPUPS.get(code, {}).items(): pops.setdefault(k, []).extend(v)
+        for k, v in HOLD.get(code, {}).items(): pops[k] = [x for x in re.findall(r"[^\u0300\u0301\u0303\u0308][\u0303\u0308]?|.", v) if single(x)] + pops.get(k, [])
         if code == "kk":
             pops["э"] = [x for x in pops["э"] if x != "һ"]; pops["х"].insert(0, "һ")
         rows = [r[:] for r in rows]; shifted = [s[:] for s in shifted]
@@ -156,7 +274,7 @@ def main(hb):
             a, b = "", ""
             for k, s in zip(r, sr):
                 c = single(k)
-                if c is None or not (c.isalpha() or unicodedata.category(c).startswith("M")):
+                if c is None or not (c.isalpha() or unicodedata.category(c).startswith("M") or c in "۽۾"):
                     drop.append(k); continue
                 a += c
                 sc = single(s) if s else None
@@ -177,7 +295,7 @@ def main(hb):
             if vs: popm[c] = vs
         alphabet = "".join(sorted(set(letters + "".join("".join(v) for v in popm.values())
                                        ).union(c for c in letters)))
-        alphabet = "".join(c for c in alphabet if c.isalpha() or unicodedata.category(c).startswith("M"))
+        alphabet = "".join(c for c in alphabet if c.isalpha() or c in "۽۾" or unicodedata.category(c).startswith("M"))
         latin = all("LATIN" in unicodedata.name(c, "") for c in letters if c.isalpha())
         script = None if latin else unicodedata.name(letters[0]).split()[0]
         info[code] = {"enum": enum, "alphabet": alphabet.lower() if cased else alphabet, "hunspell": hun,

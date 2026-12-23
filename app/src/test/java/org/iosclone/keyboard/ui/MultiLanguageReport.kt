@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.iosclone.keyboard.dictionary.DictionaryEngine
 import org.iosclone.keyboard.layout.KeyboardLayoutFactory
 import org.iosclone.keyboard.layout.KeyboardMode
+import org.iosclone.keyboard.dictionary.inWord
 import org.iosclone.keyboard.layout.LanguageLayout
 import org.junit.Assert.assertTrue
 import org.junit.Assume
@@ -28,7 +29,9 @@ import java.util.Random
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class MultiLanguageReport {
-    data class Row(val lang: String, val fixed: Double, val changed: Double, val next: Double, val ksr: Double)
+    data class Row(val lang: String, val fixed: Double, val changed: Double, val next: Double, val ksr: Double,
+                   /** Slips in one word of a held-out sentence, with the words before it: fixed, and "fixed" into something else. */
+                   val inText: Double = 0.0, val wrong: Double = 0.0)
 
     companion object {
         val LANGS = linkedMapOf(
@@ -58,22 +61,24 @@ class MultiLanguageReport {
 
         fun measure(lang: LanguageLayout, code: String, n: Int = 400): Row {
             val e = engine(lang)
+            // The same word with the accents the sentence left out (genjen → gënjen) is right too.
+            fun right(got: String, want: String) = got.equals(want, true) || e.plainForTest(want.lowercase()) == want.lowercase() && e.plainForTest(got.lowercase()) == want.lowercase()
             val words = wordsOf(code)
             val real = words.take(150_000).toHashSet()
             val l = KeyboardLayoutFactory.createLayout(lang, KeyboardMode.LOWERCASE).apply { measure(1179f, 900f, 3f, 60f) }
             val kw = l.rows[0][0].bounds.width()
             val rnd = Random(7)
             // Typos of common words (ranks 100–20,000, 4+ letters), like English's benchmark.
-            val pool = words.subList(100, minOf(20_000, words.size)).filter { it.length >= 4 && it.all { c -> c.isLetter() } }
+            val pool = words.subList(100, minOf(20_000, words.size)).filter { it.length >= 4 && it.all { c -> c.inWord() } }
             val typos = ArrayList<TypoBenchmark.Typo>()
             var guard = 0
             while (typos.size < n && guard++ < n * 50) {
-                TypoBenchmark.makeTypo(pool[rnd.nextInt(pool.size)], l.keyMatrix, kw, rnd, real = real)?.let { typos += it }
+                keyTypo(pool[rnd.nextInt(pool.size)], l, kw, rnd, real)?.let { typos += it }
             }
             var fixed = 0
             for (t in typos) {
                 val r = e.getSuggestions(t.typed, emptyList(), true, t.touches, l.keyMatrix)
-                if (r.isAutocorrectCandidate && r.centerCandidate.equals(t.intended, true)) fixed++
+                if (r.isAutocorrectCandidate && right(r.centerCandidate, t.intended)) fixed++
             }
             var changed = 0
             val good = pool.shuffled(Random(3)).take(n)
@@ -81,8 +86,17 @@ class MultiLanguageReport {
                 val r = e.getSuggestions(w, emptyList(), true)
                 if (r.isAutocorrectCandidate && !r.centerCandidate.equals(w, true)) changed++
             }
-            val p = PredictionReport.measure(e, heldOut(code))
-            return Row(code, fixed * 1000 / maxOf(1, typos.size) / 10.0, changed * 1000 / maxOf(1, good.size) / 10.0, p.nextRate, p.ksr)
+            val held = heldOut(code)
+            // The odd sentences are for choosing weights, the even ones for the score.
+            val slips = sentenceTypos(held.filterIndexed { i, _ -> i % 2 == 0 }, l, 600, 21, real)
+            var ok = 0; var wrong = 0
+            for (s in slips) {
+                val r = e.getSuggestions(s.t.typed, s.before, true, s.t.touches, l.keyMatrix)
+                if (r.isAutocorrectCandidate) if (right(r.centerCandidate, s.t.intended)) ok++ else wrong++
+            }
+            val p = PredictionReport.measure(e, held)
+            return Row(code, fixed * 1000 / maxOf(1, typos.size) / 10.0, changed * 1000 / maxOf(1, good.size) / 10.0, p.nextRate, p.ksr,
+                ok * 1000 / maxOf(1, slips.size) / 10.0, wrong * 1000 / maxOf(1, slips.size) / 10.0)
         }
     }
 

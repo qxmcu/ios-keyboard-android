@@ -19,6 +19,7 @@ class KeyboardTheme(private val context: Context) {
 
     /** Final palette: stock iOS colours with the user's theme/tint applied (if enabled). */
     fun resolveTheme(mode: ThemeMode): ThemeColors {
+        if (FlatLook.isOn(context)) return FlatLook.colors(resolveBase(mode).isDark)
         val cfg = store.load()
         return ThemeEngine.finish(ThemeEngine.apply(resolveBase(mode), cfg), cfg, org.iosclone.keyboard.settings.KeyboardPreferences(context).blueAccents)
     }
@@ -32,5 +33,5 @@ class KeyboardTheme(private val context: Context) {
         }
     }
 
-    fun appearance(): AppearanceConfig = store.load()
+    fun appearance(): AppearanceConfig = if (FlatLook.isOn(context)) FlatLook.config else store.load()
 }

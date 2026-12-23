@@ -28,6 +28,7 @@ import org.iosclone.keyboard.gesture.GestureTrailRenderer
 import org.iosclone.keyboard.layout.ButtonDrop
 import org.iosclone.keyboard.layout.ButtonSpots
 import org.iosclone.keyboard.layout.KeyDefinition
+import org.iosclone.keyboard.layout.KanaFlick
 import org.iosclone.keyboard.layout.KeyType
 import org.iosclone.keyboard.layout.KeyboardLayout
 import org.iosclone.keyboard.layout.KeyboardLayoutFactory
@@ -336,7 +337,7 @@ class IOSKeyboardView @JvmOverloads constructor(
     private val released = java.util.IdentityHashMap<KeyDefinition, Long>()
 
     /** The iOS letter preview; Bounce, Glow and Classic Android replace it (it would cover the key). */
-    private fun letterPreviewOn() = layout?.isPad != true && preferences.keyPopupsEnabled && (previewMode || preferences.keyPressAnimation == "ios")
+    private fun letterPreviewOn() = layout?.isPad != true && layout?.isFlick != true && preferences.keyPopupsEnabled && (previewMode || preferences.keyPressAnimation == "ios")
 
     companion object {
         /** How far a key dips with the Bounce animation (subtle: 7%). */
@@ -526,7 +527,7 @@ class IOSKeyboardView @JvmOverloads constructor(
         super.onDraw(canvas)
         val l = layout ?: return
         val d = density
-        val radius = (l.rowHeight * 0.205f).coerceIn(6f * d, 11f * d)
+        val radius = if (currentTheme.flat) 6f * d else (l.rowHeight * 0.205f).coerceIn(6f * d, 11f * d)
 
         // Key Press Animation (Settings): Bounce dips the key and springs it back,
         // Glow lights it up and fades out. iOS (default) draws nothing extra.
@@ -605,12 +606,14 @@ class IOSKeyboardView @JvmOverloads constructor(
     private fun styleFor(key: KeyDefinition): KeyStyle? =
         if (appearance.isStock) null else appearance.perKey[KeyIds.idFor(key)]
 
-    private fun drawKey(canvas: Canvas, l: KeyboardLayout, key: KeyDefinition, pressed: Boolean, radius: Float, d: Float) {
+    private fun drawKey(canvas: Canvas, l: KeyboardLayout, key: KeyDefinition, pressed: Boolean, corner: Float, d: Float) {
+        val pill = currentTheme.flat && (key.keyType == KeyType.RETURN || key.keyType == KeyType.SWITCH_NUMERIC || key.keyType == KeyType.SWITCH_ALPHA)
+        val radius = if (pill) minOf(key.bounds.height(), key.bounds.width()) / 2f else corner
         val b = key.bounds
         if (b.isEmpty) return
         val t = currentTheme
         val retLabel = l.returnKeyLabel.lowercase()
-        val blueReturn = key.keyType == KeyType.RETURN && (retLabel == "search" || retLabel == "go" || retLabel == "send" || retLabel == "insert")
+        val blueReturn = key.keyType == KeyType.RETURN && (t.flat || retLabel == "search" || retLabel == "go" || retLabel == "send" || retLabel == "insert")
         val style = styleFor(key)
 
         if (isTrackpadMode) {
@@ -676,7 +679,7 @@ class IOSKeyboardView @JvmOverloads constructor(
             KeyType.EMOJI -> drawIcon(canvas, "ic_emoji", b.centerX(), b.centerY(), iconSize * 1.02f, fg)
             KeyType.DICTATION -> drawIcon(canvas, if (l.micIsTools) "ic_more_vert" else if (l.micIsTranslate) "ic_translate" else "ic_dictation", b.centerX(), b.centerY(), iconSize, fg)
             KeyType.RETURN -> {
-                if (retLabel == "return" || l.returnKeyLabel == "↵") {
+                if (retLabel == "return" || l.returnKeyLabel == "↵" || t.flat && retLabel != "search") {
                     drawIcon(canvas, "ic_return", b.centerX(), b.centerY(), iconSize, fg)
                 } else {
                     drawLabel(canvas, tr(l.returnKeyLabel), b, fg, (l.rowHeight * 0.37f).coerceAtMost(17f * d))
@@ -725,7 +728,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                 // Persian half-space: an invisible character, so it gets an icon.
                 drawIcon(canvas, "ic_zwnj", b.centerX(), b.centerY(), iconSize * 0.9f, fg)
             } else {
-                val size = if (key.label.length > 1) l.rowHeight * 0.4f else (l.rowHeight * 0.54f).coerceAtMost(25f * d)
+                val size = if (key.label.length > 1) l.rowHeight * (if (l.isFlick) 0.32f else 0.4f) else (l.rowHeight * 0.54f).coerceAtMost(25f * d)
                 // Lowercase letters sit a touch high on iOS (optical centring on x-height).
                 val lift = if (key.label.length == 1 && key.label[0].isLowerCase()) 1.2f * d else 0f
                 drawLabel(canvas, KeyboardLayoutFactory.shown(key.label), b, fg, size, lift)
@@ -879,6 +882,11 @@ class IOSKeyboardView @JvmOverloads constructor(
     private fun onLongPress() {
         val key = pressedKey?.let { withCustomAccents(it) } ?: return
         val l = layout ?: return
+        if (l.isFlick && KanaFlick.flicks(key.label) != null) {
+            flickOpen = true
+            popupOverlay?.showFlick(key, flickTo, true, this)
+            return
+        }
         when {
             key.keyType == KeyType.SPACE && preferences.spacebarTrackpadEnabled -> {
                 isTrackpadMode = true
@@ -932,8 +940,14 @@ class IOSKeyboardView @JvmOverloads constructor(
         }
     }
 
+    /** Kana keys: where the finger went (see [KanaFlick.direction]), and whether all four are showing. */
+    private var flickTo = 0
+    private var flickOpen = false
+
     private fun pressKey(key: KeyDefinition?) {
         pressedKey = key
+        flickTo = 0; flickOpen = false
+        popupOverlay?.hideFlick()
         if (key == null) { popupOverlay?.hideMagnifier(); return }
         if (previewMode) return
         playFeedback(soundFor(key))
@@ -1136,6 +1150,16 @@ class IOSKeyboardView @JvmOverloads constructor(
 
                 if (previewMode) return true
 
+                // Kana keys: the way the finger goes picks the kana.
+                if (l.isFlick) pressedKey?.takeIf { KanaFlick.flicks(it.label) != null }?.let { k ->
+                    val to = KanaFlick.direction(x - downX, y - downY, 14f * d)
+                    if (to != flickTo) {
+                        flickTo = to
+                        if (preferences.keyPopupsEnabled || flickOpen) popupOverlay?.showFlick(k, to, flickOpen, this)
+                    }
+                    return true
+                }
+
                 // Drag left from ⌫: select whole words to delete (release deletes them).
                 val pk = pressedKey
                 if (pk?.keyType == KeyType.DELETE && preferences.swipeToDeleteWords && backspaceRepeatCount == 0 &&
@@ -1211,6 +1235,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                 mainHandler.removeCallbacks(longPressRunnable)
                 mainHandler.removeCallbacks(backspaceRepeatRunnable)
                 popupOverlay?.hideMagnifier()
+                popupOverlay?.hideFlick()
 
                 if (isTrackpadMode) {
                     isTrackpadMode = false
@@ -1257,6 +1282,7 @@ class IOSKeyboardView @JvmOverloads constructor(
                         return true
                     }
                     val candidates = decodeGlide(l)
+                    lastGlide = if (candidates.isEmpty()) emptyList() else gestureStrokePoints.toList()
                     if (candidates.isNotEmpty()) actionListener?.onGlideTypingCompleted(candidates)
                     gestureStrokePoints.clear()
                     gestureTrailRenderer.clear()
@@ -1295,6 +1321,17 @@ class IOSKeyboardView @JvmOverloads constructor(
         return super.onTouchEvent(event)
     }
 
+    /** The last swipe that typed a word, to read it again in another language. */
+    private var lastGlide: List<org.iosclone.keyboard.gesture.GesturePoint> = emptyList()
+
+    /** Reads the last swipe once more with the language and the keys on screen now. */
+    fun readGlideAgain(): List<String> {
+        val l = layout ?: return emptyList()
+        if (lastGlide.isEmpty() || gestureStrokePoints.isNotEmpty() || actionListener?.getGlideDecoder() == null) return emptyList()
+        gestureStrokePoints.addAll(lastGlide)
+        return try { decodeGlide(l) } finally { gestureStrokePoints.clear() }
+    }
+
     /** Shape decoder on letter pages; the simple key-sequence matcher for numbers/symbols. */
     private fun decodeGlide(l: KeyboardLayout): List<String> {
         val decoder = actionListener?.getGlideDecoder()
@@ -1313,7 +1350,7 @@ class IOSKeyboardView @JvmOverloads constructor(
     private fun dispatchKeyAction(key: KeyDefinition, touchX: Float, touchY: Float) {
         val l = layout
         when (key.keyType) {
-            KeyType.CHARACTER -> actionListener?.onText(key.label, touchX, touchY)
+            KeyType.CHARACTER -> actionListener?.onText(if (l?.isFlick == true) KanaFlick.typed(key.label, flickTo) else key.label, touchX, touchY)
             KeyType.SHIFT -> actionListener?.onShiftToggle()
             KeyType.SWITCH_NUMERIC -> actionListener?.onModeChange(KeyboardMode.NUMERIC)
             KeyType.SWITCH_ALPHA -> actionListener?.onModeChange(KeyboardMode.LOWERCASE)

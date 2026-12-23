@@ -84,6 +84,9 @@ object KeyboardLayoutFactory {
     fun shown(label: String): String =
         if (label.length == 1 && (label[0] in '\u064B'..'\u0653' || label[0] == '\u0670')) "\u25CC$label" else label
 
+    /** The long-press letters of [c], for a letter held on a real keyboard. */
+    fun accentsOf(language: LanguageLayout, c: Char): List<String> = accentsFor(language, c, c.isUpperCase())
+
     private fun accentsFor(language: LanguageLayout, c: Char, uppercase: Boolean): List<String> {
         if (language == LanguageLayout.VIETNAMESE) VIETNAMESE_ACCENTS[c.lowercaseChar()]?.let { v ->
             val all = v.take(2) + c.lowercaseChar().toString() + v.drop(2)
@@ -167,8 +170,17 @@ object KeyboardLayoutFactory {
         /** A number-only field: its pad instead of the 123 page. */
         pad: NumberPad.Kind? = null,
         /** Landscape phone (few rows fit). */
-        short: Boolean = false
+        short: Boolean = false,
+        /** Japanese: the kana keys that are flicked instead of the Romaji letters. */
+        flick: Boolean = false
     ): KeyboardLayout {
+        if (flick && language == LanguageLayout.JAPANESE && mode != KeyboardMode.NUMERIC && mode != KeyboardMode.SYMBOL)
+            return KeyboardLayout(KanaFlick.rows(globeInRow, emojiInRow), mode, language).apply {
+                isFlick = true
+                heightRows = 4
+                this.oneHandedMode = oneHandedMode
+                this.returnKeyLabel = returnKeyLabel
+            }
         if (pad != null && mode == KeyboardMode.NUMERIC) return KeyboardLayout(NumberPad.rows(pad, short), mode, language).apply {
             isPad = true
             heightRows = 4
@@ -176,7 +188,7 @@ object KeyboardLayoutFactory {
             this.returnKeyLabel = returnKeyLabel
         }
         val pound = region == "gb" && language == LanguageLayout.QWERTY
-        val bottom = BottomRowSpec(showPeriodKey, emojiInRow, dictationInRow, split, globeInRow, showCommaKey, web = fieldKind, arabic = language.isArabicScript)
+        val bottom = BottomRowSpec(showPeriodKey, emojiInRow, dictationInRow, split, globeInRow, showCommaKey, web = fieldKind, arabic = language.isArabicScript, stops = language.stops)
         val upper = mode == KeyboardMode.UPPERCASE || mode == KeyboardMode.CAPS_LOCK
         val myLetters = CustomLayouts.parse(customLetters)
         val myNumbers = CustomLayouts.parse(customNumbers)
@@ -268,7 +280,9 @@ object KeyboardLayoutFactory {
         /** Persian letters page: a half-space key between space and return. */
         val zwnj: Boolean = false,
         /** Arabic letters page: the vowel marks key between space and return. */
-        val marks: Boolean = false
+        val marks: Boolean = false,
+        /** Full stops of the script ("।", "።"), held on the period key. */
+        val stops: List<String> = emptyList()
     )
 
     const val FIELD_TEXT = 0
@@ -354,7 +368,7 @@ object KeyboardLayoutFactory {
         if (spec.web == FIELD_EMAIL) row.add(KeyDefinition(code = '@'.code, label = "@", keyType = KeyType.CHARACTER, weight = 1.0f))
         // Hold . and slide for punctuation (link and email fields swap in .com, .org… below).
         if (spec.period || spec.web != FIELD_TEXT) row.add(KeyDefinition(code = 46, label = ".", keyType = KeyType.CHARACTER, weight = 1.0f,
-            accents = if (spec.arabic) listOf(".", "…") else PERIOD_PUNCT, slotId = ButtonSpots.PERIOD))
+            accents = if (spec.arabic) listOf(".", "…") else spec.stops + PERIOD_PUNCT, slotId = ButtonSpots.PERIOD))
         if (spec.zwnj && spec.web == FIELD_TEXT) row.add(KeyDefinition(code = 0x200C, label = ZWNJ, keyType = KeyType.CHARACTER, weight = 0.9f, slotId = ButtonSpots.ZWNJ))
         if (spec.marks && spec.web == FIELD_TEXT) row.add(KeyDefinition(code = ARABIC_MARK[0].code, label = ARABIC_MARK, keyType = KeyType.CHARACTER, weight = 1.0f,
             accents = ARABIC_MARKS, slotId = ButtonSpots.MARKS))

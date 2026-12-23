@@ -22,7 +22,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
-class AllLayoutsTest {
+abstract class AllLayouts(private val part: Int) {
     private val modes = listOf(KeyboardMode.LOWERCASE, KeyboardMode.UPPERCASE, KeyboardMode.NUMERIC, KeyboardMode.SYMBOL)
     /** Keyboards that compose (the field holds the result, not the key's own label). */
     private val composing = setOf(LanguageLayout.KOREAN, LanguageLayout.JAPANESE, LanguageLayout.CHINESE_PINYIN, LanguageLayout.VIETNAMESE)
@@ -30,7 +30,7 @@ class AllLayoutsTest {
     @Test fun everyLayoutEveryPage() {
         val dir = System.getProperty("showcase.dir")?.let { File(it, "all").apply { mkdirs() } }
         val problems = ArrayList<String>()
-        for (lang in LanguageLayout.values()) {
+        for (lang in LanguageLayout.values().filter { it.ordinal % 4 == part }) {
             val h = TypingHarness { enabledLanguages = listOf(lang); activeLanguage = lang; autocorrectEnabled = false }
             for (mode in modes) {
                 h.service.onModeChange(mode); h.settle()
@@ -74,3 +74,8 @@ class AllLayoutsTest {
         assertTrue(problems.take(80).joinToString("\n") + "\n(${problems.size} problems)", problems.isEmpty())
     }
 }
+
+class AllLayoutsTest : AllLayouts(0)
+class AllLayoutsTest2 : AllLayouts(1)
+class AllLayoutsTest3 : AllLayouts(2)
+class AllLayoutsTest4 : AllLayouts(3)

@@ -1,15 +1,17 @@
 package org.iosclone.keyboard.dictionary
 
+import org.iosclone.keyboard.layout.KeyboardLayoutFactory
+import org.iosclone.keyboard.layout.LanguageLayout
 import kotlin.math.hypot
 import kotlin.math.ln
 
 /**
- * Thai is written without spaces between words, so the words are found first: the split of the
+ * Thai (and Lao, Khmer and Burmese) is written without spaces between words, so the words are found first: the split of the
  * text whose words are the most common ones together (the usual maximal-likelihood way, as in
  * PyThaiNLP's newmm and ICU). The bar then completes the last word or offers the next one, and a
  * slip is fixed where one key changed turns letters that make no word into common words.
  */
-class ThaiWords(private val lexicon: SymSpellLexicon, private val nextWords: NextWordModel) {
+class ThaiWords(private val lexicon: SymSpellLexicon, private val nextWords: NextWordModel, private val language: LanguageLayout = LanguageLayout.THAI) {
     /** Offered in the bar: [text] takes the place of the last [replaces] characters. */
     data class Pick(val text: String, val replaces: Int)
 
@@ -17,6 +19,9 @@ class ThaiWords(private val lexicon: SymSpellLexicon, private val nextWords: Nex
     private val costs = HashMap<String, Float>(lexicon.size * 2).apply {
         for (i in 0 until lexicon.size) if (lexicon.words[i].length > 1 || lexicon.words[i] == "ณ") put(lexicon.words[i], (total - ln(lexicon.counts[i].toDouble() + 1)).toFloat())
     }
+
+    /** No word starts with a vowel or tone sign, or in the middle of a stack of consonants. */
+    private fun cutsLetter(s: String, at: Int): Boolean = at < s.length && (Character.getType(s[at]).toByte().let { it == Character.NON_SPACING_MARK || it == Character.COMBINING_SPACING_MARK } || s[at - 1] == '\u17D2' || s[at - 1] == '\u1039')
 
     private class Split(val cost: DoubleArray, val from: IntArray, val clean: BooleanArray)
 
@@ -27,7 +32,8 @@ class ThaiWords(private val lexicon: SymSpellLexicon, private val nextWords: Nex
         for (i in 0 until n) {
             if (cost[i] == Double.MAX_VALUE) continue
             for (j in i + 1..minOf(n, i + LONGEST)) {
-                val c = costs[s.substring(i, j)]?.toDouble() ?: if (j == i + 1) UNKNOWN else continue
+                var c = costs[s.substring(i, j)]?.toDouble() ?: if (j == i + 1) UNKNOWN else continue
+                if (cutsLetter(s, j)) c += CUT
                 if (cost[i] + c < cost[j]) { cost[j] = cost[i] + c; from[j] = i; clean[j] = clean[i] && c < UNKNOWN }
             }
         }
@@ -84,35 +90,95 @@ class ThaiWords(private val lexicon: SymSpellLexicon, private val nextWords: Nex
     fun fix(run: String, keys: Map<Char, KeyCenter>?, kw: Float): String? {
         if (run.length < 3) return null
         val sp = split(run)
-        if (sp.clean[run.length]) return null
+        if (sp.clean[run.length]) return realWordFix(run, sp, keys, kw)
         // The stretch that makes no word, with the two words on each side.
         val ends = ArrayList<Int>(); var j = run.length
         while (j > 0) { ends += j; j = sp.from[j] }
         ends += 0; ends.reverse()
         fun known(k: Int) = run.substring(ends[k], ends[k + 1]) in costs
         val bad = (0 until ends.size - 1).filter { !known(it) }
-        val a = ends[maxOf(0, bad.first() - 2)]; val b = ends[minOf(ends.size - 1, bad.last() + 3)]
+        // One word less on each side where they are long.
+        var side = 2
+        while (side > 0 && ends[minOf(ends.size - 1, bad.last() + 1 + side)] - ends[maxOf(0, bad.first() - side)] > WINDOW) side--
+        val a = ends[maxOf(0, bad.first() - side)]; val b = ends[minOf(ends.size - 1, bad.last() + 1 + side)]
         val part = run.substring(a, b)
-        if (part.length > 24) return null
+        if (part.length > WINDOW) return null
         val now = split(part).cost[part.length]
-        var best = Double.MAX_VALUE; var second = Double.MAX_VALUE; var found: String? = null
+        val lo = maxOf(0, ends[bad.first()] - a - 2); val hi = minOf(part.length - 1, ends[bad.last() + 1] - a + 1)
+        val top = edits(part, lo, hi, keys, kw)
+        val f = top.firstOrNull() ?: return null
+        val second = top.getOrNull(1)?.second ?: Double.MAX_VALUE
+        return if (f.second + MARGIN < now && f.second + CLEAR < second) run.substring(0, a) + f.first + run.substring(b) else null
+    }
+
+    /**
+     * A slip can also turn a word into two short ones. Letters that make words are only changed when
+     * the words are very unlikely together and one key put right makes them very likely.
+     */
+    private fun realWordFix(run: String, sp: Split, keys: Map<Char, KeyCenter>?, kw: Float): String? {
+        val n = run.length
+        if (n > WINDOW) {
+            // The least likely few words of a long stretch.
+            val ends = ArrayList<Int>(); var j = n
+            while (j > 0) { ends += j; j = sp.from[j] }
+            ends += 0; ends.reverse()
+            var at: IntRange? = null; var worst = RARE
+            for (k in 0 until ends.size - 1) {
+                var e = k + 1
+                while (e < ends.size - 1 && e - k < 4 && ends[e + 1] - ends[k] <= WINDOW) e++
+                val per = (sp.cost[ends[e]] - sp.cost[ends[k]]) / (ends[e] - ends[k])
+                if (per > worst && ends[e] - ends[k] in 3..WINDOW) { worst = per; at = ends[k]..ends[e] }
+            }
+            val w = at ?: return null
+            val part = run.substring(w.first, w.last)
+            return realWordFix(part, split(part), keys, kw)?.let { run.substring(0, w.first) + it + run.substring(w.last) }
+        }
+        if (sp.cost[n] / n < RARE) return null
+        val now = together(run)
+        val f = edits(run, 0, n - 1, keys, kw)
+        val best = f.firstOrNull() ?: return null
+        val second = f.getOrNull(1)?.second ?: Double.MAX_VALUE
+        return best.first.takeIf { best.second + REAL_MARGIN < now && best.second + CLEAR < second }
+    }
+
+    /** One key put right in [part], the likeliest first (cost of the words together + cost of the slip). */
+    private fun edits(part: String, lo: Int, hi: Int, keys: Map<Char, KeyCenter>?, kw: Float): List<Pair<String, Double>> {
+        val found = HashMap<String, DoubleArray>()
         fun tryIt(t: String, edit: Double) {
             val s = split(t); if (!s.clean[t.length]) return
             val c = s.cost[t.length] + edit
-            if (t == found) { best = minOf(best, c); return }
-            if (c < best) { second = best; best = c; found = t } else if (c < second) second = c
+            val was = found[t]
+            if (was == null || was[0] > c) found[t] = doubleArrayOf(c, edit)
         }
-        val lo = maxOf(0, ends[bad.first()] - a - 2); val hi = minOf(part.length - 1, ends[bad.last() + 1] - a + 1)
         for (i in lo..hi) {
-            tryIt(part.removeRange(i, i + 1), 5.0)
+            tryIt(part.removeRange(i, i + 1), if (i > 0 && part[i] == part[i - 1]) DOUBLED else 5.0)
             if (i + 1 < part.length) tryIt(part.substring(0, i) + part[i + 1] + part[i] + part.substring(i + 2), 4.0)
             for (c in LETTERS) {
                 if (c != part[i]) tryIt(part.substring(0, i) + c + part.substring(i + 1), if (near(c, part[i], keys, kw)) 3.0 else 9.0)
                 tryIt(part.substring(0, i) + c + part.substring(i), 6.0)
             }
         }
-        val f = found ?: return null
-        return if (best + MARGIN < now && best + CLEAR < second) run.substring(0, a) + f + run.substring(b) else null
+        return found.entries.sortedBy { it.value[0] }.take(10).map { it.key to together(it.key) + it.value[1] }.sortedBy { it.second }
+    }
+
+    /** −ln P of the words of [s], each after the one before it (the best way to cut it). */
+    private fun together(s: String): Double {
+        val n = s.length
+        class Way(val word: String, val cost: Double)
+        val ways = Array(n + 1) { ArrayList<Way>() }
+        ways[0] += Way("<s>", 0.0)
+        for (i in 0 until n) {
+            if (ways[i].isEmpty()) continue
+            for (j in i + 1..minOf(n, i + LONGEST)) {
+                val w = s.substring(i, j)
+                val c = (costs[w]?.toDouble() ?: if (j == i + 1) UNKNOWN else continue) + if (cutsLetter(s, j)) CUT else 0.0
+                val uni = kotlin.math.exp(-c)
+                val best = ways[i].minOf { b -> b.cost - ln(if (i == 0) uni else BIGRAM * nextWords.prob(b.word, w) + (1 - BIGRAM) * uni) }
+                ways[j] += Way(w, best)
+                if (ways[j].size > 4) ways[j].remove(ways[j].maxByOrNull { it.cost })
+            }
+        }
+        return ways[n].minOfOrNull { it.cost } ?: Double.MAX_VALUE
     }
 
     private fun near(a: Char, b: Char, keys: Map<Char, KeyCenter>?, kw: Float): Boolean {
@@ -125,12 +191,19 @@ class ThaiWords(private val lexicon: SymSpellLexicon, private val nextWords: Nex
     companion object {
         private const val LONGEST = 16
         private const val UNKNOWN = 22.0
-        private const val MARGIN = 12.0
-        private const val CLEAR = 1.5
-        private val LETTERS = ('ก'..'ฮ') + ('ะ'..'ู') + ('เ'..'์')
-        private val POS = HashMap<Char, Pair<Float, Float>>().apply {
-            val f = org.iosclone.keyboard.layout.KeyboardLayoutFactory; val th = org.iosclone.keyboard.layout.LanguageLayout.THAI
-            for (rows in listOf(f.baseLetterRows(th), f.shiftedLetterRows(th))) rows.forEachIndexed { r, row -> row.forEachIndexed { i, c -> put(c, (i + if (r == 3) 1f else 0f) to r.toFloat()) } }
-        }
+        private const val CUT = 10.0
+        private const val WINDOW = 24
+        private const val DOUBLED = 2.0
+        private const val MARGIN = 6.0
+        private const val CLEAR = 0.2
+        private const val RARE = 1.5
+        private const val REAL_MARGIN = 5.0
+        private const val BIGRAM = 0.85
     }
+
+    private val POS = HashMap<Char, Pair<Float, Float>>().apply {
+        for (rows in listOf(KeyboardLayoutFactory.baseLetterRows(language), KeyboardLayoutFactory.shiftedLetterRows(language)))
+            rows.forEachIndexed { r, row -> row.forEachIndexed { i, c -> putIfAbsent(c, (i + if (r == rows.size - 1) 1f else 0f) to r.toFloat()) } }
+    }
+    private val LETTERS: List<Char> = POS.keys.filter { it !in '๐'..'๙' && it !in "ฯๆๅ" }
 }

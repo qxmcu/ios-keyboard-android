@@ -968,3 +968,27 @@ Un raccourci ne peut pas contenir d’espaces
 Ce raccourci est trop long
 Plus…
 Ajoutez vos propres mots à un clavier : un fichier texte, un mot par ligne
+Diviser en paysage
+Téléphone à l’horizontale, la moitié des touches sous chaque pouce
+Vitesse d’apprentissage
+Quand un nouveau mot est appris. Maintenez un mot de la barre pour l’ajouter ou l’oublier
+Rapide (1 fois)
+Normale (3 fois)
+Lente (6 fois)
+Aide avec un clavier physique
+Prédictions, corrections et accents quand vous tapez sur un clavier Bluetooth ou USB. Seule la barre s’affiche. Maintenez une lettre pour ses accents, Ctrl + ; pour les emojis, Ctrl + Espace pour la langue suivante
+Un mot pour un clavier : il est suggéré et jamais corrigé
+Mots bloqués
+Mots que vous ne voulez jamais voir suggérés
+Maintenez un mot de la barre de prédiction et choisissez Ne pas suggérer pour le bloquer.
+Japonais
+Kana : douze grandes touches. Touchez あ, ou glissez vers la gauche, le haut, la droite ou le bas pour い う え お.
+Kana
+Romaji
+Oublier « {0} »
+Ajouter « {0} »
+Ne pas suggérer « {0} »
+sélectionnés
+Coller le lien
+Sélectionner
+Mode sélection

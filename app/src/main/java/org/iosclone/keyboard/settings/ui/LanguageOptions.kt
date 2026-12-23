@@ -63,6 +63,23 @@ fun LanguageOptionsSection(prefs: KeyboardPreferences, enabled: List<LanguageLay
             )
         }
     }
+    if (LanguageLayout.JAPANESE in enabled) {
+        var method by remember { mutableStateOf(prefs.jaMethod) }
+        IOSSectionHeader(title = "Japanese")
+        IOSGroupedCard {
+            IOSSettingsActionRow(
+                title = "Keys",
+                subtitle = "Kana: twelve big keys. Tap あ, or flick it left, up, right or down for い う え お.",
+                trailingText = if (method == "kana") "Kana" else "Romaji",
+                showDivider = false,
+                onClick = {
+                    dialogs.sheet(IOSActionSheetSpec("Keys", listOf("Romaji", "Kana"), if (method == "kana") 1 else 0) { which ->
+                        method = if (which == 1) "kana" else "romaji"; prefs.jaMethod = method
+                    })
+                }
+            )
+        }
+    }
     if (LanguageLayout.KAZAKH in enabled) {
         var compact by remember { mutableStateOf(prefs.customLetterRows(LanguageLayout.KAZAKH) == KeyboardLayoutFactory.KAZAKH_COMPACT) }
         IOSSectionHeader(title = "Kazakh")

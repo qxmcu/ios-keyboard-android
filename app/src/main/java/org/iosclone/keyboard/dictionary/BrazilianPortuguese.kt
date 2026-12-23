@@ -36,9 +36,9 @@ internal object BrazilianPortuguese {
 
     /** Short abbreviations, two-word splits and distant guesses are suggestions only. */
     fun confident(raw: String, candidate: SymSpellLexicon.Suggestion?, gap: Double, lead: Double): Boolean {
-        if (candidate == null || raw.length < 5 || raw.first().isUpperCase()) return false
+        if (candidate == null || raw.length < 4 || raw.first().isUpperCase()) return false
         if (candidate.distance != 1 || candidate.term.length < 4 || candidate.count < 1000) return false
-        if (raw.first() != candidate.term.first() || conversational(candidate.term)) return false
-        return gap >= 2.0 && lead >= 1.5
+        if (conversational(candidate.term)) return false
+        return gap >= 2.0 && lead >= 0.5
     }
 }

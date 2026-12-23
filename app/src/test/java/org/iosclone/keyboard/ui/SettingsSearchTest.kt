@@ -38,7 +38,7 @@ class SettingsSearchTest {
     }
 
     /** Rows that only show in some setups (a language, a service or a look turned on). */
-    private val conditional = setOf("Gentle correction (PT-BR)", "Server Address", "Model", "API Key", "Gemini Model", "Gemini API Key",
+    private val conditional = setOf("Keys", "Gentle correction (PT-BR)", "Server Address", "Model", "API Key", "Gemini Model", "Gemini API Key",
         "Region", "Notification Access", "Typing Method", "Tone Placement", "English Words Stay as Typed", "Persian Digits",
         "Glass Transparency", "Tint Strength", "Blur Behind Keyboard", "Shine at the Top", "Custom Look", "Key Tint Strength",
         "Background Tint Strength", "Liquid Glass Keys", "Customize Individual Keys", "Content Rating", "Test Key",

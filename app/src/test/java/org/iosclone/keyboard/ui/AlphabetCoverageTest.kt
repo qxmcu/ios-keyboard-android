@@ -41,8 +41,7 @@ class AlphabetCoverageTest {
         val missing = ArrayList<String>()
         for ((lang, code) in files) {
             // Words of this language's script only (subtitle lists contain some English, and Russian in Ukrainian).
-            val cyr = lang == LanguageLayout.CYRILLIC || lang == LanguageLayout.UKRAINIAN ||
-                lang == LanguageLayout.BULGARIAN || lang == LanguageLayout.MACEDONIAN || lang == LanguageLayout.KAZAKH
+            val cyr = lang.isCyrillic
             val src = File(System.getProperty("packs.dir"), "dictionaries/${code}_words.txt").takeIf { it.isFile } ?: File("src/main/assets/dictionaries/${code}_words.txt")
             if (!src.isFile) { missing += "$lang: no word list"; continue }
             // A 1.7.0 keyboard: only words written in that keyboard's script.
@@ -54,7 +53,7 @@ class AlphabetCoverageTest {
                 .filter { w -> lang != LanguageLayout.UKRAINIAN || w.none { it in "ъыэё" } }
                 .filter { w -> lang != LanguageLayout.CYRILLIC || w.all { it in "абвгдеёжзийклмнопрстуфхцчшщъыьэюя-" } }
                 .flatMap { it.filter { c -> c.isLetter() && c != 'ـ' || c in '\u0900'..'\u0DFF' }.map { c -> c.toString() } }.toSet()
-            val ok = typeable(lang)
+            val ok = if (lang.isEthiopic) typeable(lang) + (typeable(lang).filter { it.length == 1 }.flatMap { k -> "አኡኢኣኤኦኧ".mapNotNull { org.iosclone.keyboard.ime.Ethiopic.join(k[0], it)?.toString() } }) else typeable(lang)
             // Vowel signs can also be typed in their parts.
             fun parts(c: String) = java.text.Normalizer.normalize(c, java.text.Normalizer.Form.NFD).let { d -> d.length > 1 && d.all { it.toString() in ok } }
             val miss = chars.filter { it !in ok && it.lowercase() !in ok && !parts(it) }

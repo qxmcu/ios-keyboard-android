@@ -968,3 +968,27 @@ Kısayolda boşluk olamaz
 Bu kısayol çok uzun
 Daha fazla…
 Bir klavyeye kendi kelimelerinizi ekleyin: her satırda bir kelime olan metin dosyası
+Yatayda Böl
+Telefon yan tutulduğunda tuşların yarısı her başparmağın altında
+Öğrenme Hızı
+Yazdığınız yeni bir kelimenin ne kadar çabuk öğrenileceği. Eklemek veya unutmak için çubuktaki kelimeyi basılı tutun
+Hızlı (1 kullanım)
+Normal (3 kullanım)
+Yavaş (6 kullanım)
+Fiziksel Klavye Desteği
+Bluetooth veya USB klavyede yazarken tahminler, düzeltmeler ve aksanlar. Yalnızca çubuk görünür. Aksanlar için harfi basılı tutun, emoji için Ctrl + ;, sonraki dil için Ctrl + Boşluk
+Bir klavye için bir kelime: önerilir ve asla düzeltilmez
+Engellenen Kelimeler
+Asla önerilmesini istemediğiniz kelimeler
+Engellemek için tahmin çubuğundaki kelimeyi basılı tutup Önerme'yi seçin.
+Japonca
+Kana: on iki büyük tuş. あ tuşuna dokunun ya da い う え お için sola, yukarı, sağa veya aşağı kaydırın.
+Kana
+Romaji
+“{0}” kelimesini unut
+“{0}” kelimesini ekle
+“{0}” önerme
+seçildi
+Bağlantıyı Yapıştır
+Seç
+Seçim Modu

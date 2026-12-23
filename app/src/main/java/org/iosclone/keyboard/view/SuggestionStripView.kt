@@ -503,6 +503,19 @@ class SuggestionStripView @JvmOverloads constructor(
 
     // ---------------------------------------------------------------- touch
 
+    /** Holding a word in the bar (its text, and where its slot is); returns the menu it opened, if any. */
+    var onCandidateHeld: ((String, RectF) -> IOSContextMenu?)? = null
+    private var heldMenu: IOSContextMenu? = null
+    private val hold = Runnable {
+        val p = pressed
+        if (p !in 0..2 || slots[p].isBlank()) return@Runnable
+        val menu = onCandidateHeld?.invoke(slots[p], RectF(slotRects[p])) ?: return@Runnable
+        performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        heldMenu = menu
+        pressed = NONE
+        invalidate()
+    }
+
     private fun hit(x: Float, y: Float): Int {
         if (accentItems != null) return NONE
         if (status != null) return STATUS
@@ -521,11 +534,16 @@ class SuggestionStripView @JvmOverloads constructor(
                 computeRects()
                 pressed = hit(e.x, e.y)
                 swipeDownX = e.x; swipeDownY = e.y; swiped = false
+                heldMenu = null
+                removeCallbacks(hold)
+                if (pressed in 0..2) postDelayed(hold, android.view.ViewConfiguration.getLongPressTimeout().toLong())
                 invalidate()
                 return pressed != NONE || (onSwipe != null && accentItems == null)
             }
             MotionEvent.ACTION_MOVE -> {
+                heldMenu?.let { it.highlightAt(e.rawX, e.rawY); return true }
                 val dx = e.x - swipeDownX
+                if (kotlin.math.abs(dx) > 14 * resources.displayMetrics.density) removeCallbacks(hold)
                 if (onSwipe != null && !swiped && kotlin.math.abs(dx) > 56 * resources.displayMetrics.density &&
                     kotlin.math.abs(dx) > 2 * kotlin.math.abs(e.y - swipeDownY)) {
                     swiped = true
@@ -535,6 +553,8 @@ class SuggestionStripView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                removeCallbacks(hold)
+                heldMenu?.let { heldMenu = null; it.commitHighlighted(); return true }
                 if (swiped) {
                     swiped = false
                     performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
@@ -557,7 +577,7 @@ class SuggestionStripView @JvmOverloads constructor(
                 }
                 return true
             }
-            MotionEvent.ACTION_CANCEL -> { pressed = NONE; invalidate(); return true }
+            MotionEvent.ACTION_CANCEL -> { removeCallbacks(hold); heldMenu = null; pressed = NONE; invalidate(); return true }
         }
         return true
     }

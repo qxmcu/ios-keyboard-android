@@ -968,3 +968,27 @@ Un’abbreviazione non può contenere spazi
 Questa abbreviazione è troppo lunga
 Altro…
 Aggiungi parole tue a una tastiera: un file di testo, una parola per riga
+Dividi in orizzontale
+Con il telefono di lato, metà dei tasti sotto ogni pollice
+Velocità di apprendimento
+Quando viene imparata una parola nuova. Tieni premuta una parola nella barra per aggiungerla o dimenticarla
+Veloce (1 volta)
+Normale (3 volte)
+Lenta (6 volte)
+Aiuto con una tastiera fisica
+Previsioni, correzioni e accenti mentre scrivi su una tastiera Bluetooth o USB. Si vede solo la barra. Tieni premuta una lettera per gli accenti, Ctrl + ; per le emoji, Ctrl + Spazio per la lingua successiva
+Una parola per una tastiera: viene suggerita e mai corretta
+Parole bloccate
+Parole che hai chiesto di non suggerire mai
+Tieni premuta una parola nella barra e scegli Non suggerire per bloccarla.
+Giapponese
+Kana: dodici tasti grandi. Tocca あ, o scorri a sinistra, su, a destra o giù per い う え お.
+Kana
+Romaji
+Dimentica “{0}”
+Aggiungi “{0}”
+Non suggerire “{0}”
+selezionati
+Incolla link
+Seleziona
+Modalità selezione

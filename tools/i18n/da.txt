@@ -968,3 +968,27 @@ En genvej kan ikke indeholde mellemrum
 Genvejen er for lang
 Mere…
 Tilføj dine egne ord til et tastatur: en tekstfil, ét ord pr. linje
+Del i liggende format
+Når telefonen holdes sidelæns, er halvdelen af tasterne under hver tommelfinger
+Læringshastighed
+Hvor hurtigt et nyt ord, du skriver, læres. Hold på et ord i bjælken for at tilføje eller glemme det
+Hurtig (1 gang)
+Normal (3 gange)
+Langsom (6 gange)
+Hjælp med et fysisk tastatur
+Forslag, rettelser og accenter, mens du skriver på et Bluetooth- eller USB-tastatur. Kun bjælken vises. Hold et bogstav for dets accenter, Ctrl + ; for emoji, Ctrl + mellemrum for næste sprog
+Ét ord til et tastatur: det foreslås og rettes aldrig
+Blokerede ord
+Ord, du har bedt om aldrig at få foreslået
+Hold på et ord i forslagsbjælken, og vælg Foreslå ikke for at blokere det.
+Japansk
+Kana: tolv store taster. Tryk på あ, eller svirp til venstre, op, til højre eller ned for い う え お.
+Kana
+Romaji
+Glem “{0}”
+Tilføj “{0}”
+Foreslå ikke “{0}”
+valgt
+Indsæt link
+Vælg
+Markeringstilstand

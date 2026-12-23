@@ -85,7 +85,9 @@ class TypingHarness(inputType: Int = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TY
         service.onStartInputView(info, false)
         settle()
         val t = System.currentTimeMillis() + 30_000
-        while (!service.dictionaryReadyForTest() && System.currentTimeMillis() < t) { Thread.sleep(30); idle() }
+        // Japanese and Chinese have no word list to wait for.
+        val hasWords = org.iosclone.keyboard.dictionary.DictionaryEngine.wordListFor(prefs.activeLanguage) != null
+        while (hasWords && !service.dictionaryReadyForTest() && System.currentTimeMillis() < t) { Thread.sleep(30); idle() }
         settle()
     }
 

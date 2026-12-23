@@ -968,3 +968,27 @@ A shortcut can’t have spaces in it
 That shortcut is too long
 More…
 Add your own words to a keyboard: a text file, one word per line
+Split in Landscape
+On a phone held sideways, half of the keys under each thumb
+Learning Speed
+How soon a new word you type is learned. Hold a word in the bar to add or forget it
+Fast (1 use)
+Normal (3 uses)
+Slow (6 uses)
+Help with a Physical Keyboard
+Predictions, fixes and accents while you type on a Bluetooth or USB keyboard. Only the bar shows. Hold a letter for its accents, Ctrl + ; for emoji, Ctrl + Space for the next language
+One word for a keyboard: it is suggested and never corrected
+Blocked Words
+Words you asked never to be suggested
+Hold a word in the prediction bar and choose Don’t Suggest to block it.
+Japanese
+Kana: twelve big keys. Tap あ, or flick it left, up, right or down for い う え お.
+Kana
+Romaji
+Forget “{0}”
+Add “{0}”
+Don’t Suggest “{0}”
+Selected
+Paste Link
+Select
+Select Mode

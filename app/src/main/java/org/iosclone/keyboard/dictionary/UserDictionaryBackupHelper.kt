@@ -83,6 +83,9 @@ object UserDictionaryBackupHelper {
             }
             root.put("ignored_words", ignoredArray)
 
+            // Words the user never wants suggested
+            root.put("blocked_words", JSONArray().also { a -> for (w in userDb.getAllBlockedWords()) { a.put(w); totalItems++ } })
+
             val jsonContent = root.toString(2)
 
             // Only a deliberate export may write the public Documents directory.
@@ -167,6 +170,10 @@ object UserDictionaryBackupHelper {
                         restoredCount++
                     }
                 }
+            }
+
+            root.optJSONArray("blocked_words")?.let { a ->
+                for (i in 0 until a.length()) a.optString(i, "").takeIf { it.isNotEmpty() }?.let { userDb.addBlockedWord(it); restoredCount++ }
             }
 
             // Restore ignored words

@@ -45,7 +45,8 @@ data class ThemeColors(
     /** Colour of the separators between predictions. */
     val separator: Int = if (isDark) 0x33FFFFFF else 0x24000000,
     /** Fill of the bar under the keys (transparent: the panel shows through, as before). */
-    val bottomBarBackground: Int = Color.TRANSPARENT
+    val bottomBarBackground: Int = Color.TRANSPARENT,
+    val flat: Boolean = false
 ) {
     companion object {
         val Light = ThemeColors(

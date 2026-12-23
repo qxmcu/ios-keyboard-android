@@ -1,3 +1,36 @@
+## What's new in 1.7.2
+
+The app is still about 20 MB. Every language is a separate download that you only get if you use it.
+
+### 106 languages
+- **51 new keyboards**, each with autocorrect, predictions and next words: Albanian, Amharic, Assamese, Azerbaijani, Belarusian, Bosnian, Burmese, Cebuano, Chichewa, Gujarati, Haitian Creole, Hausa, Igbo, Irish, Javanese, Kannada, Khmer, Kinyarwanda, Kyrgyz, Lao, Luxembourgish, Malagasy, Maltese, Māori, Marathi, Mongolian, Nepali, Occitan, Odia, Oromo, Pashto, Punjabi, Samoan, Scottish Gaelic, Sesotho, Shona, Sindhi, Somali, Sundanese, Swahili, Tajik, Tatar, Tigrinya, Tsonga, Tswana, Uyghur, Uzbek, Welsh, Xhosa, Yoruba and Zulu.
+- **Lao, Khmer and Burmese** find the words by themselves, without spaces, like Thai.
+- **Amharic and Tigrinya**: tap a consonant, then a vowel, and they become one letter.
+
+### Autocorrect is better in almost every language
+- **About 9 in 10 slips are fixed** in 92 of the 98 languages measured this way, and about 85 to 89% in the other six.
+- **Biggest jumps**: Sinhala, Urdu, Hindi, Greek, Hebrew, Arabic, Georgian, Bengali, Kazakh and Thai.
+- Every number is in [docs/multilanguage-benchmark.txt](multilanguage-benchmark.txt).
+
+### Your words
+- **Hold a word in the prediction bar** to add it, forget it, or never see it suggested again.
+- **Add Word…** and **Blocked Words** in Settings › Languages & Layouts › Word Lists.
+- **Learning Speed** (Typing & Autocorrect): a new word is learned after 1, 3 or 6 uses.
+
+### Editing and clipboard
+- **Select Mode**: a new tool for the toolbar. Turn it on and the arrows select text.
+- **Clipboard**: swipe a clip left to delete it, or select several to paste, pin or delete together. Copy a text with a link in it and you can paste just the link.
+- **Glide typing**: switch language right after a swipe and the bar offers the same swipe read in the new language.
+
+### More ways to type
+- **Help with a Physical Keyboard** (off by default): predictions, autocorrect and accents while you type on a Bluetooth or USB keyboard, with only the bar on screen. Hold a letter for its accents, Ctrl + ; for emoji, Ctrl + Space for the next language.
+- **Japanese kana keyboard**: twelve big keys, tap or flick. Settings › Languages & Layouts › Japanese › Keys.
+- **Split in Landscape** (Size & Position): half of the keys under each thumb on a normal phone held sideways.
+
+### Updating from an older version
+- **Everything stays**, and nothing looks different until you turn it on.
+- **Languages you already downloaded get their new word lists by themselves**, once, on Wi-Fi.
+
 ## What's new in 1.7.1
 
 The app is still about 20 MB. Every language is a separate download that you only get if you use it.

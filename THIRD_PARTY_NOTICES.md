@@ -221,6 +221,18 @@ Sinhala, Tamil, Telugu, Thai and Urdu. Only words and counts are shipped, never 
 - checked with the LibreOffice Hunspell dictionaries, see above;
 - Thai: the word list and word counts of [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) (CC0 1.0).
 
+## Languages added in 1.7.2
+
+- Layouts and long-press letters: HeliBoard (GPL-3.0, see below); where it has none, the keyboards and letters of
+  [Unicode CLDR](https://cldr.unicode.org) (© Unicode, Inc., [Unicode License v3](https://www.unicode.org/license.txt)), and the
+  `gff_amharic` (Ge'ez Frontier Foundation) and `rac_sindhi` keyboards of [Keyman](https://github.com/keymanapp/keyboards) (MIT).
+- Word lists and next words: counted by `tools/build_text_lists.py` from the NLLB corpus, OpenSubtitles and Tatoeba as in 1.7.1,
+  shared under CC BY-SA 4.0. Only words and counts are shipped.
+- Lao, Khmer and Burmese words are found with the word lists of [ICU](https://github.com/unicode-org/icu) (`laodict`, `khmerdict`,
+  `burmesedict`; Unicode License v3 and the notices in those files).
+- Checked with Hunspell dictionaries of [LibreOffice](https://github.com/LibreOffice/dictionaries) and
+  [wooorm/dictionaries](https://github.com/wooorm/dictionaries), used when building only and not shipped.
+
 ## Google ML Kit Translation
 On-device translation (`com.google.mlkit:translate`), used under the
 [ML Kit Terms of Service](https://developers.google.com/ml-kit/terms). Language packs are downloaded

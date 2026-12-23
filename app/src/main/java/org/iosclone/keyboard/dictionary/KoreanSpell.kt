@@ -55,13 +55,24 @@ class KoreanSpell(words: Array<String>, private val counts: LongArray) {
 
     /** The fix to make, or null: the word isn't real-looking and one candidate clearly wins. */
     fun fix(word: String, keys: Map<Char, KeyCenter>?, kw: Float): Pair<String?, List<String>> {
-        if (looksReal(word)) return null to emptyList()
-        val c = candidates(word, keys, kw)
         fun count(w: String) = byKeys[keysOf(w)]?.let { counts[it] } ?: 0L
+        if (looksReal(word)) {
+            // Rare, but a very common word is one key away (절말 → 정말): only when the difference is huge.
+            val now = ln(maxOf(count(word), UNSEEN) + 1.0)
+            if (now > ln(RARE)) return null to emptyList()
+            val c = candidates(word, keys, kw).filter { it.first != word }
+            val top = c.firstOrNull() ?: return null to emptyList()
+            val sure = top.second - now >= REAL_LEAD && (c.size == 1 || top.second - c[1].second >= MARGIN)
+            return (if (sure) top.first else null) to c.take(3).map { it.first }
+        }
+        // A loose letter can't be meant, so a smaller lead is enough there.
+        val broken = word.any { it.code < 0xAC00 }
+        val margin = if (broken) 0.3 else MARGIN; val common = if (broken) 2L else MIN_COUNT
+        val c = candidates(word, keys, kw)
         val top = c.firstOrNull()
         // Only common words are fixed into (a rare one is likelier a real word we don't know).
         if (top != null) {
-            val sure = count(top.first) >= MIN_COUNT && (c.size == 1 || top.second - c[1].second >= MARGIN)
+            val sure = count(top.first) >= common && (c.size == 1 || top.second - c[1].second >= margin)
             return (if (sure) top.first else null) to c.take(3).map { it.first }
         }
         // 1.7.1: the slip is in the word before a particle or ending (핮교에서 → 학교에서).
@@ -76,7 +87,7 @@ class KoreanSpell(words: Array<String>, private val counts: LongArray) {
         val e = withEnding.sortedByDescending { it.second }.distinctBy { it.first }
         if (e.isNotEmpty()) {
             val stem = candidatesCount(e[0].first)
-            val sure = stem >= MIN_COUNT * 5 && (e.size == 1 || e[0].second - e[1].second >= MARGIN)
+            val sure = stem >= common * 5 && (e.size == 1 || e[0].second - e[1].second >= margin)
             return (if (sure) e[0].first else null) to e.take(3).map { it.first }
         }
         return null to twoSlips.take(3).map { wordsArr[it] }
@@ -120,7 +131,22 @@ class KoreanSpell(words: Array<String>, private val counts: LongArray) {
     companion object {
         const val SUB = 1.5
         const val EDIT = 2.5
-        const val MARGIN = 1.0
+        private const val MARGIN = 1.0
+        /** A word that splits into a stem and an ending counts as typed this often. */
+        private const val UNSEEN = 3L
+        private const val RARE = 60.0
+        private const val REAL_LEAD = 4.5
+
+        /**
+         * Whole syllables, or whole syllables with a loose letter in between: a slip leaves one
+         * (어ㄹㅕㅂ다). Laughing and crying (네ㅋㅋ, 아ㅠㅠ) and letters alone (ㅇㅇ) are meant.
+         */
+        fun canFix(word: String): Boolean {
+            val full = word.count { it.code in 0xAC00 until 0xAC00 + 11172 }
+            if (full == word.length) return true
+            if (full == 0 || !word.all { it.code in 0xAC00 until 0xAC00 + 11172 || it in JAMO_KEYS || it in SPLIT }) return false
+            return word.length - full <= 4 && word.last() !in "ㅋㅎㅠㅜ" && word.zipWithNext().none { (a, b) -> a == b && a.code < 0xAC00 }
+        }
         const val MIN_COUNT = 20L
         private const val CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
         private const val JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
@@ -141,6 +167,8 @@ class KoreanSpell(words: Array<String>, private val counts: LongArray) {
         fun keysOf(word: String): String? {
             val sb = StringBuilder(word.length * 3)
             for (ch in word) {
+                if (ch in JAMO_KEYS) { sb.append(ch); continue }
+                val two = SPLIT[ch]; if (two != null) { sb.append(two); continue }
                 val c = ch.code - 0xAC00
                 if (c !in 0 until 11172) return null
                 sb.append(CHO[c / 588])

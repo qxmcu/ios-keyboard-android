@@ -2,6 +2,8 @@ package org.iosclone.keyboard.ui
 
 import org.iosclone.keyboard.dictionary.KeyCenter
 import org.iosclone.keyboard.dictionary.TouchPoint
+import org.iosclone.keyboard.dictionary.inWord
+import org.iosclone.keyboard.layout.KeyboardLayout
 import java.io.File
 import java.util.Random
 import kotlin.math.exp
@@ -143,3 +145,27 @@ object TypoBenchmark {
         return Typo(word, t, touches, "mashed")
     }
 }
+
+/** A slip as made on the keys: Amharic letters take two (the consonant, then its vowel). */
+fun keyTypo(w: String, l: KeyboardLayout, kw: Float, rnd: Random, real: Set<String>): TypoBenchmark.Typo? {
+    if (!l.language.isEthiopic) return TypoBenchmark.makeTypo(w, l.keyMatrix, kw, rnd, real = real)
+    val e = org.iosclone.keyboard.ime.Ethiopic
+    val t = TypoBenchmark.makeTypo(e.keysOf(w), l.keyMatrix, kw, rnd, real = emptySet()) ?: return null
+    val typed = e.compose(t.typed)
+    return if (typed == w || typed in real) null else TypoBenchmark.Typo(w, typed, emptyList(), t.kind)
+}
+
+/** A slip in one word of a real sentence, with the words before it. */
+class SentenceTypo(val t: TypoBenchmark.Typo, val before: List<String>)
+
+fun sentenceTypos(lines: List<List<String>>, l: KeyboardLayout, n: Int, seed: Long, real: Set<String>): List<SentenceTypo> {
+    val kw = l.rows[0][0].bounds.width(); val rnd = Random(seed); val out = ArrayList<SentenceTypo>(); var g = 0
+    while (out.size < n && g++ < n * 60) {
+        val s = lines[rnd.nextInt(lines.size)]; val i = rnd.nextInt(s.size)
+        val w = s[i].lowercase()
+        if (w.length < 4 || !w.all { it.inWord() }) continue
+        keyTypo(w, l, kw, rnd, real)?.let { out += SentenceTypo(it, s.take(i)) }
+    }
+    return out
+}
+

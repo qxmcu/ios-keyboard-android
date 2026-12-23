@@ -797,6 +797,26 @@ fun WordListsSection(prefs: KeyboardPreferences, dialogs: SettingsDialogs) {
                     launcher.launch(arrayOf("text/plain", "text/*", "text/csv", "application/zip", "application/json", "application/octet-stream", "*/*"))
                 })
             },
+        )
+        IOSSettingsActionRow(
+            title = "Add Word…",
+            subtitle = "One word for a keyboard: it is suggested and never corrected",
+            onClick = {
+                val langs = prefs.enabledLanguages.filter { ImportedDictionaries.canImport(it) }
+                fun ask(lang: LanguageLayout) = dialogs.alert(IOSAlertSpec(title = "Add Word…", inputInitial = "", inputHint = "Word", confirmText = "Add", dismissText = "Cancel") { w ->
+                    if (ImportedDictionaries.addWord(context, lang, w)) {
+                        org.iosclone.keyboard.dictionary.DictionaryEngine.shared(context).unblockWord(w)
+                        reload(lang)
+                    }
+                })
+                if (langs.size > 1) dialogs.sheet(IOSActionSheetSpec("Add Word…", langs.map { it.localName }) { which -> ask(langs[which]) })
+                else langs.firstOrNull()?.let { ask(it) }
+            }
+        )
+        IOSSettingsActionRow(
+            title = "Blocked Words",
+            subtitle = "Words you asked never to be suggested",
+            onClick = { dialogs.overlay { BlockedWordsSheet { dialogs.close() } } },
             showDivider = lists.isNotEmpty()
         )
         lists.forEachIndexed { i, (lang, n) ->
@@ -850,6 +870,32 @@ private fun shareWordList(context: android.content.Context, lang: LanguageLayout
         context.startActivity(Intent.createChooser(send, tr("Export…")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: Exception) {
         Toast.makeText(context, tr("Couldn't open that file."), Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** Blocked Words: the words the bar leaves out; × suggests one again. */
+@Composable
+fun BlockedWordsSheet(onDone: () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val context = LocalContext.current
+    var words by remember { mutableStateOf(org.iosclone.keyboard.dictionary.UserDictionaryDb.getInstance(context).getAllBlockedWords()) }
+    val text = if (dark) IOSDarkText else IOSLightText
+    val sub = if (dark) IOSDarkTextSecondary else IOSLightTextSecondary
+    GlassSheet("Blocked Words", onDone, tag = "blocked_words", actions = { GlassCapsuleButton("Done", onDone, prominent = true) }) {
+        if (words.isEmpty()) Text(tr("Hold a word in the prediction bar and choose Don’t Suggest to block it."), fontSize = 15.sp, color = sub,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp))
+        else androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().glassInset().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.55f).dp)) {
+            items(words.size) { i ->
+                val w = words[i]
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(w, fontSize = 16.sp, color = text, modifier = Modifier.weight(1f))
+                    GlassIconButton(org.iosclone.keyboard.R.drawable.ic_set_trash, "Delete", {
+                        org.iosclone.keyboard.dictionary.DictionaryEngine.shared(context).unblockWord(w)
+                        words = words - w
+                    }, size = 34.dp, tone = GlassTone.RED)
+                }
+            }
+        }
     }
 }
 

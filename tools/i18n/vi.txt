@@ -968,3 +968,27 @@ Phím tắt không được có dấu cách
 Phím tắt đó quá dài
 Thêm…
 Thêm từ của riêng bạn vào bàn phím: một tệp văn bản, mỗi dòng một từ
+Tách phím khi xoay ngang
+Khi cầm điện thoại ngang, mỗi ngón cái có một nửa số phím
+Tốc độ học
+Từ mới bạn gõ được học nhanh đến đâu. Giữ một từ trên thanh để thêm hoặc quên từ đó
+Nhanh (1 lần)
+Thường (3 lần)
+Chậm (6 lần)
+Hỗ trợ bàn phím rời
+Gợi ý, sửa lỗi và dấu khi bạn gõ trên bàn phím Bluetooth hoặc USB. Chỉ hiện thanh gợi ý. Giữ một chữ để chọn dấu, Ctrl + ; cho emoji, Ctrl + dấu cách cho ngôn ngữ tiếp theo
+Một từ cho một bàn phím: được gợi ý và không bao giờ bị sửa
+Từ bị chặn
+Những từ bạn yêu cầu không gợi ý
+Giữ một từ trên thanh gợi ý và chọn Không gợi ý để chặn từ đó.
+Tiếng Nhật
+Kana: mười hai phím lớn. Chạm あ, hoặc vuốt sang trái, lên, sang phải hay xuống để gõ い う え お.
+Kana
+Romaji
+Quên “{0}”
+Thêm “{0}”
+Không gợi ý “{0}”
+đã chọn
+Dán liên kết
+Chọn
+Chế độ chọn

@@ -16,10 +16,10 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
-class MonkeyTest {
+abstract class Monkey(private val part: Int) {
     @Test fun randomTouchesInEveryLanguage() {
         val failures = ArrayList<String>()
-        for (lang in LanguageLayout.entries) {
+        for (lang in LanguageLayout.entries.filter { it.ordinal % 4 == part }) {
             val h = TypingHarness {
                 gestureTypingEnabled = true; swipeToDeleteWords = true; longPressNumbers = lang.ordinal % 2 == 0
                 enabledLanguages = listOf(lang, LanguageLayout.QWERTY).distinct(); activeLanguage = lang
@@ -81,3 +81,8 @@ class MonkeyTest {
         assertTrue(h.text, h.text == "The ")
     }
 }
+
+class MonkeyTest : Monkey(0)
+class MonkeyTest2 : Monkey(1)
+class MonkeyTest3 : Monkey(2)
+class MonkeyTest4 : Monkey(3)

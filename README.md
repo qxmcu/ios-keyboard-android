@@ -24,15 +24,16 @@ An Android keyboard that looks and behaves like the iOS 26 keyboard: Liquid Glas
 
 It's a one-person fan project that gets better with every update.
 
-## What's new in 1.7.1
+## What's new in 1.7.2
 
-- **Vietnamese works properly**: "dduowcj" gives "được", backspace deletes letters instead of bringing the keys back, a word you already sent doesn't come back, it works in address bars, and you can add a tone to a finished word. It also has autocorrect now, and offers the marks you left out ("khong" → "không").
-- **Japanese and Chinese write whole sentences**: they convert with grammar in mind, learn what you pick, and have a bar you can scroll or open over the keys, plus their own punctuation.
-- **Hindi and Thai have autocorrect and predictions**, and Thai finds the words by itself, without spaces.
-- **Much bigger word lists** and real next-word data for Afrikaans, Armenian, Bengali, Filipino, Georgian, Malayalam, Sinhala, Tamil, Telugu and Urdu. Greek and Arabic fix more slips too.
-- **Missing letters are back** on the Bengali (য, ড়, ঢ়, য়), Sinhala (ආ, ඇ, ඒ, ේ, ො…) and Hindi (ऑ, ॉ, dotted letters) keyboards.
-- **Predictions and autocorrect in more apps**: search boxes, comment boxes and fields that restart while you type.
-- **Korean** also fixes two slips in a long word, and slips in front of particles.
+- **106 languages**: 51 new keyboards, from Albanian to Zulu, each with autocorrect and predictions.
+- **Autocorrect fixes about 9 in 10 slips** in nearly every language, not only English.
+- **Your words**: hold a word in the prediction bar to add, forget or block it, add words by hand, and pick how fast it learns.
+- **Select Mode** in the toolbar: the arrow keys select text.
+- **Clipboard**: swipe to delete, select several, paste only the link out of a longer copy.
+- **Physical keyboards** (optional): predictions, fixes and accents while you type on a Bluetooth or USB keyboard.
+- **Japanese kana keyboard** with flicks, and a **split keyboard in landscape** on normal phones.
+- **Glide typing**: switch language after a swipe and the bar offers it read in the new language.
 
 The full list is in the [release notes](docs/RELEASE_NOTES.md), with every older version. The app itself is still about 20 MB: every language is a download you only get if you use it. Updating? See [Updating](#updating).
 
@@ -77,14 +78,14 @@ Optional, in Settings › Typing & Autocorrect:
 | --- |
 | ![](docs/screenshots/49_multilingual.png) |
 
-Autocorrect and next-word predictions work in every keyboard: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian and Arabic, Persian, Hindi, Thai, Vietnamese and Korean, plus the 32 keyboards with HeliBoard layouts below. Japanese and Chinese convert whole sentences. Add a second keyboard and write in both without switching: once a sentence is in Spanish, "amgo" becomes *amigo*. Missing accents are added too ("fur" → "für", "nao" → "não"). Everything runs on your phone. How well each language does is measured in [docs/multilanguage-benchmark.txt](docs/multilanguage-benchmark.txt).
+Autocorrect and next-word predictions work in every keyboard: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian and Arabic, Persian, Hindi, Thai, Vietnamese and Korean, plus every other keyboard below. Japanese and Chinese convert whole sentences. Add a second keyboard and write in both without switching: once a sentence is in Spanish, "amgo" becomes *amigo*. Missing accents are added too ("fur" → "für", "nao" → "não"). Everything runs on your phone. How well each language does is measured in [docs/multilanguage-benchmark.txt](docs/multilanguage-benchmark.txt).
 
-### Keyboards for 55 languages
+### Keyboards for 106 languages
 | Keyboards | Turkish |
 | --- | --- |
 | ![](docs/screenshots/50_languages.png) | ![](docs/screenshots/30_turkish.png) |
 
-English, French AZERTY, German, Spanish, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian, Arabic, Persian, Hindi, Thai, Vietnamese, Korean, Japanese and Chinese, each laid out like on iOS. Also Afrikaans, Armenian, Basque, Bengali, Bulgarian, Catalan, Croatian, Czech, Esperanto, Estonian, Filipino, Finnish, Galician, Georgian, Greek, Hebrew, Hungarian, Icelandic, Kazakh, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Romanian, Serbian (Latin), Sinhala, Slovak, Slovenian, Tamil, Telugu and Urdu, with layouts from [HeliBoard](https://github.com/Helium314/HeliBoard). Vietnamese types with Telex or VNI, Persian has the half-space key and Persian digits, and Portuguese has a Brazilian Portuguese mode that leaves chat words like "vc" and "kkk" alone.
+English, French AZERTY, German, Spanish, Italian, Portuguese, Dutch, Polish, Swedish, Norwegian, Danish, Turkish, Indonesian, Russian, Ukrainian, Arabic, Persian, Hindi, Thai, Vietnamese, Korean, Japanese and Chinese, each laid out like on iOS. Also Afrikaans, Armenian, Basque, Bengali, Bulgarian, Catalan, Croatian, Czech, Esperanto, Estonian, Filipino, Finnish, Galician, Georgian, Greek, Hebrew, Hungarian, Icelandic, Kazakh, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Romanian, Serbian (Latin), Sinhala, Slovak, Slovenian, Tamil, Telugu and Urdu, and new in 1.7.2: Azerbaijani, Belarusian, Bosnian, Albanian, Welsh, Irish, Scottish Gaelic, Luxembourgish, Maltese, Occitan, Mongolian, Kyrgyz, Tajik, Tatar, Uzbek, Uyghur, Pashto, Sindhi, Gujarati, Marathi, Nepali, Punjabi, Odia, Assamese, Kannada, Lao, Khmer, Burmese, Amharic, Tigrinya, Swahili, Hausa, Igbo, Yoruba, Somali, Oromo, Kinyarwanda, Malagasy, Chichewa, Shona, Sesotho, Tswana, Tsonga, Xhosa, Zulu, Javanese, Sundanese, Cebuano, Haitian Creole, Māori and Samoan. Their layouts come from [HeliBoard](https://github.com/Helium314/HeliBoard), Unicode CLDR and Keyman. Vietnamese types with Telex or VNI, Persian has the half-space key and Persian digits, and Portuguese has a Brazilian Portuguese mode that leaves chat words like "vc" and "kkk" alone.
 
 Only English is built in. Another language's word list downloads the first time you switch to it (a few MB, behind a small Downloading card), and **Settings › Languages & Layouts › Downloaded Languages** shows what's on the phone and lets you delete any of it.
 
@@ -120,7 +121,7 @@ Every Unicode 16 emoji in Apple's style, with skin tones and stickers. Search fi
 | --- | --- | --- |
 | ![](docs/screenshots/08_clipboard.png) | ![](docs/screenshots/24_clipboard_dark.png) | ![](docs/screenshots/27_clipboard_empty_light.png) |
 
-Something you just copied shows up in the prediction bar, ready to paste, for 2 minutes (a copied picture shows as Paste Photo with a preview). Once you've pasted it, the bar stops offering it. Long copies (up to 100,000 characters) paste whole. Hold a clip to pin, copy, rename or delete it. Copied pictures stay in the history too, and filters show only links, emails, codes, numbers or photos. The search button finds clips by their text or name, and the photo button adds a picture from your gallery.
+Something you just copied shows up in the prediction bar, ready to paste, for 2 minutes (a copied picture shows as Paste Photo with a preview). Once you've pasted it, the bar stops offering it. Long copies (up to 100,000 characters) paste whole. Hold a clip to pin, copy, rename or delete it, swipe it left to delete it, or select several at once. Copied pictures stay in the history too, and filters show only links, emails, codes, numbers or photos. The search button finds clips by their text or name, and the photo button adds a picture from your gallery.
 
 ### Translate while you type
 | On-device translation |
@@ -240,7 +241,7 @@ Pull requests adding or improving keyboard layouts for different languages would
 
 Settings › Software Update checks GitHub. When there's a new version, a small card shows the version, the download size and what's new. Tap **Update** and it downloads and installs. The first time, Android asks you to allow "Install unknown apps" for iOS Keyboard; the card takes you there, and the update carries on by itself when you come back.
 
-**Coming from 1.5.8 or newer (1.7.0 included):** 1.7.1 installs over it and keeps everything: settings, themes, layouts, learned words and downloaded languages. The keyboard stays as you set it up. Languages you already downloaded get their new word lists by themselves, once, on Wi-Fi, and the old ones keep working until then.
+**Coming from 1.5.8 or newer (1.7.1 included):** 1.7.2 installs over it and keeps everything: settings, themes, layouts, learned words and downloaded languages. The keyboard stays as you set it up. Languages you already downloaded get their new word lists by themselves, once, on Wi-Fi, and the old ones keep working until then.
 
 **Coming from 1.5.7 or older:** from 1.5.8 on, every release is signed with the same permanent key, so updates install in place. Older versions were signed differently, and Android won't install over a different key (no app can get around that), so you need to reinstall once. The updater handles it: it backs up everything (settings, themes, key images, shortcuts, pinned clips, learned words and fixes) to `Downloads/iOSKeyboard-backup.json`, saves the new APK next to it and asks Android to remove the old copy. Install the saved APK, then tap **Settings › Restore Backup…**. You can also back up and restore by hand from the same section.
 
@@ -268,6 +269,10 @@ Settings › Software Update checks GitHub. When there's a new version, a small 
 | Korean, Japanese, Chinese | Korean jamo join into syllables as you type. Japanese Romaji and Chinese Pinyin turn into whole sentences: space takes the first one, tap another in the bar, or open the arrow for all of them |
 | Vietnamese | Telex or VNI. Backspace deletes letters, z (Telex) or 0 (VNI) takes a tone away, and a tone key right after a finished word changes it |
 | Caps lock | Double-tap shift |
+| Add, forget or block a word | Hold it in the prediction bar |
+| Select with the arrows | Add **Select Mode** in Settings › Toolbar and tap it |
+| Use a Bluetooth keyboard | Turn on Settings › Typing & Autocorrect › **Help with a Physical Keyboard** |
+| Kana flick keyboard | Settings › Languages & Layouts › Japanese › **Keys** |
 | Paste from history | Tap the clipboard icon in the prediction bar; hold a clip to pin, copy or delete it |
 | Search emoji | Tap **Search Emoji** and type |
 | Skin tones | Hold an emoji. Tap a tone to type it |
@@ -334,9 +339,9 @@ The same dictionary can underline typos in other apps if you pick *iOS Keyboard*
 Things being worked on. If you hit something that isn't here, please report it.
 
 - **Autocorrect and predictions** are decent for everyday English but not iOS level. Long or unusual words, names and mixed-language messages are where it slips most. It learns your words after you've typed them a few times. Badly mashed words are read from where your taps landed now; about 8 in 10 are fixed right away and the rest are suggested in the bar.
-- **Other languages get a little less.** English is the most accurate. Most others fix 8 or 9 out of 10 slips in the tests; Sinhala about 7, Thai about 6. Languages with many word endings (Armenian, Georgian, Tamil, Telugu, Malayalam, Sinhala) leave a word alone when it could be a real form, so a few slips stay. Hindi and Urdu spellings that people write in several ways aren't changed.
+- **Other languages get a little less.** English is the most accurate. Most others fix about 9 out of 10 slips in the tests. Thai, Lao, Khmer and Burmese, written without spaces, fix about 8, and Korean about 7. The newest languages (Tigrinya, Oromo, Samoan and others with little text online) know the fewest words. Languages with many word endings (Armenian, Georgian, Tamil, Telugu, Malayalam, Sinhala) leave a word alone when it could be a real form, so a few slips stay. Hindi and Urdu spellings that people write in several ways aren't changed.
 - **The word lists come from subtitles and web pages**, so names, slang and dialect words are where they miss most. Tell me the ones that annoy you.
-- **Japanese is good, not iOS level.** It gets about two thirds of everyday sentences completely right the first time and 95% of the characters. Rare names and long, formal sentences need a tap or two in the bar. There is no flick (kana) keyboard yet, only Romaji.
+- **Japanese is good, not iOS level.** It gets about two thirds of everyday sentences completely right the first time and 95% of the characters. Rare names and long, formal sentences need a tap or two in the bar. You can type with Romaji or the kana flick keyboard.
 - **Chinese too**: about 7 in 10 sentences are right the first time (94% of the characters). Simplified characters only, no Traditional, no handwriting and no nine-key Pinyin yet.
 - **Vietnamese autocorrect** only fixes a word that isn't a Vietnamese syllable. A wrong but real word ("bán" for "bạn") stays, and missing marks are offered in the bar, not added by themselves.
 - **Korean autocorrect** leaves alone any word it can't tell apart from a real one.
@@ -387,7 +392,8 @@ The screenshots in this README are drawn by the tests from the real keyboard, so
 ## Credits
 
 - Designed and architected by [qxmcu](https://github.com/qxmcu); Claude used to accelerate boilerplate and Robolectric screenshot tests.
-- [HeliBoard](https://github.com/Helium314/HeliBoard) by Helium314 and its contributors (GPL-3.0): the layouts and long-press letters of the 32 keyboards added in 1.7.0.
+- [HeliBoard](https://github.com/Helium314/HeliBoard) by Helium314 and its contributors (GPL-3.0): the layouts and long-press letters of the 32 keyboards added in 1.7.0 and many of those added in 1.7.2. Several 1.7.2 features started as requests in its issues.
+- [Unicode CLDR and ICU](https://cldr.unicode.org) (Unicode License) and [Keyman](https://github.com/keymanapp/keyboards) (MIT): layouts and letters of other 1.7.2 keyboards, and the Lao, Khmer and Burmese word lists.
 - [LibreOffice dictionaries](https://github.com/LibreOffice/dictionaries) (Hunspell, each under its own licence) check the new languages' word lists.
 - [SymSpell](https://github.com/wolfgarbe/SymSpell) by Wolf Garbe powers autocorrect (MIT).
 - [Vosk](https://alphacephei.com/vosk) by Alpha Cephei powers offline dictation (Apache 2.0).

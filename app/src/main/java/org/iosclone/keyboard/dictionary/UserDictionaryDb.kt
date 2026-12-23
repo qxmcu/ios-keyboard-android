@@ -17,7 +17,7 @@ class UserDictionaryDb(private val appContext: Context) :
     companion object {
         private const val TAG = "UserDictionaryDb"
         private const val DATABASE_NAME = "ios_user_dict.db"
-        private const val DATABASE_VERSION = 3
+        private const val DATABASE_VERSION = 4
 
         private const val TABLE_WORDS = "user_words"
         private const val COLUMN_WORD = "word"
@@ -33,6 +33,9 @@ class UserDictionaryDb(private val appContext: Context) :
         private const val TABLE_IGNORED = "user_ignored_words"
         private const val COLUMN_IGNORED_WORD = "word"
         private const val COLUMN_TIMESTAMP = "timestamp"
+
+        /** Words the user never wants suggested (1.7.2). */
+        private const val TABLE_BLOCKED = "user_blocked_words"
 
         @Volatile
         private var instance: UserDictionaryDb? = null
@@ -108,6 +111,7 @@ class UserDictionaryDb(private val appContext: Context) :
             db.execSQL("DROP TABLE words_v2")
             return
         }
+        if (oldVersion < 4) createTables(db) // adds the blocked words
     }
 
     private fun createTables(db: SQLiteDatabase) {
@@ -128,6 +132,13 @@ class UserDictionaryDb(private val appContext: Context) :
                 $COLUMN_BIGRAM_FREQ INTEGER,
                 $COLUMN_LANGUAGE TEXT NOT NULL,
                 PRIMARY KEY ($COLUMN_LANGUAGE, $COLUMN_PREV_WORD, $COLUMN_NEXT_WORD)
+            )
+        """.trimIndent())
+
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS $TABLE_BLOCKED (
+                $COLUMN_WORD TEXT PRIMARY KEY,
+                $COLUMN_TIMESTAMP INTEGER
             )
         """.trimIndent())
 
@@ -344,6 +355,47 @@ class UserDictionaryDb(private val appContext: Context) :
         return set
     }
 
+    // --- Blocked words (never suggested) and forgetting one word ---
+
+    @Synchronized
+    fun addBlockedWord(word: String) {
+        val lower = word.trim().lowercase()
+        if (lower.isEmpty()) return
+        try {
+            writableDatabase.insertWithOnConflict(TABLE_BLOCKED, null, ContentValues().apply {
+                put(COLUMN_WORD, lower)
+                put(COLUMN_TIMESTAMP, System.currentTimeMillis())
+            }, SQLiteDatabase.CONFLICT_REPLACE)
+        } catch (e: Exception) { Log.e(TAG, "addBlockedWord error: ${e.message}") }
+    }
+
+    @Synchronized
+    fun removeBlockedWord(word: String) {
+        try {
+            writableDatabase.delete(TABLE_BLOCKED, "$COLUMN_WORD = ?", arrayOf(word.trim().lowercase()))
+        } catch (e: Exception) { Log.e(TAG, "removeBlockedWord error: ${e.message}") }
+    }
+
+    /** Newest first. */
+    @Synchronized
+    fun getAllBlockedWords(): List<String> = try {
+        readableDatabase.query(TABLE_BLOCKED, arrayOf(COLUMN_WORD), null, null, null, null, "$COLUMN_TIMESTAMP DESC").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+    } catch (e: Exception) { Log.e(TAG, "getAllBlockedWords error: ${e.message}"); emptyList() }
+
+    /** Forgets one learned word in [language], and the phrases that end in it. */
+    @Synchronized
+    fun forgetWord(word: String, language: String) {
+        val lower = word.trim().lowercase()
+        if (lower.isEmpty()) return
+        try {
+            val db = writableDatabase
+            db.delete(TABLE_WORDS, "$COLUMN_WORD = ? AND $COLUMN_LANGUAGE = ?", arrayOf(lower, language))
+            db.delete(TABLE_BIGRAMS, "$COLUMN_NEXT_WORD = ? AND $COLUMN_LANGUAGE = ?", arrayOf(lower, language))
+        } catch (e: Exception) { Log.e(TAG, "forgetWord error: ${e.message}") }
+    }
+
     /** Forgets everything learned: words, phrases and corrections the user undid. */
     @Synchronized
     fun clearAll() {
@@ -352,6 +404,7 @@ class UserDictionaryDb(private val appContext: Context) :
             db.delete(TABLE_WORDS, null, null)
             db.delete(TABLE_BIGRAMS, null, null)
             db.delete(TABLE_IGNORED, null, null)
+            db.delete(TABLE_BLOCKED, null, null)
         } catch (e: Exception) {
             Log.e(TAG, "clearAll error: ${e.message}")
         }

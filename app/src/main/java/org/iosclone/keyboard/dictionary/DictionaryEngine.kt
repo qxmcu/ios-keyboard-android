@@ -44,7 +44,9 @@ class DictionaryEngine(private val context: Context) {
         val korean: KoreanSpell? = null,
         val vietnamese: VietnameseSpell? = null,
         val thai: ThaiWords? = null,
-        val endings: WordEndings? = null
+        val endings: WordEndings? = null,
+        /** Amharic and Tigrinya: the same words as the keys pressed for them. */
+        val pressed: SymSpellLexicon? = null
     ) {
         /**
          * Language-model counts for autocorrect, by lexicon rank: the curated real-word
@@ -186,8 +188,9 @@ class DictionaryEngine(private val context: Context) {
     /** Kazakh letters and the Russian ones people type in their place ("салем" for "сәлем"). */
     private fun foldKazakh(w: String): String = String(CharArray(w.length) { i -> NoisyChannel.KAZAKH[w[i]] ?: w[i] })
 
-    private fun foldAccents(w: String): String = if (currentLanguage == LanguageLayout.KAZAKH) foldKazakh(w) else
-        java.text.Normalizer.normalize(w, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ı', 'i').replace('ł', 'l')
+    private fun foldAccents(w: String): String = if (currentLanguage == LanguageLayout.KAZAKH || currentLanguage == LanguageLayout.KYRGYZ || currentLanguage == LanguageLayout.TATAR || currentLanguage == LanguageLayout.TAJIK) foldKazakh(w) else
+        java.text.Normalizer.normalize(w, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ı', 'i').replace('ł', 'l').let { s ->
+            if (s.any { it in NoisyChannel.HOOKED }) String(CharArray(s.length) { NoisyChannel.HOOKED[s[it]] ?: s[it] }) else s }
 
     /** English names, places and brands as they're written ("york" → "York", "iphone" → "iPhone"). */
     private val properNouns = java.util.concurrent.ConcurrentHashMap<String, String>(16_000)
@@ -273,7 +276,7 @@ class DictionaryEngine(private val context: Context) {
                 for ((w, f) in userDb.getAllWordsForLanguage(language.name)) {
                     // Words typed only once or twice stay "pending": earlier versions learned
                     // every typo at once, and those must not block autocorrect forever.
-                    if (f >= LEARN_AFTER_TYPO || undoManager.isIgnored(w)) user[w.lowercase()] = USER_WORD_COUNT * f.coerceIn(1, 10)
+                    if (f >= learnAfterTypo || undoManager.isIgnored(w)) user[w.lowercase()] = USER_WORD_COUNT * f.coerceIn(1, 10)
                     else savedPending[w.lowercase()] = f.coerceAtLeast(1)
                 }
             } catch (_: Exception) {}
@@ -293,7 +296,7 @@ class DictionaryEngine(private val context: Context) {
             }
             val extra = if (file != null && imported.isNotEmpty()) HashMap(imported).apply { putAll(user) } else user
             val lexicon = input.use {
-                SymSpellLexicon.load(it, maxWords = 200_000, indexedWords = 50_000, extra = extra)
+                SymSpellLexicon.load(it, maxWords = 200_000, indexedWords = if (language.isEthiopic) 0 else 50_000, extra = extra)
             }
             // Next-word predictions: English built in, other languages a pack (1.6.0).
             val ngrams = file?.replace("_words.txt", "_ngrams.txt")
@@ -319,6 +322,8 @@ class DictionaryEngine(private val context: Context) {
             val top = minOf(30_000, lexicon.size)
             for (i in 0 until top) trie.insert(lexicon.words[i], frequencyScore(lexicon.counts[i]))
             val savedPairs = userDb.getAllBigrams(language.name)
+            val pressed = if (language.isEthiopic) SymSpellLexicon.fromWords(
+                lexicon.words.map { org.iosclone.keyboard.ime.Ethiopic.pressed(it) }, lexicon.counts.asList(), indexedWords = 80_000) else null
             synchronized(lock) {
                 if (epoch != learningEpoch.get()) return
                 loading.remove(language)
@@ -336,12 +341,13 @@ class DictionaryEngine(private val context: Context) {
                     val korean = if (language == LanguageLayout.KOREAN) try { KoreanSpell(lexicon.words, lexicon.counts) } catch (_: Throwable) { null } else null
                     data = LangData(lexicon, nextWords, trie, glideList, user, caseForms, korean,
                         if (language == LanguageLayout.VIETNAMESE) VietnameseSpell(lexicon.words, lexicon.counts) else null,
-                        if (language == LanguageLayout.THAI) ThaiWords(lexicon, nextWords) else null,
-                        if (language in WITH_ENDINGS) WordEndings(lexicon) else null)
+                        if (language.spaceless) ThaiWords(lexicon, nextWords, language) else null,
+                        if (language in WITH_ENDINGS) WordEndings(lexicon) else null,
+                        pressed)
                     dataLanguage = language
                     // Words typed a few times that don't look like typos stay learned
                     // (names, slang); typo-looking ones wait for LEARN_AFTER_TYPO uses.
-                    for ((w, f) in pending.toList()) if (f >= LEARN_AFTER && !looksLikeTypo(w)) learnLocked(w)
+                    for ((w, f) in pending.toList()) if (f >= learnAfter && !looksLikeTypo(w)) learnLocked(w)
                 }
             }
             if (language == currentLanguage) try { onLanguageLoaded?.invoke(language) } catch (_: Exception) {}
@@ -371,6 +377,8 @@ class DictionaryEngine(private val context: Context) {
     }
 
     /** For benchmarks: words of the active lexicon, most frequent first. */
+    /** [word] typed without its accents. */
+    fun plainForTest(word: String) = foldAccents(word)
     fun lexiconWordsForTest(): Array<String> = data?.lexicon?.words ?: emptyArray()
 
     fun glideDecoder(): org.iosclone.keyboard.gesture.GlideTypingDecoder? =
@@ -412,9 +420,13 @@ class DictionaryEngine(private val context: Context) {
         keyMatrix: Map<Char, KeyCenter>? = null,
         /** The word right after the cursor, when fixing a word in the middle of a sentence. */
         nextWord: String? = null
+    ): AutocorrectResult = withoutBlocked(rawInput, pickSuggestions(rawInput, previousWords, autocorrectEnabled, touchPoints, keyMatrix, nextWord))
+
+    private fun pickSuggestions(rawInput: String, previousWords: List<String>, autocorrectEnabled: Boolean,
+                                touchPoints: List<TouchPoint>?, keyMatrix: Map<Char, KeyCenter>?, nextWord: String?
     ): AutocorrectResult = if (currentLanguage == LanguageLayout.KOREAN && rawInput.isNotBlank())
         koreanSuggestions(rawInput, autocorrectEnabled, keyMatrix)
-        else if (currentLanguage == LanguageLayout.THAI && rawInput.isNotBlank())
+        else if (currentLanguage.spaceless && rawInput.isNotBlank())
         thaiPicks(rawInput, previousWords).map { it.text }.let { p ->
             AutocorrectResult(p.getOrNull(0) ?: "", p.getOrNull(1) ?: "", p.getOrNull(2) ?: "", true, "")
         }
@@ -428,23 +440,19 @@ class DictionaryEngine(private val context: Context) {
             .let { r -> r.copy(leftCandidate = rawInput, rawTypedWord = rawInput, isAutocorrectCandidate = false, shortcutReplacement = null, inlinePrediction = null) }
         else {
             val raw = oneForm(rawInput)
-            suggestionsFor(raw, previousWords.map { oneForm(it) }, autocorrectEnabled && !hasRealEnding(raw), touchPoints?.takeIf { raw.length == rawInput.length }, keyMatrix, nextWord?.let { oneForm(it) })
+            suggestionsFor(raw, previousWords.map { oneForm(it) }, autocorrectEnabled, touchPoints?.takeIf { raw.length == rawInput.length }, keyMatrix, nextWord?.let { oneForm(it) })
         }
 
     /** Vowel signs typed in two parts (Sinhala ෙ + ා) and letters with a dot (Bengali য়) as the lists have them. */
     private fun oneForm(s: String): String =
         if (currentLanguage !in PARTS || java.text.Normalizer.isNormalized(s, java.text.Normalizer.Form.NFC)) s else java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC)
 
-    /** A known word with a common ending, in a language where no list has them all. */
-    private fun hasRealEnding(word: String) = data?.takeIf { dataLanguage == currentLanguage }?.endings?.looksReal(word.lowercase()) == true &&
-        textReplacementManager.getReplacement(word) == null
-
     /** Korean: a fix on the keys typed when one clearly wins, else completions and fixes in the bar. */
     private fun koreanSuggestions(raw: String, autocorrect: Boolean, keys: Map<Char, KeyCenter>?): AutocorrectResult {
         val d = data?.takeIf { dataLanguage == currentLanguage } ?: return AutocorrectResult(raw, "", "", true, raw)
         val ks = d.korean ?: return AutocorrectResult(raw, "", "", true, raw)
         val word = raw.trim()
-        if (word.any { it.code !in 0xAC00 until 0xAC00 + 11172 } || undoManager.isIgnored(word)) return AutocorrectResult(raw, "", "", true, raw)
+        if (!KoreanSpell.canFix(word) || undoManager.isIgnored(word)) return AutocorrectResult(raw, "", "", true, raw)
         val known = d.lexicon.contains(word)
         val completions = d.lexicon.completions(word, 3).map { it.term }.filter { it != word }
         val (fix, cands) = ks.fix(word, keys, keys?.let { channel.keyWidth(it) } ?: 0f)
@@ -555,9 +563,11 @@ class DictionaryEngine(private val context: Context) {
         val learnedCount = synchronized(lock) { learned[lower] }
         // "Known" = a real word (or one the user has typed). Junk-only entries are not.
         val knownInPrimary = otherData != null && primary != null && primary.lexicon.rankOf(lower).let { it >= 0 && primary.cleanCount[it] > 0 }
-        val known = (rank >= 0 && d.cleanCount[rank] > 0) || learnedCount != null || knownInOtherLanguage(lower) || knownInPrimary ||
-            (pt && BrazilianPortuguese.conversational(lower))
-        val tu = autocorrectTuning
+        val known = lower != hiddenForTest && ((rank >= 0 && d.cleanCount[rank] > 0) || learnedCount != null || knownInOtherLanguage(lower) || knownInPrimary ||
+            (pt && BrazilianPortuguese.conversational(lower)))
+        val tuned = if (autocorrectTuning === DEFAULT_TUNING) TUNED[otherLanguage ?: currentLanguage] else null
+        val tu = tuned ?: autocorrectTuning
+        val slips = if (tuned != null) TUNED_CHANNELS.getValue(otherLanguage ?: currentLanguage) else channel
 
         // Candidates: completions of what is typed + corrections within two edits.
         // Completions: real words starting with what's typed, ranked by how likely they
@@ -570,6 +580,7 @@ class DictionaryEngine(private val context: Context) {
             synchronized(lock) { learned.keys.forEach { if (it.length > lower.length && it.startsWith(lower)) pool += it } }
             personalNext(previousWords, 20).forEach { if (it.length > lower.length && it.startsWith(lower)) pool += it }
             val ct = tu.copy(contextLambda = predictionTuning.completionLambda)
+            pool.removeAll { isBlocked(it) }
             val ranked = pool.map { it to languageScore(d, it, previousWords, ct) }.sortedByDescending { it.second }.take(4).map { it.first }
             // Multilingual: the most likely completion from the user's other keyboards too.
             val otherLex = secondary.values.mapNotNull { lx -> lx.completions(lower, limit = 1).firstOrNull()?.let { lx to it.term } }
@@ -581,7 +592,13 @@ class DictionaryEngine(private val context: Context) {
                 .map { SymSpellLexicon.Suggestion(it, 0, 0) }
         }
         val lettersOnly = lower.length >= 2 && lower.all { it.inWord() }
-        val corrections = if (!known && lettersOnly)
+        // Amharic: a syllable is two keys, so slips are looked for on the keys pressed (like Korean).
+        val pressed = d.pressed?.let { org.iosclone.keyboard.ime.Ethiopic.pressed(lower) }
+        val corrections = if (!known && lettersOnly && pressed != null)
+            d.pressed.lookup(pressed, maxDistance = if (pressed.length <= 3) 1 else 2, limit = 150)
+                .mapNotNull { s -> org.iosclone.keyboard.ime.Ethiopic.written(s.term).takeIf { it != lower && unigram(d, it) > 0 }?.let { SymSpellLexicon.Suggestion(it, s.distance, s.count) } } +
+                learnedLookup(lower).filter { it.distance > 0 }
+        else if (!known && lettersOnly)
             (lex.lookup(lower, maxDistance = if (lower.length <= 3) 1 else 2, limit = 60) + learnedLookup(lower))
                 .filter { s -> s.distance > 0 && (unigram(d, s.term) > 0) }
         else emptyList()
@@ -594,7 +611,8 @@ class DictionaryEngine(private val context: Context) {
         val kw = channel.keyWidth(keyMatrix)
 
         val ranked = corrections.distinctBy { it.term }.map { s ->
-            s to (tu.lmWeight * lm(s.term) - channel.cost(lower, s.term, touchPoints, keyMatrix, kw))
+            s to (tu.lmWeight * lm(s.term) - (if (pressed != null) pressedChannel.cost(pressed, org.iosclone.keyboard.ime.Ethiopic.pressed(s.term), touchPoints, keyMatrix, kw)
+                else slips.cost(lower, s.term, touchPoints, keyMatrix, kw)))
         }.sortedByDescending { it.second }.toMutableList()
 
         // Typed without accents ("dziekuje", "tesekkurler"): subtitle word lists contain the
@@ -618,9 +636,12 @@ class DictionaryEngine(private val context: Context) {
         // Missed space ("ofthe") or space typed as c/v/b/n ("ofvthe").
         val split = if (!known && lettersOnly && lower.length >= 4) bestSplit(d, lower, previousWords, tu) else null
 
-        // Score of leaving the word as typed: a junk-list entry or an unknown word (name, slang).
-        val keepScore = tu.lmWeight * (if (rank >= 0 && d.cleanCount[rank] == 0L) ln(lex.counts[rank].toDouble() + 1) - d.lnTotal - tu.junkPenalty
-            else tu.novelWord - lower.length * tu.novelPerLetter)
+        // Score of leaving the word as typed: a junk-list entry or an unknown word (name, slang),
+        // or a listed word with a common ending where no list has every form.
+        val form = if (known) null else d.endings?.likelihood(lower, d.lnTotal)
+        val slip = lower.zipWithNext().any { (x, y) -> x == y && x.isMark() }   // the same vowel sign twice: no word
+        val keepScore = if (slip) -99.0 else tu.lmWeight * maxOf(form?.plus(tu.formBonus) ?: Double.NEGATIVE_INFINITY, if (rank >= 0 && d.cleanCount[rank] == 0L) ln(lex.counts[rank].toDouble() + 1) - d.lnTotal - tu.junkPenalty
+            else tu.novelWord - (pressed ?: lower).length * tu.novelPerLetter)
         val bestSingle = ranked.firstOrNull()
         val useSplit = split != null && (bestSingle == null || split.second > bestSingle.second)
         val bestScore = if (useSplit) split!!.second else bestSingle?.second
@@ -632,8 +653,8 @@ class DictionaryEngine(private val context: Context) {
         // Autocorrect when the word isn't a real word and one fix clearly beats keeping it.
         val willCorrect = autocorrectEnabled && !known && !ignored && bestScore != null &&
             rawInput.length >= 2 && !(rawInput.length > 1 && rawInput.all { it.isUpperCase() }) &&
-            bestScore - keepScore > tu.margin &&
-            (runnerUp == null || bestScore - runnerUp > tu.runnerUpMargin) &&
+            bestScore - keepScore > (if (useSplit) tu.splitMargin else tu.margin) &&
+            (runnerUp == null || slip || bestScore - runnerUp > tu.runnerUpMargin) &&
             (!pt || (!useSplit && BrazilianPortuguese.confident(rawInput, bestSingle?.first,
                 bestScore - keepScore, bestScore - (runnerUp ?: Double.NEGATIVE_INFINITY))))
 
@@ -857,16 +878,18 @@ class DictionaryEngine(private val context: Context) {
 
     /** Autocorrect weights (log-probabilities in nats); tuned with AutocorrectReport. */
     data class AutocorrectTuning(
-        val novelWord: Double = -14.0,      // log-prob of a word the dictionary doesn't know…
+        val novelWord: Double = -16.0,      // log-prob of a word the dictionary doesn't know…
+        val formBonus: Double = -5.0,      // added to ln P(a listed stem + a common ending)
         val novelPerLetter: Double = 1.3,  // …minus this per letter (long unknown words are mostly typos)
         val junkPenalty: Double = 3.5,     // book-scan entries count for less than real words
         val margin: Double = 0.5,          // a fix must beat keeping the word by this much
-        val runnerUpMargin: Double = 0.25, // …and the second-best fix by this much
+        val splitMargin: Double = 1.0,     // …two words by a little more ("quibbleton" isn't "quibble ton")
+        val runnerUpMargin: Double = 0.15, // …and the second-best fix by this much
         val contextLambda: Double = 0.15,  // weight of the previous words (tuned with ContextTuning)
         val splitContextLambda: Double = 0.35, // previous words when reading a missed space
         val splitCost: Double = 1.0,       // missed space bar
-        val slipSplitCost: Double = 4.0,   // space typed as c / v / b / n
-        val lmWeight: Double = 0.6,        // word likelihood vs typing-error likelihood
+        val slipSplitCost: Double = 3.0,   // space typed as c / v / b / n
+        val lmWeight: Double = 0.5,        // word likelihood vs typing-error likelihood
         val nextWeight: Double = 0.3,      // the word after the cursor (mid-sentence fixes, ContextTuning)
         val channel: NoisyChannel.Costs = NoisyChannel.Costs()
     )
@@ -874,13 +897,18 @@ class DictionaryEngine(private val context: Context) {
     /** Scores behind the last suggestion (tests / tuning only; off on the keyboard). */
     @Volatile var lastDebug: String = ""
     var debugScores = false
+    /** Tests: treat this word as one no list has. */
+    @Volatile var hiddenForTest: String? = null
 
-    var autocorrectTuning = AutocorrectTuning()
-        set(value) { field = value; channel = NoisyChannel(value.channel) }
+    var autocorrectTuning = DEFAULT_TUNING
+        set(value) { field = value; channel = NoisyChannel(value.channel); pressedChannel = NoisyChannel(value.channel.copy(subBase = value.channel.subBase + PRESSED_SUB)) }
     private var channel = NoisyChannel(autocorrectTuning.channel)
+    /** Amharic and Tigrinya: nearly every slip still makes a possible syllable, so a wrong key counts for more. */
+    private var pressedChannel = NoisyChannel(autocorrectTuning.channel.let { it.copy(subBase = it.subBase + PRESSED_SUB) })
 
     /** Corpus count of a real word (0 for junk entries and unknown words). */
     private fun unigram(d: LangData, w: String): Long {
+        if (isBlocked(w)) return 0L
         val r = d.lexicon.rankOf(w)
         val c = if (r >= 0) d.cleanCount[r] else 0L
         return maxOf(c, synchronized(lock) { learned[w] } ?: 0L)
@@ -970,13 +998,13 @@ class DictionaryEngine(private val context: Context) {
             val cands = LinkedHashSet<String>()
             for (ctx in contexts(previousWords).reversed()) cands += d.nextWords.next(ctx, 10)
             cands += personalNext(previousWords, 5).filter { it !in CONTRACTIONS }
-            for (w in cands) scores[w] = contextProb(d, w, previousWords)
+            for (w in cands) if (!isBlocked(w)) scores[w] = contextProb(d, w, previousWords)
             // Sentence start in English: the built-in counts come from books and subtitles
             // ("the", "he"); people texting start with "I", "hey", "thanks"… Blend a
             // messaging prior in (the user's own habits still win through contextProb).
             if (previousWords.isEmpty() && currentLanguage == LanguageLayout.QWERTY) {
                 val w = predictionTuning.chatStartWeight
-                for ((word, p) in CHAT_STARTS) scores[word] = (1 - w) * (scores[word] ?: contextProb(d, word, previousWords)) + w * p
+                for ((word, p) in CHAT_STARTS) if (!isBlocked(word)) scores[word] = (1 - w) * (scores[word] ?: contextProb(d, word, previousWords)) + w * p
                 for (k in scores.keys.toList()) if (k !in CHAT_STARTS) scores[k] = (1 - w) * scores[k]!!
             }
         }
@@ -1057,6 +1085,7 @@ class DictionaryEngine(private val context: Context) {
         }
         personalFixes.clear(); tentativeFixes.clear(); fixPrefs.edit().clear().apply()
         undoManager.clearAllIgnored()
+        synchronized(blocked) { blocked.clear() }
         EmailMemory(context).clear()
         org.iosclone.keyboard.ime.ConversionChoices.clear(context)
         synchronized(personal) { personal.clear(); personalTotal.clear() }
@@ -1141,8 +1170,66 @@ class DictionaryEngine(private val context: Context) {
         }
     }
 
+    /** Settings › Learning Speed: how many uses teach a new word, and one that looks like a typo. */
+    @Volatile private var learnAfter = LEARN_AFTER
+    @Volatile private var learnAfterTypo = LEARN_AFTER_TYPO
+    fun setLearningSpeed(speed: String) {
+        val (word, typo) = when (speed) { "fast" -> 1 to 3; "slow" -> 6 to 14; else -> LEARN_AFTER to LEARN_AFTER_TYPO }
+        learnAfter = word; learnAfterTypo = typo
+    }
+
+    // Words never suggested or corrected to (hold a word in the bar). Typing one still works.
+    private val blocked: MutableSet<String> = HashSet<String>().also { s -> try { s += userDb.getAllBlockedWords() } catch (_: Exception) {} }
+    fun isBlocked(word: String): Boolean = synchronized(blocked) { blocked.isNotEmpty() && word.lowercase() in blocked }
+
+    fun blockWord(word: String) {
+        val lower = word.trim().lowercase()
+        if (lower.isEmpty()) return
+        synchronized(blocked) { blocked += lower }
+        forgetWord(lower)
+        remember { userDb.addBlockedWord(lower) }
+    }
+
+    fun unblockWord(word: String) {
+        val lower = word.trim().lowercase()
+        if (synchronized(blocked) { blocked.remove(lower) }) remember { userDb.removeBlockedWord(lower) }
+    }
+
+    /** A word this user taught the keyboard (not one of the built-in list). */
+    fun isLearned(word: String): Boolean {
+        val lower = word.trim().lowercase()
+        return synchronized(lock) { learned.containsKey(lower) || data?.userWords?.containsKey(lower) == true }
+    }
+
+    /** Forgets one learned word, the phrases that end in it and the fixes that lead to it. */
+    fun forgetWord(word: String) {
+        val lower = word.trim().lowercase()
+        if (lower.isEmpty()) return
+        val language = currentLanguage
+        val inList = synchronized(lock) { learned.remove(lower); pending.remove(lower); data?.userWords?.containsKey(lower) == true }
+        synchronized(personal) {
+            for ((ctx, next) in personal) next.remove(lower)?.let { personalTotal[ctx] = (personalTotal[ctx] ?: it) - it }
+        }
+        if (personalFixes.values.removeAll { it.equals(lower, ignoreCase = true) }) saveFixes()
+        undoManager.clearIgnored(lower)
+        // A word learned before this start is part of the loaded list: load it again without the word.
+        remember { userDb.forgetWord(lower, language.name); if (inList) reloadLanguage(language) }
+    }
+
+    /** Takes blocked words out of the bar; what was typed always stays. */
+    private fun withoutBlocked(typed: String, r: AutocorrectResult): AutocorrectResult {
+        if (r.shortcutReplacement != null || synchronized(blocked) { blocked.isEmpty() }) return r
+        fun bad(w: String) = w.isNotBlank() && !w.equals(typed, true) && w.split(' ').any { isBlocked(it) }
+        val inline = r.inlinePrediction?.takeUnless { bad(typed + it) }
+        if (!bad(r.centerCandidate) && !bad(r.leftCandidate) && !bad(r.rightCandidate)) return if (inline == r.inlinePrediction) r else r.copy(inlinePrediction = inline)
+        val rest = listOf(r.centerCandidate, r.rightCandidate).filter { it.isNotBlank() && !bad(it) }
+        return r.copy(centerCandidate = rest.getOrElse(0) { "" }, rightCandidate = rest.getOrElse(1) { "" },
+            leftCandidate = if (bad(r.leftCandidate)) typed else r.leftCandidate,
+            isAutocorrectCandidate = r.isAutocorrectCandidate && !bad(r.centerCandidate), inlinePrediction = inline)
+    }
+
     /** Tests: how many times [word] must be typed before it's learned. */
-    fun timesNeededToLearnForTest(word: String): Int = synchronized(lock) { if (looksLikeTypo(word.lowercase())) LEARN_AFTER_TYPO else LEARN_AFTER }
+    fun timesNeededToLearnForTest(word: String): Int = synchronized(lock) { if (looksLikeTypo(word.lowercase())) learnAfterTypo else learnAfter }
 
     /** Learns words and phrases the user types (kept on the device). */
     /** Must hold [lock]: [lower] is now a word of the user's (known, completable, swipeable). */
@@ -1164,11 +1251,12 @@ class DictionaryEngine(private val context: Context) {
         if (personalFixes.remove(key) != null) saveFixes()
     }
 
-    fun learnWordNow(word: String) {
-        if (incognito) return
+    fun learnWordNow(word: String, asked: Boolean = false) {
+        if (incognito && !asked) return
         val lower = word.trim().lowercase()
         if (lower.length !in 2..32 || !lower.all { it.inWord() }) return
         dropFixFor(lower)
+        unblockWord(lower)
         if (!undoManager.isIgnored(lower)) undoManager.ignoreWordPermanently(lower)
         synchronized(lock) { if (data?.lexicon?.contains(lower) != true) learnLocked(lower) }
         val language = currentLanguage.name
@@ -1178,7 +1266,7 @@ class DictionaryEngine(private val context: Context) {
     /** Tests: how many more times [word] must be typed before it is learned (0 = known). */
     fun timesUntilLearnedForTest(word: String): Int = synchronized(lock) {
         val l = word.lowercase()
-        if (learned.containsKey(l) || data?.lexicon?.contains(l) == true) 0 else LEARN_AFTER - (pending[l] ?: 0)
+        if (learned.containsKey(l) || data?.lexicon?.contains(l) == true) 0 else learnAfter - (pending[l] ?: 0)
     }
 
     /**
@@ -1205,7 +1293,7 @@ class DictionaryEngine(private val context: Context) {
                 val times = (pending[lower] ?: 0) + 1
                 // A word one or two letters away from a common word is probably a typo that
                 // slipped through ("thnks", "becuase"): it needs many more uses before it's learned.
-                val need = if (looksLikeTypo(lower)) LEARN_AFTER_TYPO else LEARN_AFTER
+                val need = if (looksLikeTypo(lower)) learnAfterTypo else learnAfter
                 if (learned.containsKey(lower) || times >= need) learnLocked(lower) else pending[lower] = times
             }
         }
@@ -1242,6 +1330,19 @@ class DictionaryEngine(private val context: Context) {
     }
 
     companion object {
+        private const val PRESSED_SUB = 1.0
+        private val DEFAULT_TUNING = AutocorrectTuning()
+        /**
+         * Languages that do better with weights of their own (TypoGrid): how often a word is used
+         * counts for less where one word has many near twins (Oromo gurracha / gurraacha, where a
+         * doubled letter isn't just left out), the keys that were hit count for more.
+         */
+        private val TUNED: Map<LanguageLayout, AutocorrectTuning> = DEFAULT_TUNING.channel.let { c ->
+            val near = DEFAULT_TUNING.copy(lmWeight = .4, runnerUpMargin = .1, channel = c.copy(subBase = .8))
+            mapOf(LanguageLayout.OROMO to near.copy(channel = near.channel.copy(deleteDouble = 1.5)),
+                LanguageLayout.TAJIK to near.copy(lmWeight = .35), LanguageLayout.TATAR to near, LanguageLayout.ALBANIAN to DEFAULT_TUNING.copy(lmWeight = .4))
+        }
+        private val TUNED_CHANNELS = TUNED.mapValues { NoisyChannel(it.value.channel) }
         /** How far the shape rescue's best word must beat the next one to autocorrect (glide score units). */
         var RESCUE_MARGIN = 2.0
         /** The most [slipCost] a rescued word may have. */
@@ -1331,8 +1432,9 @@ class DictionaryEngine(private val context: Context) {
         const val LEARN_AFTER_TYPO = 7
         private const val MAX_PERSONAL_CONTEXTS = 30_000
         /** Languages with their own way of finding words and fixes (Korean on its keys, Thai without spaces); no glide typing. */
-        val PREDICTION_ONLY = setOf(LanguageLayout.KOREAN, LanguageLayout.THAI)
-        private val PARTS = setOf(LanguageLayout.BENGALI, LanguageLayout.HINDI, LanguageLayout.SINHALA, LanguageLayout.TAMIL, LanguageLayout.MALAYALAM)
+        val PREDICTION_ONLY = setOf(LanguageLayout.KOREAN, LanguageLayout.THAI, LanguageLayout.LAO, LanguageLayout.KHMER, LanguageLayout.BURMESE)
+        private val PARTS = setOf(LanguageLayout.BENGALI, LanguageLayout.HINDI, LanguageLayout.SINHALA, LanguageLayout.TAMIL, LanguageLayout.MALAYALAM,
+            LanguageLayout.MARATHI, LanguageLayout.NEPALI, LanguageLayout.PUNJABI, LanguageLayout.ODIA, LanguageLayout.ASSAMESE, LanguageLayout.KANNADA, LanguageLayout.YORUBA, LanguageLayout.IGBO)
         private val WITH_ENDINGS = setOf(LanguageLayout.ARMENIAN, LanguageLayout.GEORGIAN, LanguageLayout.TAMIL, LanguageLayout.TELUGU,
             LanguageLayout.MALAYALAM, LanguageLayout.SINHALA)
         /** How much a phrase picked from the bar counts, against 1 for a typed one. */

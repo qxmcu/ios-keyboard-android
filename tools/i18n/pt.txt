@@ -968,3 +968,27 @@ Um atalho não pode ter espaços
 Esse atalho é longo demais
 Mais…
 Adicione suas palavras a um teclado: um arquivo de texto, uma palavra por linha
+Dividir na horizontal
+Com o telefone de lado, metade das teclas sob cada polegar
+Velocidade de aprendizado
+Quando uma palavra nova é aprendida. Segure uma palavra na barra para adicioná-la ou esquecê-la
+Rápida (1 uso)
+Normal (3 usos)
+Lenta (6 usos)
+Ajuda com teclado físico
+Previsões, correções e acentos ao digitar em um teclado Bluetooth ou USB. Só a barra aparece. Segure uma letra para ver os acentos, Ctrl + ; para emoji, Ctrl + Espaço para o próximo idioma
+Uma palavra para um teclado: é sugerida e nunca corrigida
+Palavras bloqueadas
+Palavras que você pediu para nunca sugerir
+Segure uma palavra na barra de previsão e escolha Não sugerir para bloqueá-la.
+Japonês
+Kana: doze teclas grandes. Toque em あ, ou deslize para a esquerda, cima, direita ou baixo para い う え お.
+Kana
+Romaji
+Esquecer “{0}”
+Adicionar “{0}”
+Não sugerir “{0}”
+selecionados
+Colar link
+Selecionar
+Modo de seleção

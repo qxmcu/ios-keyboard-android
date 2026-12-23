@@ -968,3 +968,27 @@ En snarvei kan ikke ha mellomrom
 Snarveien er for lang
 Mer…
 Legg til egne ord i et tastatur: en tekstfil, ett ord per linje
+Del i liggende format
+Når telefonen holdes sidelengs, er halvparten av tastene under hver tommel
+Læringshastighet
+Hvor raskt et nytt ord læres. Hold på et ord i linjen for å legge til eller glemme det
+Rask (1 gang)
+Normal (3 ganger)
+Langsom (6 ganger)
+Hjelp med et fysisk tastatur
+Forslag, rettelser og aksenter mens du skriver på et Bluetooth- eller USB-tastatur. Bare linjen vises. Hold en bokstav for aksentene, Ctrl + ; for emoji, Ctrl + mellomrom for neste språk
+Ett ord for et tastatur: det foreslås og rettes aldri
+Blokkerte ord
+Ord du har bedt om aldri å få foreslått
+Hold på et ord i forslagslinjen og velg Ikke foreslå for å blokkere det.
+Japansk
+Kana: tolv store taster. Trykk på あ, eller sveip til venstre, opp, til høyre eller ned for い う え お.
+Kana
+Romaji
+Glem «{0}»
+Legg til «{0}»
+Ikke foreslå «{0}»
+valgt
+Lim inn lenke
+Velg
+Markeringsmodus

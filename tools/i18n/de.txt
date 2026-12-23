@@ -968,3 +968,27 @@ Ein Kurzbefehl darf keine Leerzeichen enthalten
 Dieser Kurzbefehl ist zu lang
 Mehr…
 Eigene Wörter für eine Tastatur: eine Textdatei, ein Wort pro Zeile
+Im Querformat teilen
+Bei quer gehaltenem Handy liegt unter jedem Daumen die Hälfte der Tasten
+Lerntempo
+Wie schnell ein neues Wort gelernt wird. Wort in der Leiste halten, um es hinzuzufügen oder zu vergessen
+Schnell (1-mal)
+Normal (3-mal)
+Langsam (6-mal)
+Hilfe bei physischer Tastatur
+Vorschläge, Korrekturen und Akzente beim Tippen auf einer Bluetooth- oder USB-Tastatur. Nur die Leiste ist zu sehen. Buchstaben für Akzente halten, Strg + ; für Emojis, Strg + Leertaste für die nächste Sprache
+Ein Wort für eine Tastatur: Es wird vorgeschlagen und nie korrigiert
+Blockierte Wörter
+Wörter, die nie vorgeschlagen werden sollen
+Halte ein Wort in der Vorschlagsleiste und wähle „Nicht vorschlagen“, um es zu blockieren.
+Japanisch
+Kana: zwölf große Tasten. Tippe あ an oder wische nach links, oben, rechts oder unten für い う え お.
+Kana
+Romaji
+„{0}“ vergessen
+„{0}“ hinzufügen
+„{0}“ nicht vorschlagen
+ausgewählt
+Link einsetzen
+Auswählen
+Auswahlmodus

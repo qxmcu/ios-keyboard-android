@@ -254,5 +254,413 @@
   "tatoeba": "urd",
   "cased": false,
   "latin": false
+ },
+ "az": {
+  "enum": "AZERBAIJANI",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzâäçöüýğışə",
+  "hunspell": null,
+  "tatoeba": "aze",
+  "cased": true,
+  "latin": true
+ },
+ "be": {
+  "enum": "BELARUSIAN",
+  "alphabet": "абвгдежзийклмнопрстуфхцчшъыьэюяёіўґ",
+  "hunspell": "be_BY/be-official",
+  "tatoeba": "bel",
+  "cased": true,
+  "latin": false
+ },
+ "bs": {
+  "enum": "BOSNIAN",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzćčđšž",
+  "hunspell": "bs_BA/bs_BA",
+  "tatoeba": "bos",
+  "cased": true,
+  "latin": true
+ },
+ "sq": {
+  "enum": "ALBANIAN",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzçéë",
+  "hunspell": "sq_AL/sq_AL",
+  "tatoeba": "sqi",
+  "cased": true,
+  "latin": true
+ },
+ "cy": {
+  "enum": "WELSH",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáâäèéêëìíîïòóôöùúûüýÿŵŷẁẃẅỳ",
+  "hunspell": "cy",
+  "tatoeba": "cym",
+  "cased": true,
+  "latin": true
+ },
+ "ga": {
+  "enum": "IRISH",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzáéíóúċġḃḋḟṁṗṡṫ",
+  "hunspell": "ga",
+  "tatoeba": "gle",
+  "cased": true,
+  "latin": true
+ },
+ "gd": {
+  "enum": "SCOTTISH_GAELIC",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáèéìíòóùú",
+  "hunspell": "gd_GB/gd_GB",
+  "tatoeba": "gla",
+  "cased": true,
+  "latin": true
+ },
+ "lb": {
+  "enum": "LUXEMBOURGISH",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzßàâäçèéêëîïôöùûüÿ",
+  "hunspell": "lb",
+  "tatoeba": "ltz",
+  "cased": true,
+  "latin": true
+ },
+ "mt": {
+  "enum": "MALTESE",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàèìîòùċġħż",
+  "hunspell": null,
+  "tatoeba": "mlt",
+  "cased": true,
+  "latin": true
+ },
+ "oc": {
+  "enum": "OCCITAN",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáâçèéêëíîïñòóôùúûüŀ",
+  "hunspell": "oc_FR/oc_FR",
+  "tatoeba": "oci",
+  "cased": true,
+  "latin": true
+ },
+ "mn": {
+  "enum": "MONGOLIAN",
+  "alphabet": "абвгдежзийклмнопрстуфхцчшщъыьэюяёіүө",
+  "hunspell": "mn",
+  "tatoeba": "khk",
+  "cased": true,
+  "latin": false
+ },
+ "ky": {
+  "enum": "KYRGYZ",
+  "alphabet": "абвгдежзийклмнопрстуфхцчшщъыьэюяёңүө",
+  "hunspell": null,
+  "tatoeba": "kir",
+  "cased": true,
+  "latin": false
+ },
+ "tg": {
+  "enum": "TAJIK",
+  "alphabet": "абвгдежзийклмнопрстуфхцчшщъыьэюяёғқҳҷӣӯ",
+  "hunspell": null,
+  "tatoeba": "tgk",
+  "cased": true,
+  "latin": false
+ },
+ "tt": {
+  "enum": "TATAR",
+  "alphabet": "абвгдежзийклмнопрстуфхцчшщъыьэюяёҗңүһәө",
+  "hunspell": null,
+  "tatoeba": "tat",
+  "cased": true,
+  "latin": false
+ },
+ "uz": {
+  "enum": "UZBEK",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzßáâäçéìíîïñòóôõöøùúûüýćčğīįıňōœśşšūžə",
+  "hunspell": null,
+  "tatoeba": "uzb",
+  "cased": true,
+  "latin": true
+ },
+ "ug": {
+  "enum": "UYGHUR",
+  "alphabet": "ئابتجخدرزسشغفقكلمنوىيپچژڭگھۆۇۈۋېە",
+  "hunspell": null,
+  "tatoeba": "uig",
+  "cased": false,
+  "latin": false
+ },
+ "ps": {
+  "enum": "PASHTO",
+  "alphabet": "آأؤئابةتثجحخدذرزسشصضطظعغفقلمنهوىيټپځڅچډړږژښکګڼیۍې",
+  "hunspell": null,
+  "tatoeba": "pus",
+  "cased": false,
+  "latin": false
+ },
+ "sd": {
+  "enum": "SINDHI",
+  "alphabet": "آئابتثجحخدذرزسشصضطظعغفقلمنهوىيٺٻٽپٿڀڃڄچڇڊڌڍڏڙڦکڪگڱڳںڻھ۾",
+  "hunspell": null,
+  "tatoeba": "snd",
+  "cased": false,
+  "latin": false
+ },
+ "gu": {
+  "enum": "GUJARATI",
+  "alphabet": "ંઆઋઍઑકગચજટડતદનપબમયરલવસહ઼ાિીુૂૃૅેૈૉોૌ્ૐ",
+  "hunspell": "gu_IN/gu_IN",
+  "tatoeba": "guj",
+  "cased": false,
+  "latin": false
+ },
+ "mr": {
+  "enum": "MARATHI",
+  "alphabet": "ँंऋऍऑकगचजटडतदनपबमयरलवसह़ािीुूृॅेैॉोौ्ॐ",
+  "hunspell": null,
+  "tatoeba": "mar",
+  "cased": false,
+  "latin": false
+ },
+ "ne": {
+  "enum": "NEPALI",
+  "alphabet": "ःआइईउऊएकगचजटडणतदनपबमयरलवषसह़ािुेैोौ्ॐ",
+  "hunspell": null,
+  "tatoeba": "npi",
+  "cased": false,
+  "latin": false
+ },
+ "pa": {
+  "enum": "PUNJABI",
+  "alphabet": "ਂਕਗਚਜਟਡਤਦਨਪਬਮਯਰਲਵਸਹ਼ਾਿੀੁੂੇੈੋੌ੍ੜੰੱੴ",
+  "hunspell": null,
+  "tatoeba": "pan",
+  "cased": false,
+  "latin": false
+ },
+ "or": {
+  "enum": "ODIA",
+  "alphabet": "ଂଋକଗଚଜଟଡତଦନପବମଯରଲସହ଼ାିୀୁୂୃେୈୋୌ୍ୟୱ",
+  "hunspell": null,
+  "tatoeba": "ori",
+  "cased": false,
+  "latin": false
+ },
+ "as": {
+  "enum": "ASSAMESE",
+  "alphabet": "ংঋকগচজটডতদনপবমযরলসহ়ািীুূৃেৈোৌ্ৎৰৱ",
+  "hunspell": null,
+  "tatoeba": "asm",
+  "cased": false,
+  "latin": false
+ },
+ "kn": {
+  "enum": "KANNADA",
+  "alphabet": "ಂಕಗಚಜಟಡತದನಪಬಮಯರಲವಸಹ಼ಾಿೀುೂೄೆೇೈೊೋೌ್ೕೖೞ",
+  "hunspell": null,
+  "tatoeba": "kan",
+  "cased": false,
+  "latin": false
+ },
+ "km": {
+  "enum": "KHMER",
+  "alphabet": "កខងចឆដឋតថនបផមយរលវសហឥឦឩឫឭឰឱឲឳាិឹុើៀេោៅំះៈ់៌៑្",
+  "hunspell": null,
+  "tatoeba": "khm",
+  "cased": false,
+  "latin": false
+ },
+ "lo": {
+  "enum": "LAO",
+  "alphabet": "ກຂຄງຈຊຍດຕຖທນບປຜຝພຟມຢຣລວສຫອຮະັາຳິີຶືຸູົຼຽເແໂໃໄໆ່້໌ໍໜໝ",
+  "hunspell": null,
+  "tatoeba": "lao",
+  "cased": false,
+  "latin": false
+ },
+ "my": {
+  "enum": "BURMESE",
+  "alphabet": "ကခငစဆညတထနပဖဘမယရလသဟအဣဤဥဦဧဪါာိုူေ့း်ျြဿ",
+  "hunspell": null,
+  "tatoeba": "mya",
+  "cased": false,
+  "latin": false
+ },
+ "am": {
+  "enum": "AMHARIC",
+  "alphabet": "ህልሕምሥርስሽቅቋቍብቭትችኅኋንኝአኡኢኣኤእኦኧክኳኵኽውዕዝዥይድጅግጓጕጥጭጵጽፅፍፕ",
+  "hunspell": null,
+  "tatoeba": "amh",
+  "cased": false,
+  "latin": false
+ },
+ "ti": {
+  "enum": "TIGRINYA",
+  "alphabet": "ህልሕምሥርስሽቅቋቍቕቛቝብቭትችኅንኝአኡኢኣኤእኦኧክኳኵኽዃዅውዕዝዥይድጅግጓጕጥጭጵጽፅፍፕ",
+  "hunspell": null,
+  "tatoeba": "tir",
+  "cased": false,
+  "latin": false
+ },
+ "sw": {
+  "enum": "SWAHILI",
+  "alphabet": "abcdefghijklmnopqrstuvwxyz",
+  "hunspell": "sw_TZ/sw_TZ",
+  "tatoeba": "swh",
+  "cased": true,
+  "latin": true
+ },
+ "ha": {
+  "enum": "HAUSA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáâèéêìíîòóôùúûƙƴɓɗ",
+  "hunspell": null,
+  "tatoeba": "hau",
+  "cased": true,
+  "latin": true
+ },
+ "ig": {
+  "enum": "IGBO",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáèéìíñòóùúńǹḿṅẹịọụ",
+  "hunspell": null,
+  "tatoeba": "ibo",
+  "cased": true,
+  "latin": true
+ },
+ "yo": {
+  "enum": "YORUBA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáãèéìíòóùúĩńũǹ̀́ḿṣẹọ",
+  "hunspell": null,
+  "tatoeba": "yor",
+  "cased": true,
+  "latin": true
+ },
+ "so": {
+  "enum": "SOMALI",
+  "alphabet": "abcdefghijklmnopqrstuvwxyz",
+  "hunspell": null,
+  "tatoeba": "som",
+  "cased": true,
+  "latin": true
+ },
+ "om": {
+  "enum": "OROMO",
+  "alphabet": "abcdefghijklmnopqrstuvwxyz",
+  "hunspell": null,
+  "tatoeba": "orm",
+  "cased": true,
+  "latin": true
+ },
+ "rw": {
+  "enum": "KINYARWANDA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzáâéêíîóôúû",
+  "hunspell": null,
+  "tatoeba": "kin",
+  "cased": true,
+  "latin": true
+ },
+ "mg": {
+  "enum": "MALAGASY",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàâèéêìîñòóô",
+  "hunspell": null,
+  "tatoeba": "mlg",
+  "cased": true,
+  "latin": true
+ },
+ "ny": {
+  "enum": "CHICHEWA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzŵ",
+  "hunspell": null,
+  "tatoeba": "nya",
+  "cased": true,
+  "latin": true
+ },
+ "sn": {
+  "enum": "SHONA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyz",
+  "hunspell": null,
+  "tatoeba": "sna",
+  "cased": true,
+  "latin": true
+ },
+ "st": {
+  "enum": "SESOTHO",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzèêòôš",
+  "hunspell": null,
+  "tatoeba": "sot",
+  "cased": true,
+  "latin": true
+ },
+ "tn": {
+  "enum": "TSWANA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzèêòôš",
+  "hunspell": null,
+  "tatoeba": "tsn",
+  "cased": true,
+  "latin": true
+ },
+ "ts": {
+  "enum": "TSONGA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzṅ",
+  "hunspell": null,
+  "tatoeba": "tso",
+  "cased": true,
+  "latin": true
+ },
+ "xh": {
+  "enum": "XHOSA",
+  "alphabet": "abcdefghijklmnopqrstuvwxyz",
+  "hunspell": null,
+  "tatoeba": "xho",
+  "cased": true,
+  "latin": true
+ },
+ "zu": {
+  "enum": "ZULU",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzɓ",
+  "hunspell": null,
+  "tatoeba": "zul",
+  "cased": true,
+  "latin": true
+ },
+ "jv": {
+  "enum": "JAVANESE",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzåèéê",
+  "hunspell": null,
+  "tatoeba": "jav",
+  "cased": true,
+  "latin": true
+ },
+ "su": {
+  "enum": "SUNDANESE",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzèé",
+  "hunspell": null,
+  "tatoeba": "sun",
+  "cased": true,
+  "latin": true
+ },
+ "ceb": {
+  "enum": "CEBUANO",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáâéìíîñòóôùúû",
+  "hunspell": null,
+  "tatoeba": "ceb",
+  "cased": true,
+  "latin": true
+ },
+ "ht": {
+  "enum": "HAITIAN_CREOLE",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàáèéìñòóù",
+  "hunspell": null,
+  "tatoeba": "hat",
+  "cased": true,
+  "latin": true
+ },
+ "mi": {
+  "enum": "MAORI",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzāēīōū",
+  "hunspell": null,
+  "tatoeba": "mri",
+  "cased": true,
+  "latin": true
+ },
+ "sm": {
+  "enum": "SAMOAN",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzāēīōūʻ",
+  "hunspell": null,
+  "tatoeba": "smo",
+  "cased": true,
+  "latin": true
  }
 }

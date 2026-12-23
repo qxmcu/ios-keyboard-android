@@ -73,6 +73,11 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("autocorrect_enabled", true)
         set(value) = prefs.edit().putBoolean("autocorrect_enabled", value).apply()
 
+    /** How soon a new word is learned: "fast", "normal" or "slow". */
+    var learningSpeed: String
+        get() = prefs.getString("learning_speed", "normal") ?: "normal"
+        set(value) = prefs.edit().putString("learning_speed", value).apply()
+
     var conservativePortuguese: Boolean
         get() = prefs.getBoolean("conservative_pt_br", true)
         set(value) = prefs.edit().putBoolean("conservative_pt_br", value).apply()
@@ -577,6 +582,16 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("split_keyboard", false)
         set(value) = prefs.edit().putBoolean("split_keyboard", value).apply()
 
+    /** Phones on their side: the keys split into two halves, one under each thumb. */
+    var splitLandscape: Boolean
+        get() = prefs.getBoolean("split_landscape", false)
+        set(value) = prefs.edit().putBoolean("split_landscape", value).apply()
+
+    /** A real keyboard is connected: its typing gets this keyboard's predictions and fixes, with only the bar on screen. */
+    var physicalKeyboard: Boolean
+        get() = prefs.getBoolean("physical_keyboard", false)
+        set(value) = prefs.edit().putBoolean("physical_keyboard", value).apply()
+
     /** Width of the key area, in percent of the screen (wide screens default to ~75%). */
     var keyboardWidthPercent: Int
         get() = prefs.getInt("keyboard_width_percent", 100)
@@ -729,6 +744,11 @@ class KeyboardPreferences(context: Context) {
     var viMethod: String
         get() = prefs.getString("vi_method", "telex")?.takeIf { it == "telex" || it == "vni" } ?: "telex"
         set(value) = prefs.edit().putString("vi_method", value).apply()
+
+    /** Japanese: "romaji" (letters) or "kana" (twelve keys, flicked). */
+    var jaMethod: String
+        get() = prefs.getString("ja_method", "romaji")?.takeIf { it == "romaji" || it == "kana" } ?: "romaji"
+        set(value) = prefs.edit().putString("ja_method", value).apply()
 
     /** Vietnamese tone placement: "modern" (hoà) or "classic" (hòa). */
     var viToneStyle: String

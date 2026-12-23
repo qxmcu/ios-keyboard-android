@@ -27,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -123,6 +125,8 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var widthManual by remember { mutableStateOf(prefs.keyboardWidthManual) }
     var horizontalBias by remember { mutableIntStateOf(prefs.keyboardHorizontalBias) }
     var oneHanded by remember { mutableStateOf(prefs.oneHandedMode) }
+    var splitLand by remember { mutableStateOf(prefs.splitLandscape) }
+    var physical by remember { mutableStateOf(prefs.physicalKeyboard) }
     var splitKeyboard by remember { mutableStateOf(prefs.splitKeyboard) }
     val appearanceStore = remember { org.iosclone.keyboard.theme.AppearanceStore(context) }
     var appearance by remember { mutableStateOf(appearanceStore.load()) }
@@ -722,6 +726,12 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     }
                 )
                 IOSSettingsToggleRow(
+                    title = "Split in Landscape",
+                    subtitle = "On a phone held sideways, half of the keys under each thumb",
+                    checked = splitLand,
+                    onCheckedChange = { splitLand = it; prefs.splitLandscape = it }
+                )
+                IOSSettingsToggleRow(
                     title = "Floating Keyboard",
                     subtitle = "A smaller keyboard you can drag anywhere by its handle, like on iPad. Also in the keyboard menu (hold 🌐 or 😀). The glass is frosted instead of blurred while it floats.",
                     checked = floating,
@@ -871,6 +881,18 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         prefs.predictiveTextEnabled = it
                     }
                 )
+                var learning by remember { mutableStateOf(prefs.learningSpeed) }
+                val speeds = listOf("fast" to "Fast", "normal" to "Normal", "slow" to "Slow")
+                IOSSettingsActionRow(
+                    title = "Learning Speed",
+                    subtitle = "How soon a new word you type is learned. Hold a word in the bar to add or forget it",
+                    trailingText = speeds.first { it.first == learning || it.first == "normal" && speeds.none { s -> s.first == learning } }.second,
+                    onClick = {
+                        dialogs.sheet(IOSActionSheetSpec("Learning Speed", listOf("Fast (1 use)", "Normal (3 uses)", "Slow (6 uses)"), speeds.indexOfFirst { it.first == learning }) { which ->
+                            learning = speeds[which].first; prefs.learningSpeed = learning
+                        })
+                    }
+                )
                 var keyTaps by remember { mutableStateOf(prefs.predictiveKeyTaps) }
                 IOSSettingsToggleRow(
                     title = "Predictive Key Taps",
@@ -941,7 +963,13 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     title = "Swipe Left on ⌫ to Delete Words",
                     subtitle = "Drag left from delete to select whole words, let go to delete them",
                     checked = swipeDelete,
-                    onCheckedChange = { swipeDelete = it; prefs.swipeToDeleteWords = it },
+                    onCheckedChange = { swipeDelete = it; prefs.swipeToDeleteWords = it }
+                )
+                IOSSettingsToggleRow(
+                    title = "Help with a Physical Keyboard",
+                    subtitle = "Predictions, fixes and accents while you type on a Bluetooth or USB keyboard. Only the bar shows. Hold a letter for its accents, Ctrl + ; for emoji, Ctrl + Space for the next language",
+                    checked = physical,
+                    onCheckedChange = { physical = it; prefs.physicalKeyboard = it },
                     showDivider = false
                 )
             }
@@ -1345,6 +1373,7 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                     }
                 )
             }
+            Corner()
             }
             if (t == SettingsPage.LANGUAGES) {
             // Section 5: Languages & Layouts
@@ -1947,6 +1976,23 @@ private fun keyboardState(context: Context): Pair<Boolean, Boolean> {
  * the keyboard without leaving the app. Re-checks every second while visible, so it
  * updates as soon as the user comes back from Android's settings or the picker.
  */
+@Composable
+private fun Corner() {
+    val context = LocalContext.current
+    val view = androidx.compose.ui.platform.LocalView.current
+    val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxWidth().height(56.dp).testTag("corner").pointerInput(Unit) {
+        detectTapGestures(onPress = {
+            val job = scope.launch {
+                kotlinx.coroutines.delay(3000)
+                org.iosclone.keyboard.theme.FlatLook.toggle(context)
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            }
+            tryAwaitRelease(); job.cancel()
+        })
+    })
+}
+
 @Composable
 private fun KeyboardStatusCard() {
     val context = LocalContext.current

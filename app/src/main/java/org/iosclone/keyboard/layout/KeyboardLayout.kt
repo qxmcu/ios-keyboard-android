@@ -47,6 +47,8 @@ class KeyboardLayout(
 
     /** The number pad (see [NumberPad]): big digits in three columns. */
     var isPad: Boolean = false
+    /** The Japanese kana keyboard: big keys that are flicked ([KanaFlick]). */
+    var isFlick: Boolean = false
     /** The height to take, as rows and bar of a normal keyboard, when it isn't simply this one's own. */
     var heightRows: Int? = null
     var heightBarDp: Float? = null
@@ -119,6 +121,33 @@ class KeyboardLayout(
         density: Float,
         bottomInset: Float = 0f
     ) {
+        place(viewWidth, viewHeight, density, bottomInset)
+        addShiftLetters()
+    }
+
+    /**
+     * Scripts without capitals have more letters behind Shift: for autocorrect they sit a little off
+     * the key they share, so a missed Shift counts as a slip onto a neighbour.
+     */
+    private fun addShiftLetters() {
+        if (!language.caseless || keyMatrix.isEmpty()) return
+        val base = KeyboardLayoutFactory.baseLetterRows(language); val shifted = KeyboardLayoutFactory.shiftedLetterRows(language)
+        if (base == shifted) return
+        val kw = rows.firstOrNull { r -> r.count { it.keyType == KeyType.CHARACTER } > 5 }?.first { it.keyType == KeyType.CHARACTER }?.bounds?.width() ?: return
+        for ((r, row) in base.withIndex()) for ((i, a) in row.withIndex()) {
+            val b = shifted.getOrNull(r)?.getOrNull(i) ?: continue
+            val ka = keyMatrix[a]; val kb = keyMatrix[b]
+            if (ka != null && kb == null) keyMatrix[b] = org.iosclone.keyboard.dictionary.KeyCenter(ka.x, ka.y - 0.7f * kw)
+            else if (kb != null && ka == null) keyMatrix[a] = org.iosclone.keyboard.dictionary.KeyCenter(kb.x, kb.y - 0.7f * kw)
+        }
+    }
+
+    private fun place(
+        viewWidth: Float,
+        viewHeight: Float,
+        density: Float,
+        bottomInset: Float
+    ) {
         keyMatrix.clear()
         globeButtonBounds.setEmpty()
         dictationButtonBounds.setEmpty()
@@ -139,7 +168,7 @@ class KeyboardLayout(
             else -> 8f
         } * density
         val sideMargin = ((if (wide) 6f else 3.5f) + extraSideDp.coerceIn(0f, 160f)) * density
-        val rowGap = (if (isPad) minOf(rowGapDp, PAD_GAP_DP) else rowGapDp) * density
+        val rowGap = (if (isPad || isFlick) minOf(rowGapDp, PAD_GAP_DP) else rowGapDp) * density
         val topPadding = 8f * density
         val keysBottomPadding = keysBottomPaddingDp * density
         val barHeight = barHeightDp * density
@@ -178,7 +207,7 @@ class KeyboardLayout(
 
         var y = topPadding
         val hasNumberRow = rows.size >= 5
-        if (isPad) {
+        if (isPad || isFlick) {
             // Never stretched across a tablet: keys wider than a thumb's reach help nobody.
             val padGap = PAD_GAP_DP * density
             val w = minOf(effWidth, 520f * density) - sideMargin * 2 - 2 * density
@@ -192,6 +221,9 @@ class KeyboardLayout(
                     x += unit * k.weight
                 }
                 y += rowHeight + rowGap
+            }
+            if (isFlick) rows.getOrNull(2)?.lastOrNull()?.takeIf { it.keyType == KeyType.RETURN }?.let {
+                it.bounds.bottom += rowHeight + rowGap; it.touchBounds.bottom += rowHeight + rowGap
             }
         } else if (split) {
             val halfWidth = minOf(viewWidth * 0.36f, 340f * density)

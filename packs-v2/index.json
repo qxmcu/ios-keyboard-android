@@ -7,6 +7,14 @@
   "size": 604492,
   "sha256": "a4592814d5bf30fd0fcc25cbaccb22d8f39a68412a0799fce22ecf24ec8f64c1"
  },
+ "dictionaries/am_ngrams.txt": {
+  "size": 2572496,
+  "sha256": "9748be706c15500c84d584be3f7d0d7d9cbe017c7c2df8fc215671c50e15105d"
+ },
+ "dictionaries/am_words.txt": {
+  "size": 1392646,
+  "sha256": "08b44705e909183c14907c8185b7437a4b15cc03d37407ed1eda72108c257dc6"
+ },
  "dictionaries/ar_ngrams.txt": {
   "size": 868039,
   "sha256": "d8bab8049bf8537ac5dd361b4ce2d6e9af713dfed8b1f15fd0a82efb09a74205"
@@ -14,6 +22,30 @@
  "dictionaries/ar_words.txt": {
   "size": 2373029,
   "sha256": "602c0a8d7703e5576d4f970c6b0752643b32c8c42278cb8f8a52af6bfd024bb7"
+ },
+ "dictionaries/as_ngrams.txt": {
+  "size": 3608529,
+  "sha256": "99397f15e9c6c01ca912eebae5dc717ec93daa8c681d65bf18d5a6bb902e637b"
+ },
+ "dictionaries/as_words.txt": {
+  "size": 1987596,
+  "sha256": "19baf1ae5b6d57d28357db82ebf669c373c9b1a3a7a5579ba542309e38fa3397"
+ },
+ "dictionaries/az_ngrams.txt": {
+  "size": 2173678,
+  "sha256": "2383767127f3bb4a8e20f0e777c1ef4af18b934895e24b07cbf10b2b1d97ac2d"
+ },
+ "dictionaries/az_words.txt": {
+  "size": 999888,
+  "sha256": "38fbe6ae87da68b8fffd479511129aa7249e720f16b4d4a2299f00ac40bd17e5"
+ },
+ "dictionaries/be_ngrams.txt": {
+  "size": 2562435,
+  "sha256": "ff8630cc1cc5f1d4f5ad09ca33ff267c27a529d1bcffa3db6771cc499729c2b1"
+ },
+ "dictionaries/be_words.txt": {
+  "size": 1623227,
+  "sha256": "bc738f19f3d2a338db723b96d2a86d121b51831c62970acffae0c6fc294da929"
  },
  "dictionaries/bg_ngrams.txt": {
   "size": 422287,
@@ -31,6 +63,14 @@
   "size": 2566236,
   "sha256": "c226aa50dd8c750a6b14f670cf0fcf5111d8b365e3d47f7ca06b73b4487fcb93"
  },
+ "dictionaries/bs_ngrams.txt": {
+  "size": 1823497,
+  "sha256": "c5b2a207dd625892c90dac71a36e04be598fabcaa24a94ae196694610bac2fb4"
+ },
+ "dictionaries/bs_words.txt": {
+  "size": 983607,
+  "sha256": "ede332b87d600fd1760fa231f3dfe931c80d92d3643ae155984acab4ff377e7c"
+ },
  "dictionaries/ca_ngrams.txt": {
   "size": 162681,
   "sha256": "f6d09a8f86b6a9c6e8b3d5632c97dc66c49eb1be40188a87845dcdbaa84dd2cc"
@@ -39,6 +79,14 @@
   "size": 289181,
   "sha256": "7e118656527c6bd25dc7e73a3215d91605e1b677e8131915dccc9f0d41deb4d0"
  },
+ "dictionaries/ceb_ngrams.txt": {
+  "size": 1663716,
+  "sha256": "f184ff9913f60063c3c550f4e314e0d4093e5bbad76c3120c7af76729d9759b8"
+ },
+ "dictionaries/ceb_words.txt": {
+  "size": 555957,
+  "sha256": "7dcfb0229db39a1ab32e06d03c0a23da7c9578854a41f13c26bb965e236f9b94"
+ },
  "dictionaries/cs_ngrams.txt": {
   "size": 775718,
   "sha256": "f13bfda763ec77db57556f54bd00497b3c095d16482f4e2d318e48f3be4a2120"
@@ -46,6 +94,14 @@
  "dictionaries/cs_words.txt": {
   "size": 1343022,
   "sha256": "704ac195a04cd505e46f43cf43c0da5ab88698671840d68c9ca4af5294520e74"
+ },
+ "dictionaries/cy_ngrams.txt": {
+  "size": 1607103,
+  "sha256": "94bd07fc432660c945f38e2bc02a35c9303f26a2a5dd82cad1eb053cd2322149"
+ },
+ "dictionaries/cy_words.txt": {
+  "size": 707489,
+  "sha256": "f0c9752bec34a1d90a7651a123016ab5f4fc87d3bc87ad8ddd46566cd910813f"
  },
  "dictionaries/da_ngrams.txt": {
   "size": 584988,
@@ -139,6 +195,22 @@
   "size": 1629531,
   "sha256": "fdb8f1e45b2c34435966f8c75b7c239b23c543c15a5ee34b7055822972e1600b"
  },
+ "dictionaries/ga_ngrams.txt": {
+  "size": 1633083,
+  "sha256": "5bc34eb2732f8ec9b7be07ffdd2e548403cfe4d00249da9995d1fe0e70481c8b"
+ },
+ "dictionaries/ga_words.txt": {
+  "size": 822954,
+  "sha256": "97d4f4e5660a074f28bc9717363c8cff576ccea01c828b3c3731e211ae92312e"
+ },
+ "dictionaries/gd_ngrams.txt": {
+  "size": 1577200,
+  "sha256": "70a64fa83670765c0bf0aea81c1dc05c029b56d562357317d315abb5a0bafdef"
+ },
+ "dictionaries/gd_words.txt": {
+  "size": 594936,
+  "sha256": "37d997bd57197f6da1536a7cfab0bad274d548e88d27807b2c4dfab2115ca2c8"
+ },
  "dictionaries/gl_ngrams.txt": {
   "size": 174989,
   "sha256": "ab6cce132b33a7a4a53a478da78b74c3d1c08dfbbc78a7b584897e5d339fca4a"
@@ -146,6 +218,22 @@
  "dictionaries/gl_words.txt": {
   "size": 311346,
   "sha256": "e2e596e77649ca9b77813a146df86c070a61b91bffa6e67df6eef4e146580a94"
+ },
+ "dictionaries/gu_ngrams.txt": {
+  "size": 2919143,
+  "sha256": "b12155a8ec6f1ed32687b08326624baede6b89011c2a46622c27ed12c02afab8"
+ },
+ "dictionaries/gu_words.txt": {
+  "size": 1913847,
+  "sha256": "4a61e286eb69da522f19bd0904b7912fbb1478296e2e4fae0c1e1d08f206a47e"
+ },
+ "dictionaries/ha_ngrams.txt": {
+  "size": 1540045,
+  "sha256": "cddf4a33d05f9a335ad5f8d7b8fc54e35b032ef942a6c633d9441dbc09b093ff"
+ },
+ "dictionaries/ha_words.txt": {
+  "size": 384859,
+  "sha256": "aa15a037813aed9135189ff210e6b9e0397c50eeef23cba5e4852f4008e98900"
  },
  "dictionaries/he_ngrams.txt": {
   "size": 2571322,
@@ -171,6 +259,14 @@
   "size": 1296122,
   "sha256": "b2f798338cf6d441e08e1301c60ca0462e7d27482518f1709df32ae2279f3433"
  },
+ "dictionaries/ht_ngrams.txt": {
+  "size": 1461298,
+  "sha256": "3dad3354a8e025ff2c18e8496f8df236bb9e26cdda4027d6f04624a445619201"
+ },
+ "dictionaries/ht_words.txt": {
+  "size": 334455,
+  "sha256": "d31c77da788a5a587f7d4609f69737f5a0ac88b9082dff882c434523a96a3aac"
+ },
  "dictionaries/hu_ngrams.txt": {
   "size": 3455328,
   "sha256": "9f8293fc4d4875295830ee97a3b324a6952e127324c08dd0102642ae38b91ab3"
@@ -194,6 +290,14 @@
  "dictionaries/id_words.txt": {
   "size": 578403,
   "sha256": "1ec53f0dede2253c394659b592cd95f7f0f50bc0f9ba710240b91bdd05b478d1"
+ },
+ "dictionaries/ig_ngrams.txt": {
+  "size": 1596395,
+  "sha256": "7e7fd08a271c3e27ba276831b191e4583bbe06ddb561609352157cf8ef98fc8b"
+ },
+ "dictionaries/ig_words.txt": {
+  "size": 356180,
+  "sha256": "16feb48abb6842677c62d6a0300e804b6990372070653f22d1ac2a0bbbc413e6"
  },
  "dictionaries/is_ngrams.txt": {
   "size": 203120,
@@ -223,6 +327,14 @@
   "size": 4390887,
   "sha256": "9ba11882583e403805036c2d6da553650b073ef0acf98d21e18c14c802dc12fc"
  },
+ "dictionaries/jv_ngrams.txt": {
+  "size": 1701889,
+  "sha256": "a5ff5e15f996e7f05766bcb32951fc899fe00c17c0d6d5ee273fe1cab863e926"
+ },
+ "dictionaries/jv_words.txt": {
+  "size": 529900,
+  "sha256": "ac77856e6a66f7ebc13b1a7a2dbd91403f731faddab433ffc3943bc4aa71e0b0"
+ },
  "dictionaries/ka_ngrams.txt": {
   "size": 4846814,
   "sha256": "62bb2f64c823946840cd634db990299e7415949256b73775f510f7e8b92ee02b"
@@ -232,12 +344,28 @@
   "sha256": "d0719807af9c87a71c59d7331a924a931aeb7a0c9174737e6e23e70a434a9f0e"
  },
  "dictionaries/kk_ngrams.txt": {
-  "size": 118351,
-  "sha256": "26bcde4dcee4a86292930fd41c58144bcaef39e4ca3841fdb8c7cdad6ba50602"
+  "size": 3370773,
+  "sha256": "3ab69ce7d7885bac6d698f10c8b9c67e505806190c61b0b566d40a24307ec26a"
  },
  "dictionaries/kk_words.txt": {
-  "size": 2367884,
-  "sha256": "a6993f2a9c1a1446ae63621f559509049cedc3669b029663f2e191bc7edf9e8e"
+  "size": 3328148,
+  "sha256": "d79bed347308eb0e66dcd440f3d40f72b0f4308f5d90203614c1ab69a8a0916e"
+ },
+ "dictionaries/km_ngrams.txt": {
+  "size": 3175804,
+  "sha256": "6745af9b97f502ea273aab6bcb1674b30732a697af34e538f9af602a803ca514"
+ },
+ "dictionaries/km_words.txt": {
+  "size": 607701,
+  "sha256": "b4021bcdab4d1c7f76b0821791e114c785cd5b682652a19e7f86773104987406"
+ },
+ "dictionaries/kn_ngrams.txt": {
+  "size": 2897628,
+  "sha256": "858ba46dac1070f5b14b034341250daaa489facdf630e335c0a130ee1585d612"
+ },
+ "dictionaries/kn_words.txt": {
+  "size": 2470297,
+  "sha256": "044328cbc1b9292c43fb05c0ecb71f4d89a6b6bc586a3a41bf60022bc95909bb"
  },
  "dictionaries/ko_ngrams.txt": {
   "size": 223718,
@@ -246,6 +374,30 @@
  "dictionaries/ko_words.txt": {
   "size": 1404158,
   "sha256": "426de93b217fd3875851480a6132cbcd002e94a299672856983734b0cea05f97"
+ },
+ "dictionaries/ky_ngrams.txt": {
+  "size": 2865997,
+  "sha256": "45fa0ed3fefa4c090f598d682215c54626b703e0cb0bdb5fa96c9b597a0c8a94"
+ },
+ "dictionaries/ky_words.txt": {
+  "size": 1238254,
+  "sha256": "215977972269e0dbf8dccbb2ccecf52ef05c6b6f95a396c9565112eb327c17a7"
+ },
+ "dictionaries/lb_ngrams.txt": {
+  "size": 1552056,
+  "sha256": "788bbfe15e3a22c0b6f3db39d6ea05f0fb350f93afac00eb0e0d0bb8cadafc65"
+ },
+ "dictionaries/lb_words.txt": {
+  "size": 1036151,
+  "sha256": "f066b04d997f19b4b7598609ac152cb917d18979149551a6c6f3ad59487f904f"
+ },
+ "dictionaries/lo_ngrams.txt": {
+  "size": 2156373,
+  "sha256": "eb0ddec3b4c2415996e9ef4565379471e2efc18178da0aa82d8374ae35494278"
+ },
+ "dictionaries/lo_words.txt": {
+  "size": 286735,
+  "sha256": "ba5d7edc9c0711bbef3ab93c824b869cee561d719d9e8557c17910af305ad05b"
  },
  "dictionaries/lt_ngrams.txt": {
   "size": 1353071,
@@ -263,6 +415,22 @@
   "size": 519325,
   "sha256": "4f71cf80731b4d39770df5716e422dd76e149ac24838f23e743bdf323ad5739a"
  },
+ "dictionaries/mg_ngrams.txt": {
+  "size": 1809414,
+  "sha256": "6fdc65d316a0924e0e2096f53982301cbbfbd6c89efdf2f803e9a64c5d26d04b"
+ },
+ "dictionaries/mg_words.txt": {
+  "size": 565057,
+  "sha256": "47a27fea5dc686b86157e8bb26a4f6e3db69f0fb03195110098fc81cea39e3c6"
+ },
+ "dictionaries/mi_ngrams.txt": {
+  "size": 1242014,
+  "sha256": "d6bccaf5a2dca6a8c441f3626047542250407319cd02936bb2be388b526ffd23"
+ },
+ "dictionaries/mi_words.txt": {
+  "size": 277705,
+  "sha256": "ee2e6b43614862db29a07a2928714dfc3a7fd71cbebb313d989ed2e213244865"
+ },
  "dictionaries/mk_ngrams.txt": {
   "size": 759759,
   "sha256": "cff69c5ecae7c8eb70b39b82a88546f4befd3a58c6f7572d1a26dd6dff31154f"
@@ -279,6 +447,22 @@
   "size": 1973796,
   "sha256": "34c2278e70e245fa4127cef988dd928e8076abf40c5cff669716c39e39912649"
  },
+ "dictionaries/mn_ngrams.txt": {
+  "size": 2778241,
+  "sha256": "2d0126de4a072117d3d23d682b337c299c7095c667000511182cf30bac047f91"
+ },
+ "dictionaries/mn_words.txt": {
+  "size": 1562436,
+  "sha256": "4c564c7a4d4eae29d6f85080e4c5dc9666b91604dbe3b7097fc1397437ef2cac"
+ },
+ "dictionaries/mr_ngrams.txt": {
+  "size": 3695513,
+  "sha256": "fbc7202292d4d0bddf72b7e7e14d10aea08e78bda997153dcac69043b2b1c226"
+ },
+ "dictionaries/mr_words.txt": {
+  "size": 2085219,
+  "sha256": "c67f8ae3485402abf8260d4880fe7749e53144d96e738fe244c9f92148f9b80f"
+ },
  "dictionaries/ms_ngrams.txt": {
   "size": 133579,
   "sha256": "6d234232b4388c73e4dfca9165ff3fa03a186ab3d0f83795a030348486eb1d37"
@@ -286,6 +470,30 @@
  "dictionaries/ms_words.txt": {
   "size": 307339,
   "sha256": "fd23a787167f86937143086a75b8061d6bbe4c05e9553c1b388bbcede42d9380"
+ },
+ "dictionaries/mt_ngrams.txt": {
+  "size": 2107637,
+  "sha256": "65fb92d80cc9bd681687478e2ceb3e28aa12f619e22469540ae75e577990c93b"
+ },
+ "dictionaries/mt_words.txt": {
+  "size": 886419,
+  "sha256": "d559ae3443a1510ac825855a0337ab143f044f7934ae8b7fea58224e3ee334b3"
+ },
+ "dictionaries/my_ngrams.txt": {
+  "size": 2479142,
+  "sha256": "6e4d087eeec1b0dd9b682fcfa2308bc148854d2da68c2dc78ce4b5bd3b58dba3"
+ },
+ "dictionaries/my_words.txt": {
+  "size": 386007,
+  "sha256": "8f2247b98be7b873328497a425578a9c5bb444097c306a6e1d8da9e293a1e53f"
+ },
+ "dictionaries/ne_ngrams.txt": {
+  "size": 3381970,
+  "sha256": "8e834049dd9800102c9540642d5122bd71085873dfbcec224fa718a381dfd7f9"
+ },
+ "dictionaries/ne_words.txt": {
+  "size": 2023510,
+  "sha256": "7ef45c90c5f70d50859d70d18ef6bf47a088de116d5bdee7d64f0f4513b37246"
  },
  "dictionaries/nl_ngrams.txt": {
   "size": 1388095,
@@ -303,6 +511,46 @@
   "size": 599574,
   "sha256": "0b4a2a1b63f6fcb46297f9dbd0bdbb6655468b24ad4757606e9e669bb23c6eaa"
  },
+ "dictionaries/ny_ngrams.txt": {
+  "size": 1846530,
+  "sha256": "8a34683352ef45ffb17120190d1414ef61637196f41bdcfb9835808d68e293b8"
+ },
+ "dictionaries/ny_words.txt": {
+  "size": 814820,
+  "sha256": "3fe0c0216105315e529474385376202c593617f3337804e5450a6bd4d59b1947"
+ },
+ "dictionaries/oc_ngrams.txt": {
+  "size": 1484090,
+  "sha256": "aea2777ccfee23e09e3a602f989cfbe2e84ea340180a9a9276bb3b2cfee0887f"
+ },
+ "dictionaries/oc_words.txt": {
+  "size": 851037,
+  "sha256": "941bc0400c10b3ee165c1b647c1fff8729eb4f2c7dda8517d8d80f55ef11bc9b"
+ },
+ "dictionaries/om_ngrams.txt": {
+  "size": 1651678,
+  "sha256": "8f42958ba4aeab13ab398a46983213d554dd5bb2e23410da26f78f597139103f"
+ },
+ "dictionaries/om_words.txt": {
+  "size": 785753,
+  "sha256": "038b98884911d55b8d5c97ca59d05c07fd8203f34974e6d7a1a6678ab9bc3a3a"
+ },
+ "dictionaries/or_ngrams.txt": {
+  "size": 3760194,
+  "sha256": "359faf8c68a9b88a0c193144ac4d94e67e8e9659ad39dfd4b6a97141a2c4cc59"
+ },
+ "dictionaries/or_words.txt": {
+  "size": 2079685,
+  "sha256": "5f671fa1ccc3499ed9e68185d5a2cc32557476a4f30a4baba182236f9f2e319c"
+ },
+ "dictionaries/pa_ngrams.txt": {
+  "size": 3005720,
+  "sha256": "091549cce99e4183957483bfc5c225a06f6521bde40bfd4a42825ea5b0194798"
+ },
+ "dictionaries/pa_words.txt": {
+  "size": 1486794,
+  "sha256": "dea260734f5a18c3aaac2b10f61acf2749220d2adda9be66db1ba70545217d72"
+ },
  "dictionaries/pl_ngrams.txt": {
   "size": 1296801,
   "sha256": "fc8f7101d192f9587bcba75c429b2bf7e8d7206f6c97bd61f58ac0ee4ef9f89f"
@@ -310,6 +558,14 @@
  "dictionaries/pl_words.txt": {
   "size": 673806,
   "sha256": "e6de4fe9d980cde6ee89febdd9d24da863a11bb5a29dedf9f0f52bfdcf3834c6"
+ },
+ "dictionaries/ps_ngrams.txt": {
+  "size": 2149616,
+  "sha256": "6452a04a80c3610e371584bb4d78a095ea26c6a98b0a75795200686b9df6cf1b"
+ },
+ "dictionaries/ps_words.txt": {
+  "size": 700964,
+  "sha256": "eb2c5360b9986222cfd8c287765c8d1fe788d4b0e47e145b9a498e7763dfa1fe"
  },
  "dictionaries/pt_br_extra.txt": {
   "size": 745665,
@@ -343,6 +599,22 @@
   "size": 2122691,
   "sha256": "040cdd928ccbb3053e86b32953ca776dc9a9048b13407c0b5426c17dae2a2e0e"
  },
+ "dictionaries/rw_ngrams.txt": {
+  "size": 1785231,
+  "sha256": "3270713eb7c53284306f1de99ee10b25fa23dd616628131d8eecf7fb55b27205"
+ },
+ "dictionaries/rw_words.txt": {
+  "size": 878774,
+  "sha256": "0eb30d76bfefe418455a61ec474ab2a8318e195ed68c3a218121874dc9306725"
+ },
+ "dictionaries/sd_ngrams.txt": {
+  "size": 2111226,
+  "sha256": "251efd3a6b4c4c33e7e4559f0a0d935c2eb7f7c63828c3c08a3a34a67e91fe99"
+ },
+ "dictionaries/sd_words.txt": {
+  "size": 566846,
+  "sha256": "da566d73ddeb236f29b3f80ff94a99b1d15e86f0449a4a236e98e193fe034546"
+ },
  "dictionaries/si_ngrams.txt": {
   "size": 5570020,
   "sha256": "111f38782738828f1b07fc963cdf67795eb340e662b24e8010e427568ecc2529"
@@ -367,6 +639,38 @@
   "size": 1263475,
   "sha256": "099f21eb60c9def14c98442e0288940bf5b3a197dfab88e821f7f3de918a4b09"
  },
+ "dictionaries/sm_ngrams.txt": {
+  "size": 1332602,
+  "sha256": "fb883d5d16656fe8f415c57590058d47feefced5ca1d837719e02a6224aa2e6a"
+ },
+ "dictionaries/sm_words.txt": {
+  "size": 297198,
+  "sha256": "492ba2b83e358736a47c72fe8ab8c16b8d267f2c4bf5246ace1bc7e65b9afe59"
+ },
+ "dictionaries/sn_ngrams.txt": {
+  "size": 1668523,
+  "sha256": "1215e626111792a74573b229f3ffaed2eb3106c0c1790670fa3d95e22393e8fa"
+ },
+ "dictionaries/sn_words.txt": {
+  "size": 948574,
+  "sha256": "49d0f0e7cdd4f8eef3fc8b9bad7f7946d319650ec7c1cd9eebce098167f5087f"
+ },
+ "dictionaries/so_ngrams.txt": {
+  "size": 1851844,
+  "sha256": "3feb087f4e1f8ff187c9e2dbdde826ff23e4253d380e578f56b1bd6a03548bf0"
+ },
+ "dictionaries/so_words.txt": {
+  "size": 828626,
+  "sha256": "654855ab696da8be33b2454f41972e5e62dabc4f96a06564a82e59ed9fb96b01"
+ },
+ "dictionaries/sq_ngrams.txt": {
+  "size": 1870661,
+  "sha256": "041ab798f4ed18f3fbfd78c0648b650702f6f2968d871f3fc9cd1efccf2601a4"
+ },
+ "dictionaries/sq_words.txt": {
+  "size": 979347,
+  "sha256": "7d6fb8bf11ce8251b50b32c3f6820b6d833b6eb85e6ba695d8e7fdfc80bf2510"
+ },
  "dictionaries/sr_ngrams.txt": {
   "size": 300794,
   "sha256": "e5ed2deca7b37942fae775cb5f2bcf8f7710dc7ff61d1c4e9640baf5495d9bd4"
@@ -375,6 +679,22 @@
   "size": 1053913,
   "sha256": "3287b99a5769bd56ffad2bf7ee0dba77b80935e109a34b6f0c14df4b9be063c7"
  },
+ "dictionaries/st_ngrams.txt": {
+  "size": 1462542,
+  "sha256": "440abd8d484c56bff4dd450928ed176263c59dd54c4cd83c6202b024fb854679"
+ },
+ "dictionaries/st_words.txt": {
+  "size": 382259,
+  "sha256": "38e4f009c4c2d95d52c022cf035f8161d75db99d982e58632981d82ab48fdda1"
+ },
+ "dictionaries/su_ngrams.txt": {
+  "size": 1715787,
+  "sha256": "26e4feeeadfdb4ad3a8eafcd2ed71ba89f134a49dcfc990d9e1906354c7b6076"
+ },
+ "dictionaries/su_words.txt": {
+  "size": 610824,
+  "sha256": "6d6423b5be56e1e4eb691dbe6fd1f20205724175c6e0124a8280dede14a438e3"
+ },
  "dictionaries/sv_ngrams.txt": {
   "size": 458530,
   "sha256": "6142cba37e4240d198fc012e808147aa2b5ef287f9a7c224dd5be6822a5bb44e"
@@ -382,6 +702,14 @@
  "dictionaries/sv_words.txt": {
   "size": 621327,
   "sha256": "2c7ea4e5cdbdbfcc367318ce253d2285967956bf9f516b86717e66ce3b992a20"
+ },
+ "dictionaries/sw_ngrams.txt": {
+  "size": 1729197,
+  "sha256": "da917d1d9a37caf1aa1c45d89d3f4fb5dc2df9c8998e0ec2eb748a3d4dccac48"
+ },
+ "dictionaries/sw_words.txt": {
+  "size": 757415,
+  "sha256": "cf2c87b3b11cccd085b10610fbee4111bebaa7345856bc53eb0462c277379960"
  },
  "dictionaries/ta_ngrams.txt": {
   "size": 4037672,
@@ -399,6 +727,14 @@
   "size": 2960595,
   "sha256": "45f5d74da4f4f5c2295cace9dc24c1e71075f67cb7398dfc05d25b3fe5edea4b"
  },
+ "dictionaries/tg_ngrams.txt": {
+  "size": 2493267,
+  "sha256": "0a3a397648a92eeebb7b936d2192b0c93fdb7111e275cd1b37dbe4f0f7b57bf6"
+ },
+ "dictionaries/tg_words.txt": {
+  "size": 928021,
+  "sha256": "52fcc5b5f0d383a0b0b8991b16bcc2afff70cf3012e9ed7f18808e0c7f8979f1"
+ },
  "dictionaries/th_ngrams.txt": {
   "size": 4314526,
   "sha256": "37459b2d09c6ad7fbdf64520b2420d2d924c61fbe96573059edbe5146d8fcce7"
@@ -406,6 +742,14 @@
  "dictionaries/th_words.txt": {
   "size": 579282,
   "sha256": "b9c7360e9118a226fe82d1be40ffda51782730caaed2aa228ca546d2218ab855"
+ },
+ "dictionaries/ti_ngrams.txt": {
+  "size": 2460998,
+  "sha256": "2027ac85eb267666475b845f1844548dba9bf4e113e08b92a6fbaa8963f53b0a"
+ },
+ "dictionaries/ti_words.txt": {
+  "size": 1398792,
+  "sha256": "80a108921f87085fbe2da0561fbb90e6e38f8e8108367eb5047c530575e40989"
  },
  "dictionaries/tl_ngrams.txt": {
   "size": 2172578,
@@ -415,6 +759,14 @@
   "size": 433414,
   "sha256": "0d3770ba7211dd14c67b76d9654c79789e46068e90d03b8bd835cf9f3da623f7"
  },
+ "dictionaries/tn_ngrams.txt": {
+  "size": 1194926,
+  "sha256": "7141975eb6c27413630c58259224b1c6204626a3d4983e18b5bc635028aad89f"
+ },
+ "dictionaries/tn_words.txt": {
+  "size": 394400,
+  "sha256": "6be377a56f6a5b536e167b44f9e4361aa5a8d5c51c5cdb37ab97148c7bb75cb9"
+ },
  "dictionaries/tr_ngrams.txt": {
   "size": 4075304,
   "sha256": "6846d1960940070cdf56def2e12876b4636c4672dfa6a301c78afcff260744e9"
@@ -422,6 +774,30 @@
  "dictionaries/tr_words.txt": {
   "size": 702546,
   "sha256": "5ce4599d9f477fad6192731636531e48bc81fd2e7bb95310e4613875aa966bf0"
+ },
+ "dictionaries/ts_ngrams.txt": {
+  "size": 1426788,
+  "sha256": "74ea2526dfd8e65350af33b8787a8f7ef3675d4bc18341def5e33a4e32cb3cfd"
+ },
+ "dictionaries/ts_words.txt": {
+  "size": 448139,
+  "sha256": "bc6016defe06a8f493aa76d200c4b173e07f6e6b06567b0f4210a4118828237a"
+ },
+ "dictionaries/tt_ngrams.txt": {
+  "size": 2845280,
+  "sha256": "b19f71ed0a37c21c965adeff1c8c68c203b701d26fe77718e4d9083b1aa81228"
+ },
+ "dictionaries/tt_words.txt": {
+  "size": 1362478,
+  "sha256": "4c4c18d1be1a590e184445bcadc1a6d22947b78cd3e83e3d8b88b7a7e1fd8e74"
+ },
+ "dictionaries/ug_ngrams.txt": {
+  "size": 2961812,
+  "sha256": "ef60387f44c7b9afe735b81af6c4dcfac6747d8e6c388a4f679a3fc6a35cde56"
+ },
+ "dictionaries/ug_words.txt": {
+  "size": 1543007,
+  "sha256": "b19c258ae3badc618013bcc7241c2b55e0b475b400dd761c8c5d4db6435af002"
  },
  "dictionaries/uk_ngrams.txt": {
   "size": 1412677,
@@ -439,6 +815,14 @@
   "size": 441223,
   "sha256": "b505ac3f615f7d861575dee86d69b4e2da4c3a208fcb747ee9cc61756f66a116"
  },
+ "dictionaries/uz_ngrams.txt": {
+  "size": 1839379,
+  "sha256": "31ecc423ae99ac8da28bbaf676b77ba4a56edcc37da51e74c379f4c59b612168"
+ },
+ "dictionaries/uz_words.txt": {
+  "size": 895344,
+  "sha256": "74928f51faececbd1a52ae580330cec7101d2760c7b42f353460bba2ee8cb8c1"
+ },
  "dictionaries/vi_ngrams.txt": {
   "size": 402101,
   "sha256": "363eee1ac1e529d6e817c11cf8a9813b555f922b742adfb5b0eb6bacd5549c22"
@@ -447,6 +831,22 @@
   "size": 334357,
   "sha256": "d1936e5be31ff92874f2e9027f4e4f391f8f83c8f004c2b0cd1c2696ef73e234"
  },
+ "dictionaries/xh_ngrams.txt": {
+  "size": 1477453,
+  "sha256": "ff4a42d934edfff35c9404b9660f639789eb348bfce45f7b219cd251473de9f8"
+ },
+ "dictionaries/xh_words.txt": {
+  "size": 875446,
+  "sha256": "bccfb52011fae89d0930c31b71e0d7bcd77410600bfff58ed1166b51d5d11488"
+ },
+ "dictionaries/yo_ngrams.txt": {
+  "size": 1521044,
+  "sha256": "5137c597eed7f644b3fbe332e39f3aac0cfae1af992754ac8ec8a4a3279b6caa"
+ },
+ "dictionaries/yo_words.txt": {
+  "size": 348380,
+  "sha256": "27c13d737e78118b5655f763af59c5d4366eed8d48a7aae7e1ab9f412e8c4bbf"
+ },
  "dictionaries/zh_pinyin.txt": {
   "size": 359323,
   "sha256": "65c91c121feefdab37db3ceb80edf46223a00e29d529201fc5f924719fa2a017"
@@ -454,6 +854,14 @@
  "dictionaries/zh_sentences.bin": {
   "size": 4392324,
   "sha256": "7336c8190d1e94b1bc655da4a2f4c8bc6f35e04af74baf63c8754b38c4768ee6"
+ },
+ "dictionaries/zu_ngrams.txt": {
+  "size": 1699708,
+  "sha256": "bbf982633b98f29ce86e27966a0c9ef910feeb1b0465796b33708d4ab6a78c68"
+ },
+ "dictionaries/zu_words.txt": {
+  "size": 1043065,
+  "sha256": "23198a66abad43a993d05992c5ff070346604e57404a803d7faf02ac6a6d5258"
  },
  "fonts/AppleColorEmoji.ttf": {
   "size": 22296756,

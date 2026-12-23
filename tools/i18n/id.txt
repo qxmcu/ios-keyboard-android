@@ -968,3 +968,27 @@ Pintasan tidak boleh berisi spasi
 Pintasan itu terlalu panjang
 Lainnya…
 Tambahkan kata Anda sendiri ke keyboard: file teks, satu kata per baris
+Pisah saat Lanskap
+Saat ponsel dipegang mendatar, separuh tombol di bawah tiap ibu jari
+Kecepatan Belajar
+Seberapa cepat kata baru dipelajari. Tahan kata di bilah untuk menambah atau melupakannya
+Cepat (1 kali)
+Normal (3 kali)
+Lambat (6 kali)
+Bantuan untuk Keyboard Fisik
+Prediksi, koreksi, dan aksen saat mengetik di keyboard Bluetooth atau USB. Hanya bilah yang tampil. Tahan huruf untuk aksennya, Ctrl + ; untuk emoji, Ctrl + Spasi untuk bahasa berikutnya
+Satu kata untuk satu keyboard: disarankan dan tidak pernah dikoreksi
+Kata yang Diblokir
+Kata yang Anda minta agar tidak pernah disarankan
+Tahan kata di bilah prediksi lalu pilih Jangan Sarankan untuk memblokirnya.
+Jepang
+Kana: dua belas tombol besar. Ketuk あ, atau jentikkan ke kiri, atas, kanan, atau bawah untuk い う え お.
+Kana
+Romaji
+Lupakan “{0}”
+Tambah “{0}”
+Jangan sarankan “{0}”
+dipilih
+Tempel Tautan
+Pilih
+Mode Pilih
