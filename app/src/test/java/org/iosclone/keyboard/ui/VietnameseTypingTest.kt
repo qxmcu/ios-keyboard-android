@@ -144,10 +144,41 @@ class VietnameseTypingTest {
         assertEquals("", h.service.vietRawForTest())
     }
 
-    @Test fun urlFieldTypesPlainLetters() {
-        val h = harness(EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_URI)
-        h.type("vieetj")
-        assertEquals("vieetj", h.text)
+    /** #32: closing the keyboard with a word still underlined typed it twice. */
+    @Test fun closingTheKeyboardKeepsOneWord() {
+        val langs = listOf(LanguageLayout.VIETNAMESE to "xin chaof", LanguageLayout.VIETNAMESE to "the pass", LanguageLayout.KOREAN to "\u3131\u314F\u3134", LanguageLayout.JAPANESE to "hon", LanguageLayout.CHINESE_PINYIN to "nihao")
+        for ((lang, keys) in langs) for (finishing in listOf(false, true)) for (ended in listOf(false, true)) {
+            val h = harness { enabledLanguages = listOf(lang); activeLanguage = lang }
+            h.type(keys); h.idle(50)
+            assertTrue("$lang is composing", h.service.isComposing())
+            if (ended) h.ic.finishComposingText()   // some systems end the word before the keyboard hears of it
+            h.service.onFinishInputView(finishing); h.service.onWindowHidden(); h.idle(100)
+            val want = when (lang) { LanguageLayout.VIETNAMESE -> if (keys == "the pass") keys else "xin chào"; LanguageLayout.KOREAN -> "간"; LanguageLayout.JAPANESE -> "ほん"; else -> "nihao" }
+            assertEquals("$lang, finishing $finishing, ended $ended", want, h.text)
+        }
+    }
+
+    /** #33: address bars are search boxes too. */
+    @Test fun addressBarTypesVietnamese_butAddressesStay() {
+        val h = harness(EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_URI or EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        h.type("thowif tieest"); h.type(" ")
+        assertEquals("thời tiết ", h.text)
+        for (a in listOf("voz.vn/thas", "dantri.com.vn", "www.shopee.vn", "facebook.com", "vnexpress.net", "tuoitre.vn")) {
+            h.field.setText(""); h.idle(50)
+            h.type(a); h.service.onFinishInputView(false); h.idle(50)
+            assertEquals(a, h.text)
+            h.service.onStartInputView(h.info, false); h.idle(50)
+        }
+        val mail = harness(EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        mail.type("chaof"); assertEquals("chaof", mail.text)
+    }
+
+    /** #31: tagging "@Tú" gave "@Tus". */
+    @Test fun tagsTakeTones() {
+        val h = harness(); h.reportSelectionChanges()
+        h.type("@Tus "); assertEquals("@Tú ", h.text)
+        h.type("chao @Dduwcs "); assertEquals("@Tú chao @Đức ", h.text)
+        h.type("me@tus "); assertTrue(h.text, h.text.endsWith("me@tus "))
     }
 
     @Test fun passwordFieldTypesPlainLetters() {

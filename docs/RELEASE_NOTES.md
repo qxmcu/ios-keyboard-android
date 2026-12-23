@@ -7,6 +7,9 @@ The app is still about 20 MB. Every language is a separate download that you onl
 - **Backspace deletes letters** and never brings the typed keys back ("chào" no longer turns into "chaof"). Only z (Telex) or 0 (VNI) takes a tone away.
 - **Fix a word without retyping it**: put the cursor after a finished word and add a tone or a mark.
 - **A sent message stays sent**: the last word no longer comes back in Messenger and similar apps.
+- **Closing the keyboard doesn't type the last word twice** ("xin chàochào"). Korean, Japanese and Chinese had this too.
+- **Telex and VNI work in browser address bars**, so you can search in Vietnamese. Addresses like "voz.vn" stay as typed.
+- **Tagging people** works: "@Tú", not "@Tus".
 - **Autocorrect**: a slip that makes no Vietnamese word is fixed when you press space ("khôbg" → "không"). Delete brings back what you typed. English words, names and short forms like "vđề" or "ntn" are left alone.
 - **Forgotten marks** are offered in the bar ("khong" → "không").
 - **Vietnamese and Korean also work in the keyboard's own boxes**, such as Translate, emoji search and clipboard names. The Translate button now lists every language, under More….

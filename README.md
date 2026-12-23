@@ -26,7 +26,7 @@ It's a one-person fan project that gets better with every update.
 
 ## What's new in 1.7.1
 
-- **Vietnamese works properly**: "dduowcj" gives "được", backspace deletes letters instead of bringing the keys back, a word you already sent doesn't come back, and you can add a tone to a finished word. It also has autocorrect now, and offers the marks you left out ("khong" → "không").
+- **Vietnamese works properly**: "dduowcj" gives "được", backspace deletes letters instead of bringing the keys back, a word you already sent doesn't come back, it works in address bars, and you can add a tone to a finished word. It also has autocorrect now, and offers the marks you left out ("khong" → "không").
 - **Japanese and Chinese write whole sentences**: they convert with grammar in mind, learn what you pick, and have a bar you can scroll or open over the keys, plus their own punctuation.
 - **Hindi and Thai have autocorrect and predictions**, and Thai finds the words by itself, without spaces.
 - **Much bigger word lists** and real next-word data for Afrikaans, Armenian, Bengali, Filipino, Georgian, Malayalam, Sinhala, Tamil, Telugu and Urdu. Greek and Arabic fix more slips too.
@@ -405,7 +405,7 @@ The screenshots in this README are drawn by the tests from the real keyboard, so
 - [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) (word lists CC0): Thai words, and the idea for how Thai text is split.
 - [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and [CC-CEDICT](https://cc-cedict.org) (CC BY-SA 4.0): the Japanese and Chinese words of the versions before 1.7.1.
 - [Esensats](https://github.com/Esensats): a long list of bug reports and pull requests behind 1.7.0, from the Kazakh keyboard and the spell checker to predictive key taps, the AI service settings and clipboard fixes. Thank you!
-- [duckman142](https://github.com/duckman142) for the detailed Vietnamese report that led to the 1.7.1 fixes.
+- [duckman142](https://github.com/duckman142) and [bsqythanhbinh](https://github.com/bsqythanhbinh) for the detailed Vietnamese reports behind the 1.7.1 fixes.
 - [Coopsec161](https://github.com/Coopsec161) — the flush bottom-edge fix, German keyboard, auto-capitalization and the iOS-style settings dialogs come from [their fork](https://github.com/Coopsec161/ios-keyboard-android). Thanks!
 - **Testers**: big thanks to everyone who tests pre-releases and reports bugs. A lot of the fixes in each version come straight from their reports.
 

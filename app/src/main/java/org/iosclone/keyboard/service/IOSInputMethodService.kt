@@ -3448,8 +3448,23 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun vietMethod() = if (preferences.viMethod == "vni") org.iosclone.keyboard.ime.VietnameseInput.Method.VNI else org.iosclone.keyboard.ime.VietnameseInput.Method.TELEX
     private fun vietStyle() = if (preferences.viToneStyle == "classic") org.iosclone.keyboard.ime.VietnameseInput.ToneStyle.CLASSIC else org.iosclone.keyboard.ime.VietnameseInput.ToneStyle.MODERN
 
-    /** Telex / VNI types plain letters in link, email and password fields. */
-    private fun vietEngineOn() = fieldKind == KeyboardLayoutFactory.FIELD_TEXT && !fieldPassword
+    /**
+     * Telex / VNI types plain letters in email and password fields. Address bars are search boxes
+     * too, so it works there, except inside an address ([inAddress]).
+     */
+    private fun vietEngineOn() = (fieldKind == KeyboardLayoutFactory.FIELD_TEXT || fieldKind == KeyboardLayoutFactory.FIELD_URL) && !fieldPassword
+
+    /** The cursor is in something that looks like an address ("vnexpress.net/the"). */
+    private fun inAddress(before: String) = fieldKind == KeyboardLayoutFactory.FIELD_URL &&
+        (before.takeLastWhile { !it.isWhitespace() }.any { it in "./:@?=&#%" })
+
+    /** Right after a number, "_" or an email's "@" letters stay plain; "@Tú" is a name being tagged. */
+    private fun vietPlainAfter(before: String): Boolean = when (before.lastOrNull()) {
+        null -> false
+        '@' -> before.dropLast(1).lastOrNull()?.let { it.isLetterOrDigit() || it in "._%+-" } == true
+        '_' -> true
+        else -> before.last().isDigit()
+    }
 
     /** Tests: the raw keys of the word being composed. */
     fun vietRawForTest(): String = vietRaw.toString()
@@ -3510,12 +3525,12 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     }
 
     /** Ends the Vietnamese word: commits it (or the raw keys, for English words) or drops it. */
-    private fun finishVietnamese(commit: Boolean, separator: String? = null) {
+    private fun finishVietnamese(commit: Boolean, separator: String? = null, asTyped: Boolean = false) {
         if (vietRaw.isEmpty()) return
         val ic = currentInputConnection
         val raw = vietRaw.toString()
         val viet = vietComposed(partial = false)
-        val kept = if (vietKeepsRaw(raw, viet)) raw else viet
+        val kept = if (asTyped || vietKeepsRaw(raw, viet)) raw else viet
         // 1.7.1: a slip that makes no Vietnamese word is fixed at the end of the word (backspace undoes it).
         val out = if (commit && separator != null && kept == viet && kept == vietComposed(partial = true) && vietFixesOn())
             vietFixes(raw, kept).let { (w, sure) -> if (sure) w[0] else kept } else kept
@@ -3534,7 +3549,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
      */
     private fun vietTakeUp(ic: android.view.inputmethod.InputConnection, before: String): Boolean {
         val word = before.takeLastWhile { it.isLetter() }
-        if (word.length > 12 || before.dropLast(word.length).lastOrNull()?.let { it.isDigit() || it == '@' || it == '_' } == true) return false
+        if (word.length > 12 || vietPlainAfter(before.dropLast(word.length))) return false
         if (!ic.getSelectedText(0).isNullOrEmpty() || ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return false
         val raw = vietRawOf(word) ?: return false
         ic.finishComposingText() // a leftover from before a restart would be skipped by the delete
@@ -3743,6 +3758,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     fun compositionCandidatesForTest(): List<String> = cjkCandidates.map { it.text }
 
     private fun composeText(text: String): Boolean {
+        // "voz" + "." in an address bar is an address: the letters stay as typed.
+        if (vietRaw.isNotEmpty() && fieldKind == KeyboardLayoutFactory.FIELD_URL && text.firstOrNull()?.let { it in "./:@" } == true) {
+            finishVietnamese(commit = true, asTyped = true); return false
+        }
         if (!composerLanguage() || text.length != 1) { if (isComposing()) resetComposition(commit = true); return false }
         val c = text[0]
         val ic = currentInputConnection ?: return false
@@ -3756,7 +3775,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                     // Inside a word typed some other way ("abc123", "me@x"): plain letters.
                     val before = try { ic.getTextBeforeCursor(24, 0)?.toString() } catch (_: Exception) { null }.orEmpty()
                     val prev = before.lastOrNull()
-                    if (prev != null && (prev.isDigit() || prev == '@' || prev == '_' || prev.isLetter() && !vietTakeUp(ic, before))) return false
+                    if (prev != null && (vietPlainAfter(before) || inAddress(before) || prev.isLetter() && !vietTakeUp(ic, before))) return false
                 }
                 vietRaw.append(c)
                 showVietnamese()
@@ -3924,6 +3943,36 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         cjkCandidates = emptyList()
         forgetPicked()
         showCandidates(emptyList())
+    }
+
+    /**
+     * The keyboard closes: the word being composed stays as it is in the field. The system may already
+     * have ended it, so it is never committed again (#32: "xin chàochào"), only put right where needed.
+     */
+    private fun leaveComposition() {
+        val ic = currentInputConnection
+        val viet = vietRaw.toString()
+        val kana = currentLanguage == LanguageLayout.JAPANESE && reading.isNotEmpty()
+        val shown = when {
+            viet.isNotEmpty() -> vietComposed(partial = true)
+            kana -> readingDisplay()
+            else -> ""
+        }
+        val word = when {
+            viet.isNotEmpty() -> vietComposed(partial = false).let { if (vietKeepsRaw(viet, it)) viet else it }
+            kana -> org.iosclone.keyboard.ime.KanaConverter.toHiragana(reading.toString(), finish = true)
+            else -> ""
+        }
+        dropComposition()
+        ic?.finishComposingText()
+        if (ic == null || shown.isEmpty() || ic.getTextBeforeCursor(shown.length, 0)?.toString() != shown) return
+        if (word != shown) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(shown.length, 0)
+            ic.commitText(word, 1)
+            ic.endBatchEdit()
+        }
+        if (viet.isNotEmpty() && !fieldNoLearning && !isIncognito()) dictionaryEngine.onWordCommitted(word)
     }
 
     private fun resetComposition(commit: Boolean) {
@@ -4386,6 +4435,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     override fun onFinishInputView(finishingInput: Boolean) {
         learnEmailBeforeCursor()
         if (japaneseOrChinese()) cjkPool.execute { org.iosclone.keyboard.ime.ConversionChoices.save() }
+        if (isComposing() && ownBox() == null) leaveComposition()
         super.onFinishInputView(finishingInput)
         org.iosclone.keyboard.view.IOSContextMenu.dismissAll()
         org.iosclone.keyboard.view.ToolsBar.dismissAll()
