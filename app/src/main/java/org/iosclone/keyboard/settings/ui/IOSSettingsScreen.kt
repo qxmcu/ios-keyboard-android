@@ -108,6 +108,8 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
     var autoCapitalization by remember { mutableStateOf(prefs.autoCapitalizationEnabled) }
     var predictiveText by remember { mutableStateOf(prefs.predictiveTextEnabled) }
     var gestureTyping by remember { mutableStateOf(prefs.gestureTypingEnabled) }
+    var followSilent by remember { mutableStateOf(prefs.followSilentMode) }
+    var underlineComposing by remember { mutableStateOf(prefs.underlineComposing) }
     var doubleSpacePeriod by remember { mutableStateOf(prefs.doubleSpacePeriodEnabled) }
     var spacebarTrackpad by remember { mutableStateOf(prefs.spacebarTrackpadEnabled) }
     var writingTools by remember { mutableStateOf(prefs.writingToolsEnabled) }
@@ -790,6 +792,12 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         }
                     )
                 }
+                if (soundEnabled || hapticsEnabled) IOSSettingsToggleRow(
+                    title = "Follow Silent Mode",
+                    subtitle = "No key sounds on vibrate or silent, and no vibration on silent",
+                    checked = followSilent,
+                    onCheckedChange = { followSilent = it; prefs.followSilentMode = it }
+                )
                 IOSSettingsToggleRow(
                     title = "Haptic Feedback",
                     checked = hapticsEnabled,
@@ -920,6 +928,12 @@ private fun IOSSettingsScreenContent(prefs: KeyboardPreferences, onAutoUpdateCha
                         doubleSpacePeriod = it
                         prefs.doubleSpacePeriodEnabled = it
                     }
+                )
+                IOSSettingsToggleRow(
+                    title = "Underline the Word Being Typed",
+                    subtitle = "Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line",
+                    checked = underlineComposing,
+                    onCheckedChange = { underlineComposing = it; prefs.underlineComposing = it }
                 )
                 IOSSettingsToggleRow(
                     title = "Spacebar Cursor Trackpad",

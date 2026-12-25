@@ -241,7 +241,7 @@ object KeyboardLayoutFactory {
 
         // Symbol hints (held for that symbol) and your own hint per key, letters pages only.
         if (mode != KeyboardMode.NUMERIC && mode != KeyboardMode.SYMBOL && (symbolHints || customHints.isNotEmpty()))
-            rows = applyHints(rows, numberHints, symbolHints && myLetters == null && letterRows(language, false).size == 3, customHints)
+            rows = applyHints(rows, numberHints, symbolHints && myLetters == null && letterRows(language, false).size == 3, customHints, language.isArabicScript)
 
         val arranged = spots.arrange(rows, letters = mode != KeyboardMode.NUMERIC && mode != KeyboardMode.SYMBOL, barUsable = barUsable)
         return KeyboardLayout(arranged.rows, mode, language).apply {
@@ -295,7 +295,10 @@ object KeyboardLayoutFactory {
     /** Symbol hints for the three letter rows (Gboard style). */
     private val SYMBOL_HINT_ROWS = listOf("%^~|[]<>{}", "@#&*-+=()", "_$\"';:!?")
 
-    private fun applyHints(rows: List<List<KeyDefinition>>, numberHints: Boolean, symbolHints: Boolean, custom: Map<String, String>): List<List<KeyDefinition>> {
+    /** Arabic script has its own question mark and semicolon (#29). */
+    private val ARABIC_HINTS = mapOf("?" to "؟", ";" to "؛")
+
+    private fun applyHints(rows: List<List<KeyDefinition>>, numberHints: Boolean, symbolHints: Boolean, custom: Map<String, String>, arabic: Boolean): List<List<KeyDefinition>> {
         // Letter rows: everything but the bottom row and a top row of digits.
         val first = if (rows.firstOrNull()?.all { it.keyType == KeyType.CHARACTER && it.label.length == 1 && it.label[0].isDigit() } == true) 1 else 0
         return rows.mapIndexed { ri, row ->
@@ -306,7 +309,7 @@ object KeyboardLayoutFactory {
                     if (k.keyType != KeyType.CHARACTER) k else {
                         val i = li++
                         val id = k.remappedFrom ?: k.label.lowercase()
-                        val sym = if (symbolHints && !(letterRow == 0 && numberHints)) SYMBOL_HINT_ROWS.getOrNull(letterRow)?.getOrNull(i)?.toString() else null
+                        val sym = if (symbolHints && !(letterRow == 0 && numberHints)) SYMBOL_HINT_ROWS.getOrNull(letterRow)?.getOrNull(i)?.toString()?.let { if (arabic) ARABIC_HINTS[it] ?: it else it } else null
                         val hint = custom[id]?.takeIf { it.isNotBlank() } ?: sym
                         if (hint == null || hint == k.secondaryLabel) k else {
                             val base = k.accents.filter { it != k.secondaryLabel }.ifEmpty { listOf(k.label) }

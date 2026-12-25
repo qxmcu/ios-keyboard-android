@@ -992,3 +992,8 @@ seçildi
 Bağlantıyı Yapıştır
 Seç
 Seçim Modu
+Sessiz Modu Uygula
+Titreşim veya sessizde tuş sesi yok, sessizde titreşim yok
+Yazılan Kelimenin Altını Çiz
+Vietnamca, Korece, Japonca ve Çincede kelime bitene kadar altı çizili kalır. Bazı uygulamalar çizgiyi her zaman gösterir
+Telefon ısındığı için bulanıklık duraklatıldı. Telefon soğuyunca geri gelir.

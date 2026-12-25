@@ -992,5 +992,10 @@
 "Selected": "zaznaczone",
 "Paste Link": "Wklej link",
 "Select": "Zaznacz",
-"Select Mode": "Tryb zaznaczania"
+"Select Mode": "Tryb zaznaczania",
+"Follow Silent Mode": "Uwzględniaj tryb cichy",
+"No key sounds on vibrate or silent, and no vibration on silent": "Bez dźwięków klawiszy przy wibracjach i w trybie cichym, bez wibracji w trybie cichym",
+"Underline the Word Being Typed": "Podkreślaj wpisywane słowo",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Wietnamski, koreański, japoński i chiński podkreślają słowo, dopóki nie jest gotowe. Niektóre aplikacje zawsze pokazują linię",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Rozmycie jest wstrzymane, bo telefon jest ciepły. Wróci, gdy telefon ostygnie."
 }

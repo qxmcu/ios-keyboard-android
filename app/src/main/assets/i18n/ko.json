@@ -992,5 +992,10 @@
 "Selected": "개 선택됨",
 "Paste Link": "링크 붙여넣기",
 "Select": "선택",
-"Select Mode": "선택 모드"
+"Select Mode": "선택 모드",
+"Follow Silent Mode": "무음 모드 따르기",
+"No key sounds on vibrate or silent, and no vibration on silent": "진동 또는 무음일 때 키 소리 없음, 무음일 때 진동 없음",
+"Underline the Word Being Typed": "입력 중인 단어에 밑줄 표시",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "베트남어, 한국어, 일본어, 중국어는 단어가 완성될 때까지 밑줄이 표시됩니다. 일부 앱에서는 항상 표시됩니다",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "휴대폰이 따뜻해서 흐림 효과를 잠시 멈췄습니다. 식으면 다시 켜집니다."
 }

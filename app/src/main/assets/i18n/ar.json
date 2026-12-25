@@ -992,5 +992,10 @@
 "Selected": "محدد",
 "Paste Link": "لصق الرابط",
 "Select": "تحديد",
-"Select Mode": "وضع التحديد"
+"Select Mode": "وضع التحديد",
+"Follow Silent Mode": "اتباع الوضع الصامت",
+"No key sounds on vibrate or silent, and no vibration on silent": "لا أصوات للمفاتيح في وضع الاهتزاز أو الصامت، ولا اهتزاز في الصامت",
+"Underline the Word Being Typed": "تسطير الكلمة أثناء كتابتها",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "في الفيتنامية والكورية واليابانية والصينية يظهر خط تحت الكلمة حتى تكتمل. بعض التطبيقات تُظهر الخط دائمًا",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "التمويه متوقف مؤقتًا لأن الهاتف دافئ. سيعود عندما يبرد الهاتف."
 }

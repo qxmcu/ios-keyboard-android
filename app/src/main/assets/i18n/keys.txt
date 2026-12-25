@@ -992,3 +992,8 @@ Selected
 Paste Link
 Select
 Select Mode
+Follow Silent Mode
+No key sounds on vibrate or silent, and no vibration on silent
+Underline the Word Being Typed
+Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line
+Blur is paused because the phone is warm. It comes back once the phone has cooled down.

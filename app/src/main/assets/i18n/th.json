@@ -992,5 +992,10 @@
 "Selected": "รายการที่เลือก",
 "Paste Link": "วางลิงก์",
 "Select": "เลือก",
-"Select Mode": "โหมดเลือก"
+"Select Mode": "โหมดเลือก",
+"Follow Silent Mode": "ทำตามโหมดเงียบ",
+"No key sounds on vibrate or silent, and no vibration on silent": "ไม่มีเสียงแป้นในโหมดสั่นหรือเงียบ และไม่สั่นในโหมดเงียบ",
+"Underline the Word Being Typed": "ขีดเส้นใต้คำที่กำลังพิมพ์",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "ภาษาเวียดนาม เกาหลี ญี่ปุ่น และจีนจะขีดเส้นใต้คำจนกว่าจะพิมพ์เสร็จ บางแอปจะแสดงเส้นเสมอ",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "หยุดเบลอชั่วคราวเพราะโทรศัพท์ร้อน จะกลับมาเมื่อโทรศัพท์เย็นลง"
 }

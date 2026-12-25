@@ -992,5 +992,10 @@
 "Selected": "चुने गए",
 "Paste Link": "लिंक पेस्ट करें",
 "Select": "चुनें",
-"Select Mode": "चयन मोड"
+"Select Mode": "चयन मोड",
+"Follow Silent Mode": "साइलेंट मोड का पालन करें",
+"No key sounds on vibrate or silent, and no vibration on silent": "वाइब्रेट या साइलेंट पर कुंजी की आवाज़ नहीं, और साइलेंट पर वाइब्रेशन नहीं",
+"Underline the Word Being Typed": "लिखे जा रहे शब्द को रेखांकित करें",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "वियतनामी, कोरियाई, जापानी और चीनी में शब्द पूरा होने तक उसके नीचे रेखा रहती है। कुछ ऐप हमेशा रेखा दिखाते हैं",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "फ़ोन गर्म होने के कारण ब्लर रुका है। फ़ोन ठंडा होने पर यह वापस आ जाएगा।"
 }

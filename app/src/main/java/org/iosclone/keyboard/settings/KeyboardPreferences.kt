@@ -105,6 +105,16 @@ class KeyboardPreferences(context: Context) {
         get() = prefs.getBoolean("gesture_typing_enabled", true)
         set(value) = prefs.edit().putBoolean("gesture_typing_enabled", value).apply()
 
+    /** Clicks and vibration go by the phone's ring / vibrate / silent switch. */
+    var followSilentMode: Boolean
+        get() = prefs.getBoolean("follow_silent_mode", true)
+        set(value) = prefs.edit().putBoolean("follow_silent_mode", value).apply()
+
+    /** The line under a word that is still being put together (Vietnamese, Korean, Japanese, Chinese). */
+    var underlineComposing: Boolean
+        get() = prefs.getBoolean("underline_composing", true)
+        set(value) = prefs.edit().putBoolean("underline_composing", value).apply()
+
     var doubleSpacePeriodEnabled: Boolean
         get() = prefs.getBoolean("double_space_period", true)
         set(value) = prefs.edit().putBoolean("double_space_period", value).apply()

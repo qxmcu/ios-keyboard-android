@@ -992,5 +992,10 @@
 "Selected": "вибрано",
 "Paste Link": "Вставити посилання",
 "Select": "Вибрати",
-"Select Mode": "Режим виділення"
+"Select Mode": "Режим виділення",
+"Follow Silent Mode": "Враховувати беззвучний режим",
+"No key sounds on vibrate or silent, and no vibration on silent": "Без звуку клавіш у режимах вібрації та без звуку, без вібрації в беззвучному режимі",
+"Underline the Word Being Typed": "Підкреслювати слово, що вводиться",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "У в'єтнамській, корейській, японській та китайській слово підкреслене, доки не завершене. Деякі застосунки завжди показують лінію",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Розмиття призупинено, бо телефон нагрівся. Воно повернеться, коли телефон охолоне."
 }

@@ -992,3 +992,8 @@ seleccionados
 Pegar enlace
 Seleccionar
 Modo de selección
+Respetar el modo silencio
+Sin sonidos en vibración o silencio, y sin vibración en silencio
+Subrayar la palabra que se escribe
+El vietnamita, coreano, japonés y chino subrayan la palabra hasta que está terminada. Algunas apps muestran siempre la línea
+El desenfoque está en pausa porque el teléfono está caliente. Vuelve cuando se enfríe.

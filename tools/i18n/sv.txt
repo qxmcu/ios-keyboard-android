@@ -992,3 +992,8 @@ valda
 Klistra in länk
 Markera
 Markeringsläge
+Följ ljudlöst läge
+Inga tangentljud vid vibration eller ljudlöst, och ingen vibration vid ljudlöst
+Stryk under ordet som skrivs
+Vietnamesiska, koreanska, japanska och kinesiska stryker under ett ord tills det är klart. Några appar visar alltid linjen
+Oskärpan är pausad eftersom telefonen är varm. Den kommer tillbaka när telefonen svalnat.

@@ -27,6 +27,15 @@ The app is still about 20 MB. Every language is a separate download that you onl
 - **Japanese kana keyboard**: twelve big keys, tap or flick. Settings › Languages & Layouts › Japanese › Keys.
 - **Split in Landscape** (Size & Position): half of the keys under each thumb on a normal phone held sideways.
 
+### Fixes from your reports
+- **Double-tap space for a period** works every time now: after any Vietnamese or Korean word, after a tapped suggestion or a swipe, and after a closing bracket or an emoji (#31).
+- **Key sounds no longer slow down fast typing** (#35).
+- **Follow Silent Mode** (Key Sounds & Haptics, on by default): no key sounds on vibrate or silent, and no vibration on silent (#34).
+- **Underline the Word Being Typed** (Typing & Autocorrect) can be turned off (#31). A few apps draw that line themselves, whatever the keyboard asks.
+- **Arabic**: the symbol hints on the letter keys show ؟ and ؛ instead of ? and ; (#29).
+- **Blur** is tried again each time the keyboard opens if an app refused it once, and Settings says so when it is paused because the phone is warm.
+- The keys no longer turn grey when a physical key is pressed.
+
 ### Updating from an older version
 - **Everything stays**, and nothing looks different until you turn it on.
 - **Languages you already downloaded get their new word lists by themselves**, once, on Wi-Fi.

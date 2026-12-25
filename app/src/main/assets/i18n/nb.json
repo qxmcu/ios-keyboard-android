@@ -992,5 +992,10 @@
 "Selected": "valgt",
 "Paste Link": "Lim inn lenke",
 "Select": "Velg",
-"Select Mode": "Markeringsmodus"
+"Select Mode": "Markeringsmodus",
+"Follow Silent Mode": "Følg lydløsmodus",
+"No key sounds on vibrate or silent, and no vibration on silent": "Ingen tastelyder ved vibrering eller lydløs, og ingen vibrering ved lydløs",
+"Underline the Word Being Typed": "Understrek ordet som skrives",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Vietnamesisk, koreansk, japansk og kinesisk understreker et ord til det er ferdig. Noen få apper viser alltid streken",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Uskarpheten er satt på pause fordi telefonen er varm. Den kommer tilbake når telefonen er avkjølt."
 }

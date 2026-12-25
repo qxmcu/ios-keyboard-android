@@ -992,5 +992,10 @@
 "Selected": "đã chọn",
 "Paste Link": "Dán liên kết",
 "Select": "Chọn",
-"Select Mode": "Chế độ chọn"
+"Select Mode": "Chế độ chọn",
+"Follow Silent Mode": "Theo chế độ im lặng",
+"No key sounds on vibrate or silent, and no vibration on silent": "Không có tiếng phím khi rung hoặc im lặng, và không rung khi im lặng",
+"Underline the Word Being Typed": "Gạch chân từ đang gõ",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Tiếng Việt, Hàn, Nhật và Trung gạch chân từ cho đến khi gõ xong. Một số ứng dụng luôn hiện đường gạch",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Hiệu ứng mờ tạm dừng vì điện thoại đang nóng. Nó sẽ trở lại khi điện thoại nguội."
 }

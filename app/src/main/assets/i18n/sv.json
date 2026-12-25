@@ -992,5 +992,10 @@
 "Selected": "valda",
 "Paste Link": "Klistra in länk",
 "Select": "Markera",
-"Select Mode": "Markeringsläge"
+"Select Mode": "Markeringsläge",
+"Follow Silent Mode": "Följ ljudlöst läge",
+"No key sounds on vibrate or silent, and no vibration on silent": "Inga tangentljud vid vibration eller ljudlöst, och ingen vibration vid ljudlöst",
+"Underline the Word Being Typed": "Stryk under ordet som skrivs",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Vietnamesiska, koreanska, japanska och kinesiska stryker under ett ord tills det är klart. Några appar visar alltid linjen",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Oskärpan är pausad eftersom telefonen är varm. Den kommer tillbaka när telefonen svalnat."
 }

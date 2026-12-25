@@ -36,6 +36,33 @@ class AudioHapticFeedback(
     @Volatile private var pending: Triple<Int, Float, Long>? = null
     private var lastWarmUp = Long.MIN_VALUE / 2
 
+    /**
+     * Clicks and pulses are handed to Android off the drawing thread: on some phones each call takes
+     * several ms, which made fast typing stutter with sounds on (#35).
+     */
+    private val worker = android.os.HandlerThread("KeyFeedback", android.os.Process.THREAD_PRIORITY_URGENT_AUDIO).apply { start() }
+    private val workerHandler = android.os.Handler(worker.looper)
+
+    /** One late by more than [LATE_MS] (a busy phone) is dropped, so they never pile up behind the fingers. */
+    private fun offThread(work: () -> Unit) {
+        val asked = android.os.SystemClock.uptimeMillis()
+        workerHandler.post { if (android.os.SystemClock.uptimeMillis() - asked <= LATE_MS) work() }
+    }
+
+    /** Follow Silent Mode (#34): no clicks on vibrate or silent, no pulses on silent. */
+    @Volatile var followSilentMode: Boolean = false
+    @Volatile private var ringerMode = AudioManager.RINGER_MODE_NORMAL
+    private val ringerReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: android.content.Intent?) = readRingerMode()
+    }
+
+    fun readRingerMode() {
+        ringerMode = try { audioManager?.ringerMode } catch (_: Exception) { null } ?: AudioManager.RINGER_MODE_NORMAL
+    }
+
+    fun soundAllowed() = !followSilentMode || ringerMode == AudioManager.RINGER_MODE_NORMAL
+    fun hapticAllowed() = !followSilentMode || ringerMode != AudioManager.RINGER_MODE_SILENT
+
     /** Tests: every (sound id, volume) handed to SoundPool.play, in order. */
     val playedForTest = java.util.Collections.synchronizedList(mutableListOf<Pair<Int, Float>>())
 
@@ -79,12 +106,19 @@ class AudioHapticFeedback(
         }
     }
 
+    private val canVibrate: Boolean by lazy { try { vibrator?.hasVibrator() == true } catch (_: Exception) { false } }
+
     private val audioManager: AudioManager? by lazy {
         context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     }
 
     init {
         initializeAudio()
+        readRingerMode()
+        try {
+            androidx.core.content.ContextCompat.registerReceiver(context, ringerReceiver,
+                android.content.IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        } catch (e: Exception) { Log.w(tag, "Ringer mode is only read when the keyboard opens", e) }
     }
 
     private fun initializeAudio() {
@@ -96,7 +130,7 @@ class AudioHapticFeedback(
                 .build()
 
             soundPool = SoundPool.Builder()
-                .setMaxStreams(12)
+                .setMaxStreams(6)
                 .setAudioAttributes(attributes)
                 .build().apply {
                     setOnLoadCompleteListener { _, sampleId, status ->
@@ -120,10 +154,10 @@ class AudioHapticFeedback(
         if (clock() - p.third <= PENDING_MAX_AGE_MS) playNow(p.first, p.second)
     }
 
-    private fun playNow(soundId: Int, volume: Float): Boolean {
-        val pool = soundPool ?: return false
+    private fun playNow(soundId: Int, volume: Float) {
+        val pool = soundPool ?: return
         playedForTest.add(soundId to volume)
-        return try { pool.play(soundId, volume, volume, 1, 0, 1.0f) != 0 } catch (_: Exception) { false }
+        offThread { try { pool.play(soundId, volume, volume, 1, 0, 1.0f) } catch (_: Exception) {} }
     }
 
     /**
@@ -135,7 +169,7 @@ class AudioHapticFeedback(
         val now = clock()
         if (now - lastWarmUp < WARM_UP_EVERY_MS) return
         val id = standardSoundId
-        if (soundPool == null || id == 0 || id !in loadedSoundIds) return
+        if (soundPool == null || id == 0 || id !in loadedSoundIds || !soundAllowed()) return
         lastWarmUp = now
         playNow(id, 0.001f)
     }
@@ -170,7 +204,7 @@ class AudioHapticFeedback(
      * Plays authentic iOS keystroke sound with low-latency SoundPool, View, or AudioManager.
      */
     fun playKeystrokeSound(type: SoundType, enabled: Boolean, volumePercent: Int, view: View? = null) {
-        if (!enabled || volumePercent <= 0) return
+        if (!enabled || volumePercent <= 0 || !soundAllowed()) return
 
         val pool = soundPool
         val volume = (volumePercent.coerceIn(1, 100) / 100f)
@@ -216,29 +250,29 @@ class AudioHapticFeedback(
      * Calibrated specifically for Nothing OS AAC LRA motors, Pixel, and Galaxy haptic hardware.
      */
     fun performHapticFeedback(type: SoundType, enabled: Boolean, intensityPercent: Int, view: View? = null) {
-        if (!enabled || intensityPercent <= 0) return
+        if (!enabled || intensityPercent <= 0 || !hapticAllowed()) return
         // One pulse per key. The standard predefined effects (click, tick, heavy click, double
         // click) are what phone makers tune for their own motors, so they work on Xiaomi,
         // Samsung, Pixel… alike; the finer "primitives" are reported but play weakly or not at
         // all on some phones. A short one-shot pulse is the fallback.
         val vib = vibrator
-        if (vib != null && vib.hasVibrator()) {
-            try {
+        if (vib != null && canVibrate) {
+            offThread { try {
                 val scale = intensityPercent.coerceIn(1, 100) / 100f
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     // Soft: an even gentler pulse than iOS's tick where the motor can do it.
-                    if (hapticPattern == "soft" && vib.hasAmplitudeControl()) { vib.vibrate(oneShotFor(vib, type, scale)); return }
+                    if (hapticPattern == "soft" && vib.hasAmplitudeControl()) { vib.vibrate(oneShotFor(vib, type, scale)); return@offThread }
                     // Custom: exactly the pulse the user set (length + intensity), no predefined effect.
-                    if (hapticPattern == "custom") { vib.vibrate(oneShotFor(vib, type, scale)); return }
+                    if (hapticPattern == "custom") { vib.vibrate(oneShotFor(vib, type, scale)); return@offThread }
                     val id = effectFor(type, scale)
-                    if (effectSupported(vib, id)) { vib.vibrate(VibrationEffect.createPredefined(id)); return }
+                    if (effectSupported(vib, id)) { vib.vibrate(VibrationEffect.createPredefined(id)); return@offThread }
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { vib.vibrate(oneShotFor(vib, type, scale)); return }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { vib.vibrate(oneShotFor(vib, type, scale)); return@offThread }
                 @Suppress("DEPRECATION") vib.vibrate(12L)
-                return
             } catch (e: Exception) {
-                Log.w(tag, "Vibration failed, falling back to view haptics", e)
-            }
+                Log.w(tag, "Vibration failed", e)
+            } }
+            return
         }
         // Fallback: system keyboard haptic via the view.
         if (view != null) {
@@ -329,7 +363,7 @@ class AudioHapticFeedback(
      * Firm bump for long-press trigger.
      */
     fun performLongPressHaptic(enabled: Boolean, intensityPercent: Int, view: View? = null) {
-        if (!enabled || intensityPercent <= 0) return
+        if (!enabled || intensityPercent <= 0 || !hapticAllowed()) return
 
         if (view != null) {
             try {
@@ -364,13 +398,17 @@ class AudioHapticFeedback(
     }
 
     fun release() {
-        soundPool?.release()
+        try { context.unregisterReceiver(ringerReceiver) } catch (_: Exception) {}
+        val pool = soundPool
         soundPool = null
+        workerHandler.post { pool?.release() }
+        worker.quitSafely()
         loadedSoundIds.clear()
     }
 
     private companion object {
         const val PENDING_MAX_AGE_MS = 250L
         const val WARM_UP_EVERY_MS = 2000L
+        const val LATE_MS = 120L
     }
 }

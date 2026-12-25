@@ -992,3 +992,8 @@ valgt
 Indsæt link
 Vælg
 Markeringstilstand
+Følg lydløs tilstand
+Ingen tastelyde ved vibration eller lydløs, og ingen vibration ved lydløs
+Understreg ordet, der skrives
+Vietnamesisk, koreansk, japansk og kinesisk understreger et ord, indtil det er færdigt. Nogle få apps viser altid stregen
+Sløring er sat på pause, fordi telefonen er varm. Den kommer tilbage, når telefonen er kølet af.

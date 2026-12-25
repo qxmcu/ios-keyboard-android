@@ -992,3 +992,8 @@ selezionati
 Incolla link
 Seleziona
 Modalità selezione
+Segui la modalità silenziosa
+Nessun suono dei tasti in vibrazione o silenzioso, e nessuna vibrazione in silenzioso
+Sottolinea la parola in scrittura
+Vietnamita, coreano, giapponese e cinese sottolineano una parola finché non è finita. Alcune app mostrano sempre la linea
+La sfocatura è in pausa perché il telefono è caldo. Torna quando si è raffreddato.

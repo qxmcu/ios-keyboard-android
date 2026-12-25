@@ -992,5 +992,10 @@
 "Selected": "seçildi",
 "Paste Link": "Bağlantıyı Yapıştır",
 "Select": "Seç",
-"Select Mode": "Seçim Modu"
+"Select Mode": "Seçim Modu",
+"Follow Silent Mode": "Sessiz Modu Uygula",
+"No key sounds on vibrate or silent, and no vibration on silent": "Titreşim veya sessizde tuş sesi yok, sessizde titreşim yok",
+"Underline the Word Being Typed": "Yazılan Kelimenin Altını Çiz",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Vietnamca, Korece, Japonca ve Çincede kelime bitene kadar altı çizili kalır. Bazı uygulamalar çizgiyi her zaman gösterir",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Telefon ısındığı için bulanıklık duraklatıldı. Telefon soğuyunca geri gelir."
 }

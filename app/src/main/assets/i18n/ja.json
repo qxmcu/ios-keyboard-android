@@ -992,5 +992,10 @@
 "Selected": "件を選択中",
 "Paste Link": "リンクをペースト",
 "Select": "選択",
-"Select Mode": "選択モード"
+"Select Mode": "選択モード",
+"Follow Silent Mode": "マナーモードに従う",
+"No key sounds on vibrate or silent, and no vibration on silent": "マナーモードとサイレントではキー音なし、サイレントでは振動もなし",
+"Underline the Word Being Typed": "入力中の単語に下線を引く",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "ベトナム語、韓国語、日本語、中国語では、確定するまで単語に下線が付きます。一部のアプリでは常に表示されます",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "本体が温かいため、ぼかしを一時停止しています。冷めると元に戻ります。"
 }

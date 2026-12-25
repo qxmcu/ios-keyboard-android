@@ -992,5 +992,10 @@
 "Selected": "geselecteerd",
 "Paste Link": "Plak link",
 "Select": "Selecteer",
-"Select Mode": "Selectiemodus"
+"Select Mode": "Selectiemodus",
+"Follow Silent Mode": "Stille modus volgen",
+"No key sounds on vibrate or silent, and no vibration on silent": "Geen toetsgeluiden bij trillen of stil, en geen trillingen bij stil",
+"Underline the Word Being Typed": "Getypte woord onderstrepen",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Vietnamees, Koreaans, Japans en Chinees onderstrepen een woord tot het af is. Enkele apps tonen de lijn altijd",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Vervaging is gepauzeerd omdat de telefoon warm is. Het komt terug zodra de telefoon is afgekoeld."
 }

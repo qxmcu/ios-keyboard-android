@@ -992,3 +992,8 @@ geselecteerd
 Plak link
 Selecteer
 Selectiemodus
+Stille modus volgen
+Geen toetsgeluiden bij trillen of stil, en geen trillingen bij stil
+Getypte woord onderstrepen
+Vietnamees, Koreaans, Japans en Chinees onderstrepen een woord tot het af is. Enkele apps tonen de lijn altijd
+Vervaging is gepauzeerd omdat de telefoon warm is. Het komt terug zodra de telefoon is afgekoeld.

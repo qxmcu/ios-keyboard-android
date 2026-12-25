@@ -992,3 +992,8 @@ ausgewählt
 Link einsetzen
 Auswählen
 Auswahlmodus
+Lautlos-Modus beachten
+Keine Tastentöne bei Vibration oder Lautlos, keine Vibration bei Lautlos
+Getipptes Wort unterstreichen
+Vietnamesisch, Koreanisch, Japanisch und Chinesisch unterstreichen ein Wort, bis es fertig ist. Einige Apps zeigen die Linie immer
+Die Unschärfe pausiert, weil das Telefon warm ist. Sie kommt zurück, sobald es abgekühlt ist.

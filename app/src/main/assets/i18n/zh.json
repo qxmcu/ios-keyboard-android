@@ -992,5 +992,10 @@
 "Selected": "项已选",
 "Paste Link": "粘贴链接",
 "Select": "选择",
-"Select Mode": "选择模式"
+"Select Mode": "选择模式",
+"Follow Silent Mode": "跟随静音模式",
+"No key sounds on vibrate or silent, and no vibration on silent": "振动或静音时没有按键音，静音时也不振动",
+"Underline the Word Being Typed": "给正在输入的词加下划线",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "越南语、韩语、日语和中文会给未完成的词加下划线。少数应用始终显示下划线",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "手机发热，模糊已暂停。降温后会自动恢复。"
 }

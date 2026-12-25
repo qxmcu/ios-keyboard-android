@@ -992,5 +992,10 @@
 "Selected": "dipilih",
 "Paste Link": "Tempel Tautan",
 "Select": "Pilih",
-"Select Mode": "Mode Pilih"
+"Select Mode": "Mode Pilih",
+"Follow Silent Mode": "Ikuti Mode Senyap",
+"No key sounds on vibrate or silent, and no vibration on silent": "Tanpa suara tombol saat getar atau senyap, dan tanpa getaran saat senyap",
+"Underline the Word Being Typed": "Garis Bawahi Kata yang Diketik",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Bahasa Vietnam, Korea, Jepang, dan Tionghoa menggarisbawahi kata sampai selesai. Beberapa aplikasi selalu menampilkan garisnya",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Blur dijeda karena ponsel hangat. Blur kembali setelah ponsel dingin."
 }

@@ -390,6 +390,8 @@ private fun BlurStatusLine() {
             Color(0xFFFF9F0A) to "Open the keyboard to check blur. Until it starts, the glass stays frosted."
         org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.OFF_BY_ANDROID ->
             Color(0xFFFF453A) to "Android has blur turned off right now, so the glass is frosted instead. Usually it's Power Saving, Reduce Transparency / Reduce Blur in Accessibility, or \"Allow window-level blurs\" in Developer options. Some phones don't allow it at all."
+        org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.WARM ->
+            Color(0xFFFF9F0A) to "Blur is paused because the phone is warm. It comes back once the phone has cooled down."
         org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.UNSUPPORTED ->
             Color(0xFF8E8E93) to "Blur needs Android 12 or newer. The glass stays frosted."
         org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.OFF_IN_SETTINGS ->
@@ -409,6 +411,7 @@ private fun blurStatusNow(context: android.content.Context): org.iosclone.keyboa
     // this screen while the keyboard is blurring fine).
     org.iosclone.keyboard.service.IOSInputMethodService.running?.get()?.blurStatus()?.let { st ->
         if (st == org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.WORKING ||
+            st == org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.WARM ||
             st == org.iosclone.keyboard.service.IOSInputMethodService.BlurStatus.OFF_IN_SETTINGS) return st
     }
     val wm = context.getSystemService(android.view.WindowManager::class.java)

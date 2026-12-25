@@ -992,3 +992,8 @@ dipilih
 Tempel Tautan
 Pilih
 Mode Pilih
+Ikuti Mode Senyap
+Tanpa suara tombol saat getar atau senyap, dan tanpa getaran saat senyap
+Garis Bawahi Kata yang Diketik
+Bahasa Vietnam, Korea, Jepang, dan Tionghoa menggarisbawahi kata sampai selesai. Beberapa aplikasi selalu menampilkan garisnya
+Blur dijeda karena ponsel hangat. Blur kembali setelah ponsel dingin.

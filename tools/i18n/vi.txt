@@ -992,3 +992,8 @@ Không gợi ý “{0}”
 Dán liên kết
 Chọn
 Chế độ chọn
+Theo chế độ im lặng
+Không có tiếng phím khi rung hoặc im lặng, và không rung khi im lặng
+Gạch chân từ đang gõ
+Tiếng Việt, Hàn, Nhật và Trung gạch chân từ cho đến khi gõ xong. Một số ứng dụng luôn hiện đường gạch
+Hiệu ứng mờ tạm dừng vì điện thoại đang nóng. Nó sẽ trở lại khi điện thoại nguội.

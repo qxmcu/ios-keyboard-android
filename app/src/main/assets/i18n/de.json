@@ -992,5 +992,10 @@
 "Selected": "ausgewählt",
 "Paste Link": "Link einsetzen",
 "Select": "Auswählen",
-"Select Mode": "Auswahlmodus"
+"Select Mode": "Auswahlmodus",
+"Follow Silent Mode": "Lautlos-Modus beachten",
+"No key sounds on vibrate or silent, and no vibration on silent": "Keine Tastentöne bei Vibration oder Lautlos, keine Vibration bei Lautlos",
+"Underline the Word Being Typed": "Getipptes Wort unterstreichen",
+"Vietnamese, Korean, Japanese and Chinese underline a word until it's finished. A few apps always show the line": "Vietnamesisch, Koreanisch, Japanisch und Chinesisch unterstreichen ein Wort, bis es fertig ist. Einige Apps zeigen die Linie immer",
+"Blur is paused because the phone is warm. It comes back once the phone has cooled down.": "Die Unschärfe pausiert, weil das Telefon warm ist. Sie kommt zurück, sobald es abgekühlt ist."
 }

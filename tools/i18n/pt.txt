@@ -992,3 +992,8 @@ selecionados
 Colar link
 Selecionar
 Modo de seleção
+Seguir o modo silencioso
+Sem sons de teclas em vibrar ou silencioso, e sem vibração no silencioso
+Sublinhar a palavra digitada
+Vietnamita, coreano, japonês e chinês sublinham a palavra até ela ficar pronta. Alguns apps sempre mostram a linha
+O desfoque está em pausa porque o telefone está quente. Ele volta quando o telefone esfriar.

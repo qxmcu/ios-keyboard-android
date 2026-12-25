@@ -5,7 +5,7 @@ Run: python3 tools/make_key_sounds.py"""
 import math, random, struct, wave
 from pathlib import Path
 
-SR = 44100
+SR = 48000
 OUT = Path(__file__).resolve().parent.parent / "app/src/main/res/raw"
 rnd = random.Random(7)
 

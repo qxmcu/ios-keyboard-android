@@ -992,3 +992,8 @@ sélectionnés
 Coller le lien
 Sélectionner
 Mode sélection
+Suivre le mode silencieux
+Pas de sons en vibreur ou silencieux, et pas de vibration en silencieux
+Souligner le mot en cours
+Le vietnamien, le coréen, le japonais et le chinois soulignent un mot jusqu'à ce qu'il soit terminé. Quelques applis affichent toujours la ligne
+Le flou est en pause car le téléphone est chaud. Il revient une fois le téléphone refroidi.

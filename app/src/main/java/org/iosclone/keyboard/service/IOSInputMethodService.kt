@@ -189,6 +189,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         ensureLanguagePacks(currentLanguage)
         oneHandedMode = preferences.oneHandedMode
         audioHapticFeedback.soundPack = preferences.soundPack
+        audioHapticFeedback.followSilentMode = preferences.followSilentMode
+        audioHapticFeedback.readRingerMode()
         audioHapticFeedback.hapticPattern = preferences.hapticPattern
         audioHapticFeedback.customPulseMs = preferences.hapticCustomMs
         updateSecondaryLanguages()
@@ -484,7 +486,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun hasRealBlur() = isWindowBlurActive() || (useBackdropBlur() && blurBackdrop.isShowing)
 
     /** For the Settings status line: what the glass is doing on this phone right now. */
-    enum class BlurStatus { WORKING, WAITING, OFF_IN_SETTINGS, OFF_BY_ANDROID, UNSUPPORTED }
+    enum class BlurStatus { WORKING, WAITING, OFF_IN_SETTINGS, OFF_BY_ANDROID, WARM, UNSUPPORTED }
 
     /** Short technical note for testers (Settings shows it when blur isn't running). */
     @Volatile var blurDebug: String = "keyboard not measured yet"
@@ -495,6 +497,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (!::themeResolver.isInitialized) return BlurStatus.WAITING
         val cfg = appearance()
         if (!cfg.glassBackground || !cfg.glassBlur) return BlurStatus.OFF_IN_SETTINGS
+        if (phoneIsWarm) return BlurStatus.WARM
         if (!blurWanted()) return BlurStatus.OFF_BY_ANDROID
         return if (hasRealBlur()) BlurStatus.WORKING else BlurStatus.WAITING
     }
@@ -943,6 +946,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         punctSpaceRemoved = null
+        if (!restarting) { lastKeyWasSpace = false; autoSpaced = false }
         super.onStartInput(attribute, restarting)
         // A new field, or the app set this one's text itself: the word being composed isn't ours any more.
         if (isComposing()) { dropComposition(); if (restarting) currentInputConnection?.finishComposingText() }
@@ -2158,7 +2162,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             return
         }
 
-        if ((key.keyType == KeyType.SPACE || key.keyType == KeyType.RETURN) && composeEnd(space = key.keyType == KeyType.SPACE)) return
+        if ((key.keyType == KeyType.SPACE || key.keyType == KeyType.RETURN) && composeEnd(space = key.keyType == KeyType.SPACE)) {
+            // Korean types its space there: it counts as the first of two (double-space period).
+            if (key.keyType == KeyType.SPACE && currentLanguage == LanguageLayout.KOREAN) noteSpace(afterWord = true)
+            return
+        }
         if (key.keyType == KeyType.SPACE || key.keyType == KeyType.RETURN) learnEmailBeforeCursor()
 
         when (key.keyType) {
@@ -2168,7 +2176,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                 val spaceBefore = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
                 // Our own record of "the last key was a space right after a word" decides; what the
                 // app reports only vetoes when it clearly disagrees (some apps answer late).
-                val appAgrees = spaceBefore.length < 2 || (spaceBefore[1] == ' ' && spaceBefore[0].isLetterOrDigit())
+                val appAgrees = spaceBefore.length < 2 || (spaceBefore[1] == ' ' && endsSentence(spaceBefore[0]))
                 if (preferences.doubleSpacePeriodEnabled && lastKeyWasSpace && spaceFollowedWord && (now - lastSpacePressTime < 700) &&
                     wordBuffer.isEmpty() && appAgrees) {
                     ic.deleteSurroundingText(1, 0)
@@ -2180,9 +2188,14 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
                     updateNextWordPredictions()
                     return
                 }
-                spaceFollowedWord = !lastKeyWasSpace && (wordBuffer.isNotEmpty() || spaceBefore.lastOrNull()?.isLetterOrDigit() == true)
-                lastSpacePressTime = now
-                lastKeyWasSpace = true
+                // A tapped suggestion or a swipe already typed its space: this press is that space, not
+                // one more, so a second press still makes the period (#31).
+                if (autoSpaced && spaceBefore.lastOrNull() == ' ' && wordBuffer.isEmpty()) {
+                    autoSpaced = false
+                    noteSpace(afterWord = spaceBefore.length == 2 && endsSentence(spaceBefore[0]))
+                    return
+                }
+                noteSpace(afterWord = !lastKeyWasSpace && (wordBuffer.isNotEmpty() || spaceBefore.lastOrNull()?.let { endsSentence(it) } == true))
                 // iOS: a space after punctuation typed on the 123 / #+= page goes back to letters
                 // (after digits it stays, for "10 20 30").
                 if ((currentMode == KeyboardMode.NUMERIC || currentMode == KeyboardMode.SYMBOL) &&
@@ -2238,10 +2251,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (currentMode == KeyboardMode.UPPERCASE && !emojiSearchActive) { currentMode = KeyboardMode.LOWERCASE; updateKeyboardLayout() }
             return
         }
+        // Before composing: Vietnamese and Korean letters end the run of spaces too (#31).
+        lastKeyWasSpace = false; autoSpaced = false
         if (composeText(text)) return
         // Typing while dictating (iOS): keep listening; the live words step aside.
         if (voiceDictationEngine.isDictationActive) liveDictation.userEdited()
-        lastKeyWasSpace = false
         val ic = currentInputConnection ?: return
         punctSpaceRemoved = null
         // "word ." → "word.": punctuation typed after a space hugs the word (iOS / Gboard), so
@@ -2338,6 +2352,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onDelete() {
         cursorWordFix = null
+        lastKeyWasSpace = false; autoSpaced = false
         ownBox()?.let { box ->
             box.backspace()
             if (translateActive) retranslate()
@@ -2906,6 +2921,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         val top = words.first()
         ic.commitText("$lead$top ", 1)
         lastGlideWord = "$top "
+        autoSpaced = true; lastKeyWasSpace = false
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         dictionaryEngine.onWordCommitted(top, previousWords = extractPreviousWords(textBefore).dropLast(1))
         wordBuffer.clear()
@@ -3031,6 +3047,23 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     /** The last space typed came straight after a word (so a second one makes a period). */
     private var spaceFollowedWord = false
+
+    /** The space before the cursor was typed by the keyboard, after a tapped suggestion or a swipe. */
+    private var autoSpaced = false
+
+    private fun noteSpace(afterWord: Boolean) {
+        spaceFollowedWord = afterWord
+        lastKeyWasSpace = true
+        lastSpacePressTime = android.os.SystemClock.uptimeMillis()
+        // Counted from when this space is really done: a slow app must not eat into the double tap.
+        mainHandler.post { if (lastKeyWasSpace && lastSpacePressTime != 0L) lastSpacePressTime = android.os.SystemClock.uptimeMillis() }
+    }
+
+    /** Two spaces after this character make a period: letters with their vowel signs, digits, a closing mark, an emoji. */
+    private fun endsSentence(c: Char): Boolean = c.isLetterOrDigit() || c in "'\"’”)]}%" || c.isSurrogate() || when (Character.getType(c)) {
+        Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt(), Character.OTHER_SYMBOL.toInt() -> true
+        else -> false
+    }
 
     private fun isStandaloneWord(textBefore: String, typed: String): Boolean {
         if (typed.isEmpty() || !textBefore.endsWith(typed)) return false
@@ -3281,6 +3314,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (candidate == glided.trim()) { updateNextWordPredictions(); return }
             ic.deleteSurroundingText(glided.length, 0)
             ic.commitText("$candidate ", 1)
+            autoSpaced = true; lastKeyWasSpace = false
             updateNextWordPredictions()
             return
         }
@@ -3294,6 +3328,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             ic.deleteSurroundingText(wordBuffer.length, 0)
         }
         ic.commitText(candidate + " ", 1)
+        autoSpaced = true; lastKeyWasSpace = false
         val textBefore = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val previousWords = extractPreviousWords(textBefore)
         dictionaryEngine.onWordCommitted(candidate, previousWords = previousWords.dropLast(1), picked = true)
@@ -3565,11 +3600,21 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             if (partial) VietnameseWords.startsEnglish(it.lowercase()) else VietnameseWords.isEnglish(this, it.lowercase())
         }
 
+    /**
+     * The word being put together, underlined or not (Settings). Android underlines plain text by
+     * itself; text that already has a mark of its own (here a see-through one) is left as it is.
+     */
+    private fun composingLook(s: CharSequence): CharSequence =
+        if (s.isEmpty() || preferences.underlineComposing) s
+        else android.text.SpannableString(s).apply {
+            setSpan(android.text.style.BackgroundColorSpan(0), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE or android.text.Spanned.SPAN_COMPOSING)
+        }
+
     private fun showVietnamese() {
         val ic = currentInputConnection ?: return
         val word = vietComposed(partial = true)
         ic.beginBatchEdit()
-        ic.setComposingText(word, 1)
+        ic.setComposingText(composingLook(word), 1)
         ic.endBatchEdit()
         if (!preferences.predictiveTextEnabled) { suggestionStripView?.clearSuggestions(); return }
         // Raw keys on the left (in quotes), the Vietnamese word in the middle, a completion on the right.
@@ -3776,8 +3821,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     private fun showComposition() {
         val ic = currentInputConnection ?: return
-        if (currentLanguage == LanguageLayout.KOREAN) { ic.setComposingText(hangul.composing, 1); return }
-        ic.setComposingText(readingDisplay(), 1)
+        if (currentLanguage == LanguageLayout.KOREAN) { ic.setComposingText(composingLook(hangul.composing), 1); return }
+        ic.setComposingText(composingLook(readingDisplay()), 1)
         // Candidates: dictionary words, then the kana / katakana themselves (Japanese).
         val key = if (currentLanguage == LanguageLayout.JAPANESE) org.iosclone.keyboard.ime.KanaConverter.toHiragana(reading.toString(), finish = true)
             else reading.toString().lowercase()
@@ -3880,7 +3925,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
             val done = hangul.input(c)
             ic.beginBatchEdit()
             if (done.isNotEmpty()) ic.commitText(done, 1)
-            ic.setComposingText(hangul.composing, 1)
+            ic.setComposingText(composingLook(hangul.composing), 1)
             ic.endBatchEdit()
             updateKoreanSuggestions()
         } else {
@@ -3915,7 +3960,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         }
         if (currentLanguage == LanguageLayout.KOREAN) {
             hangul.backspace()
-            ic.setComposingText(hangul.composing, 1)
+            ic.setComposingText(composingLook(hangul.composing), 1)
             if (hangul.isEmpty) ic.finishComposingText()
             updateKoreanSuggestions()
         } else {
@@ -4690,6 +4735,8 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     override fun onWindowShown() {
         super.onWindowShown()
+        // One refusal (an app in the middle of opening) must not cost the blur everywhere after it.
+        backdropRefused = false
         warmUpSound()
         clearStalePress()
     }

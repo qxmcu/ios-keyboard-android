@@ -992,3 +992,8 @@ zaznaczone
 Wklej link
 Zaznacz
 Tryb zaznaczania
+Uwzględniaj tryb cichy
+Bez dźwięków klawiszy przy wibracjach i w trybie cichym, bez wibracji w trybie cichym
+Podkreślaj wpisywane słowo
+Wietnamski, koreański, japoński i chiński podkreślają słowo, dopóki nie jest gotowe. Niektóre aplikacje zawsze pokazują linię
+Rozmycie jest wstrzymane, bo telefon jest ciepły. Wróci, gdy telefon ostygnie.

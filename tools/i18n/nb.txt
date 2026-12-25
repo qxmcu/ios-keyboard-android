@@ -992,3 +992,8 @@ valgt
 Lim inn lenke
 Velg
 Markeringsmodus
+Følg lydløsmodus
+Ingen tastelyder ved vibrering eller lydløs, og ingen vibrering ved lydløs
+Understrek ordet som skrives
+Vietnamesisk, koreansk, japansk og kinesisk understreker et ord til det er ferdig. Noen få apper viser alltid streken
+Uskarpheten er satt på pause fordi telefonen er varm. Den kommer tilbake når telefonen er avkjølt.
