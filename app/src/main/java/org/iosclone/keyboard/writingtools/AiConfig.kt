@@ -141,6 +141,7 @@ object AiSanitizer {
     private val BEARER = Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]{4,}")
     private val KEY_PATTERNS = listOf(
         Regex("\\bAIza[0-9A-Za-z_-]{8,}\\b"),
+        Regex("\\bAQ\\.[0-9A-Za-z_-]{8,}"),
         Regex("\\bsk-[A-Za-z0-9_-]{8,}\\b"),
         Regex("\\bsk-or-[A-Za-z0-9_-]{8,}\\b"),
         Regex("\\bgsk_[A-Za-z0-9_-]{8,}\\b"),

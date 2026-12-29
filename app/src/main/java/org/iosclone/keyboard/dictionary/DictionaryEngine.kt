@@ -293,7 +293,7 @@ class DictionaryEngine(private val context: Context) {
             }
             val extra = if (file != null && imported.isNotEmpty()) HashMap(imported).apply { putAll(user) } else user
             val lexicon = input.use {
-                SymSpellLexicon.load(it, maxWords = 200_000, indexedWords = 50_000, extra = extra)
+                SymSpellLexicon.load(it, maxWords = 200_000, indexedWords = 100_000, extra = extra)
             }
             // Next-word predictions: English built in, other languages a pack (1.6.0).
             val ngrams = file?.replace("_words.txt", "_ngrams.txt")

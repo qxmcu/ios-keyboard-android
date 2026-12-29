@@ -167,6 +167,8 @@ class NewFeaturesTest {
     @Test fun pastedKeysAndTypedAddressesAreUnderstood() {
         val w = org.iosclone.keyboard.writingtools.WritingToolsPanelView
         assertEquals("gemini", w.keyService("AIza" + "x".repeat(35)))
+        assertEquals("gemini", w.keyService("AQ." + "aB3_-".repeat(10)))
+        assertEquals(null, w.keyService("AQ." + "not/a/key!".repeat(5)))
         assertEquals("openai", w.keyService("sk-proj-" + "a".repeat(40)))
         assertEquals("groq", w.keyService("gsk_" + "a".repeat(48)))
         assertEquals("openrouter", w.keyService("sk-or-v1-" + "a".repeat(50)))
@@ -178,6 +180,13 @@ class NewFeaturesTest {
         assertEquals("http://10.0.0.5:8080/v1", p.normalizeUrl("10.0.0.5:8080", p.byId("ollama")))
         assertEquals("https://api.example.com/v1", p.normalizeUrl("api.example.com/v1", p.byId("other")))
         assertEquals("http://192.168.1.9:5000/v1", p.normalizeUrl("http://192.168.1.9:5000/v1/", p.byId("other")))
+    }
+
+    @Test fun errorDetailsNeverShowAGeminiKey() {
+        for (key in listOf("AIza" + "x".repeat(35), "AQ." + "aB3_-".repeat(10))) {
+            val shown = org.iosclone.keyboard.writingtools.AiSanitizer.scrub("The key $key was refused")
+            assertTrue(shown, !shown.contains(key.drop(4)))
+        }
     }
 
     @Test fun remappedKeysTypeWhatYouChose() {

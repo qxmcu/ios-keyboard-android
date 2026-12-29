@@ -34,6 +34,12 @@ class AutocorrectAccuracyTest {
         assertTrue("changed slang/brands: $slang", slang.isEmpty())
     }
 
+    @Test fun fixesMisspellingsOfLessCommonWords() {
+        val e = AutocorrectReport.engine()
+        for ((typed, want) in listOf("unsuprising" to "unsurprising", "symetrically" to "symmetrically", "asphyxation" to "asphyxiation"))
+            e.getSuggestions(typed).let { assertTrue("$typed → ${it.centerCandidate}", it.isAutocorrectCandidate && it.centerCandidate == want) }
+    }
+
     @Test fun splitsRunTogetherWords() {
         val e = AutocorrectReport.engine()
         for ((typed, want) in listOf("ofthe" to "of the", "inthe" to "in the", "iam" to "I am", "thankyou" to "thank you", "seeyou" to "see you"))

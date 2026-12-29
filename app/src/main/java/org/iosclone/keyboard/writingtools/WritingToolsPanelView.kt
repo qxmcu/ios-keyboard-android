@@ -515,11 +515,15 @@ class WritingToolsPanelView @JvmOverloads constructor(
     }
 
     companion object {
+        /** The "auth keys" AI Studio has created since May 2026, in place of "AIza" ones. */
+        private val GEMINI_AUTH_KEY = Regex("AQ\\.[0-9A-Za-z_-]+")
+
         /** Which service a pasted API key is for, from its well-known prefix. */
         fun keyService(key: String): String? {
             if (key.length !in 30..200 || key.any { it.isWhitespace() }) return null
             return when {
                 key.startsWith("AIza") && key.length <= 64 -> "gemini"
+                GEMINI_AUTH_KEY.matches(key) -> "gemini"
                 key.startsWith("sk-ant-") -> null
                 key.startsWith("sk-or-") -> "openrouter"
                 key.startsWith("gsk_") -> "groq"
